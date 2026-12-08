@@ -32,7 +32,7 @@ export default function MusicDock() {
           loading="eager"
           tabIndex={expanded ? 0 : -1}
           sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-          src="https://embed.music.apple.com/us/album/id1-from-the-warehouse-project-max-dean-b3b-luke-dean/1895188048?i=6763153869&app=music"
+          src="https://embed.music.apple.com/us/album/forward-motion-feat-ali-love/1708557516?i=1708557524&app=music"
         />
       </div>
     </aside>
