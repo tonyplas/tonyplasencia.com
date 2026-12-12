@@ -1,22 +1,23 @@
 import { route, clamp, smooth, last, type Pose } from "./route";
 import { renderer } from "./renderer";
+import { places, bearing, bounds, distance } from "./places";
+import { overlay } from "./hud";
 
-export type FlightState = {
-  stop: number;
-  auto: boolean;
-  paused: boolean;
-  manual: boolean;
-  reduced: boolean;
-};
-
-export const atStart: FlightState = {
+export const atStart = {
   stop: 0,
   auto: false,
   paused: false,
   manual: false,
   reduced: false,
+  map: false,
+  near: -1,
+  headingTo: -1,
+  visited: [] as number[],
+  position: { x: 0, z: 0, yaw: 0 },
 };
-const keyMap = [
+const visitKey = "oakland-rooftops-v1",
+  resumeKey = "oakland-return-v1";
+const keys = [
   "ArrowLeft",
   "ArrowRight",
   "ArrowUp",
@@ -25,12 +26,18 @@ const keyMap = [
   "d",
   "w",
   "s",
+  "q",
+  "e",
+  "r",
+  "f",
+  "+",
+  "=",
+  "-",
 ];
-const now = () => performance.now();
 export function pilot(
   canvas: HTMLCanvasElement,
   rail: HTMLElement,
-  report: (state: FlightState) => void,
+  report: (s: typeof atStart) => void,
   fallback: () => void,
 ) {
   const gpu = renderer(canvas);
@@ -39,6 +46,7 @@ export function pilot(
     return;
   }
   const target = canvas.parentElement!;
+  const hud = overlay(target);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const state = { ...atStart, reduced: motion.matches };
   const publish = () => report({ ...state });
@@ -50,9 +58,21 @@ export function pilot(
     turn: 0,
     speed: 0,
   };
+  type Camera = NonNullable<ReturnType<typeof gpu.paint>>;
+  let camera: Camera | undefined;
   type Trip = { from: number; to: number; elapsed: number; duration: number };
-  const opening = (): Trip => ({ from: -37, to: 0, elapsed: 0, duration: 7.5 });
-  let trip: Trip | null = state.reduced ? null : opening();
+  type Approach = {
+    x: number;
+    y: number;
+    z: number;
+    yaw: number;
+    elapsed: number;
+    duration: number;
+  };
+  let trip: Trip | null = state.reduced
+    ? null
+    : { from: -37, to: 0, elapsed: 0, duration: 7.5 };
+  let arrival: Approach | null = null;
   let frame = 0,
     stamp = 0,
     linger = 0,
@@ -61,16 +81,36 @@ export function pilot(
   const held = new Set<string>();
   let drag: { id: number; x: number; y: number } | null = null;
   let dx = 0,
-    dy = 0;
-
+    dy = 0,
+    vertical = 0,
+    strafe = 0,
+    desiredHeight = 58,
+    muted = -1;
+  try {
+    const saved = JSON.parse(localStorage.getItem(visitKey) || "[]");
+    if (Array.isArray(saved))
+      state.visited = saved.filter((i) => Number.isInteger(i) && !!places[i]);
+  } catch {}
+  function visit(i: number) {
+    if (i < 0 || state.visited.includes(i)) return;
+    state.visited = [...state.visited, i];
+    try {
+      localStorage.setItem(visitKey, JSON.stringify(state.visited));
+    } catch {}
+  }
   function clearControls() {
     held.clear();
     dx = 0;
     dy = 0;
+    vertical = 0;
+    strafe = 0;
     drag = null;
+    hud.stick(0, 0);
   }
   function display() {
-    gpu?.paint(pose);
+    camera = gpu?.paint(pose);
+    if (camera && state.manual)
+      hud.paint(camera, state.near, state.reduced ? 0 : pose.time);
     const z = Math.max(0, pose.z);
     let segment = 0;
     while (segment < last - 1 && route[segment + 1].at < z) segment++;
@@ -88,6 +128,7 @@ export function pilot(
       visible &&
       !document.hidden &&
       !state.paused &&
+      !state.map &&
       !destroyed &&
       !state.reduced
     )
@@ -95,30 +136,36 @@ export function pilot(
   }
   function fly(stop: number, auto = false, instant = false) {
     clearControls();
+    arrival = null;
+    muted = -1;
     state.stop = clamp(stop, 0, last);
     state.auto = state.stop > 0 && auto && !state.reduced;
-    state.manual = false;
-    state.paused = false;
+    const fromFree = state.manual;
+    Object.assign(state, {
+      manual: false,
+      map: false,
+      near: -1,
+      headingTo: -1,
+      paused: false,
+    });
+    pose.free = undefined;
     const to = route[state.stop].at;
-    // For a nonadjacent destination, cut to the approach. Traversing
-    // several districts in one transition is disorienting on a small screen.
-    if (Math.abs(to - pose.z) > 420) {
+    if (fromFree || Math.abs(to - pose.z) > 420)
       pose.z = to === 0 ? -37 : to - 143;
-    }
     const length = Math.abs(to - pose.z);
     linger = 0;
     if (instant || state.reduced || length < 0.5) {
       trip = null;
       Object.assign(pose, { z: to, speed: 0, turn: 0, x: 0, lift: 0 });
+      visit(stop - 1);
       display();
-    } else {
+    } else
       trip = {
         from: pose.z,
         to,
         duration: clamp(length / 88, 1.22, 5.8),
         elapsed: 0,
       };
-    }
     publish();
     queue();
   }
@@ -126,52 +173,232 @@ export function pilot(
     if (state.reduced) return;
     state.paused = !state.paused;
     if (state.paused) clearControls();
-    stamp = now();
+    stamp = performance.now();
     publish();
     queue();
   }
   function assist() {
-    if (state.paused) {
-      togglePause();
-      return;
-    }
-    if (state.auto) {
-      togglePause();
-    } else if (state.stop === last) {
-      fly(0, false, true);
-    } else fly(state.stop + 1, true);
+    if (state.paused || state.auto) togglePause();
+    else if (state.stop === last) fly(0, false, true);
+    else fly(state.stop + 1, true);
   }
   function takeControl() {
-    if (state.reduced) return;
-    if (!state.manual || state.paused) {
+    if (!state.manual || state.paused || arrival || state.map) {
+      if (!pose.free && camera) {
+        desiredHeight = camera.cy;
+        pose.free = {
+          x: camera.cx,
+          y: camera.cy,
+          yaw: camera.yaw,
+          pitch: camera.pitch,
+        };
+      }
       trip = null;
-      state.manual = true;
-      state.auto = false;
-      state.paused = false;
+      arrival = null;
+      Object.assign(state, {
+        manual: true,
+        auto: false,
+        paused: false,
+        map: false,
+        headingTo: -1,
+      });
+      pose.speed = 0;
       publish();
       queue();
     }
+  }
+  function setMap(value: boolean) {
+    clearControls();
+    if (value && camera)
+      state.position = { x: camera.cx, z: pose.z, yaw: camera.yaw };
+    state.map = value;
+    publish();
+    stamp = performance.now();
+    queue();
+  }
+  function closeCard() {
+    muted = state.near;
+    state.near = -1;
+    publish();
+  }
+  function locate() {
+    const point = pose.free!;
+    const dist = (i: number) => distance(point.x, pose.z, places[i]);
+    if (muted >= 0 && dist(muted) > 122) muted = -1;
+    let closest = -1,
+      best = 104;
+    for (let i = 0; i < places.length; i++) {
+      if (i === muted) continue;
+      const d = dist(i);
+      if (d < best && Math.abs(point.y - places[i].roof) < 124) {
+        best = d;
+        closest = i;
+      }
+    }
+    if (closest === -1 && state.near >= 0 && dist(state.near) < 120)
+      closest = state.near;
+    let stop = 0;
+    while (stop < last && pose.z > (route[stop].at + route[stop + 1].at) * 0.5)
+      stop++;
+    if (closest >= 0 && places[closest].stop) stop = places[closest].stop;
+    if (state.near !== closest || state.stop !== stop) {
+      state.near = closest;
+      state.stop = stop;
+      visit(closest);
+      publish();
+    }
+  }
+  function landingHeight(index: number) {
+    const p = places[index];
+    return p.stop ? Math.max(30, p.roof - 8) : p.roof + 24;
+  }
+  function dock(index: number) {
+    const site = places[index];
+    pose.z = site.z - 78;
+    pose.free = { x: site.x, y: landingHeight(index), yaw: 0, pitch: 0.238 };
+    pose.turn = 0;
+    pose.lift = 0;
+    pose.speed = 0;
+    pose.x = 0;
+    desiredHeight = pose.free.y;
+    arrival = null;
+    state.headingTo = -1;
+    locate();
+    publish();
+    display();
+  }
+  function go(index: number) {
+    if (!places[index]) return;
+    clearControls();
+    takeControl();
+    muted = -1;
+    const from = pose.free!;
+    const metres = Math.hypot(
+      places[index].x - from.x,
+      places[index].z - 78 - pose.z,
+    );
+    if (state.reduced || metres < 8) {
+      dock(index);
+      return;
+    }
+    arrival = {
+      ...from,
+      z: pose.z,
+      elapsed: 0,
+      duration: clamp(metres / 126, 1.6, 5.6),
+    };
+    state.near = -1;
+    state.headingTo = index;
+    publish();
+    queue();
+  }
+  function approach(dt: number) {
+    const a = arrival!,
+      c = pose.free!,
+      p = places[state.headingTo];
+    a.elapsed += dt;
+    const u = clamp(a.elapsed / a.duration),
+      mix = smooth(u);
+    const dir = Math.atan2(p.x - a.x, p.z - 78 - a.z);
+    c.x = a.x + (p.x - a.x) * mix;
+    pose.z = a.z + (p.z - 78 - a.z) * mix;
+    c.yaw = bearing(
+      a.yaw +
+        bearing(dir - a.yaw) * smooth(u * 3) +
+        bearing(-dir) * smooth((u - 0.46) / 0.54),
+    );
+    const arc = Math.sin(u * Math.PI);
+    c.y = Math.max(
+      gpu!.clearance(c.x, pose.z),
+      a.y +
+        (landingHeight(state.headingTo) - a.y) * mix +
+        arc * Math.min(104, a.duration * 21),
+    );
+    c.pitch = 0.238 + arc * 0.287;
+    pose.speed = arc * 0.64;
+    pose.turn = Math.sin(dir) * arc * 0.38;
+    pose.lift = 0;
+    if (u === 1) dock(state.headingTo);
+  }
+  function freeFlight(
+    dt: number,
+    ease: number,
+    steer: number,
+    throttle: number,
+  ) {
+    const c = pose.free!;
+    pose.turn += (steer - pose.turn) * ease;
+    pose.speed += (throttle - pose.speed) * ease;
+    const input = (...names: string[]) =>
+      Number(names.some((k) => held.has(k)));
+    const side = input("e") - input("q"),
+      climb = vertical + input("r", "+", "=") - input("f", "-");
+    strafe += (side - strafe) * ease;
+    pose.lift += (clamp(climb, -1, 1) - pose.lift) * ease;
+    c.yaw = bearing(c.yaw + pose.turn * dt * 1.48);
+    const forward = pose.speed * 100,
+      right = strafe * 75;
+    c.x = clamp(
+      c.x + dt * (Math.sin(c.yaw) * forward + Math.cos(c.yaw) * right),
+      bounds.west,
+      bounds.east,
+    );
+    pose.z = clamp(
+      pose.z + dt * (Math.cos(c.yaw) * forward - Math.sin(c.yaw) * right),
+      bounds.south,
+      bounds.north,
+    );
+    desiredHeight = clamp(desiredHeight + dt * 60 * pose.lift, 30, 245);
+    const safe = gpu!.clearance(c.x, pose.z);
+    const lead = gpu!.clearance(
+      c.x + Math.sin(c.yaw) * forward * 0.34 + Math.cos(c.yaw) * right * 0.34,
+      pose.z +
+        Math.cos(c.yaw) * forward * 0.34 -
+        Math.sin(c.yaw) * right * 0.34,
+    );
+    const wanted = Math.max(desiredHeight, lead, safe);
+    c.y = Math.max(
+      safe,
+      c.y + (wanted - c.y) * (1 - Math.exp(-dt * (wanted > c.y ? 4.3 : 1.8))),
+    );
+    // Keep a nearby rooftop in view as the drone gains or loses altitude.
+    let pitch = 0.185 + smooth((c.y - 58) / 179) * 0.53 + 0.021 * pose.speed;
+    const selected = places[state.near];
+    if (selected) {
+      const angle = bearing(
+        Math.atan2(selected.x - c.x, selected.z - pose.z) - c.yaw,
+      );
+      const gaze = Math.atan2(
+        c.y - selected.roof - (selected.stop ? 0 : 21),
+        Math.max(30, distance(c.x, pose.z, selected)),
+      );
+      pitch +=
+        (clamp(0.19 + gaze, -0.095, 0.7) - pitch) *
+        smooth(1 - Math.abs(angle) / 0.64);
+    }
+    c.pitch += (pitch - c.pitch) * (1 - Math.exp(-dt * 3.3));
+    pose.x += (0.34 * pose.turn + strafe * 0.28 - pose.x) * ease;
+    locate();
   }
   function tick(ts: number) {
     frame = 0;
     if (
       destroyed ||
       state.paused ||
+      state.map ||
       state.reduced ||
       !visible ||
       document.hidden
     )
       return;
-    const dt = Math.max(0, Math.min((ts - (stamp || ts)) / 1000, 0.124));
-    // Bound the refresh rate on high-DPI displays.
+    const dt = clamp((ts - (stamp || ts)) / 1000, 0, 0.124);
     if (stamp && dt < 0.016) {
       queue();
       return;
     }
     stamp = ts;
     pose.time += dt;
-    const prevZ = pose.z,
-      prevX = pose.x;
+    const ease = 1 - Math.exp(-dt * 6.6);
     const key = (a: string, b: string) => Number(held.has(a) || held.has(b));
     const steer = clamp(
       dx + key("ArrowRight", "d") - key("ArrowLeft", "a"),
@@ -183,48 +410,45 @@ export function pilot(
       -1,
       1,
     );
-    const ease = 1 - Math.exp(-dt * 4.8);
-    if (trip) {
-      trip.elapsed += dt;
-      pose.z =
-        trip.from +
-        (trip.to - trip.from) * smooth(trip.elapsed / trip.duration);
-      if (trip.elapsed >= trip.duration) {
-        trip = null;
-        if (state.stop === last) {
-          state.auto = false;
+    if (arrival) approach(dt);
+    else if (state.manual) freeFlight(dt, ease, steer, throttle);
+    else {
+      const prev = pose.z;
+      if (trip) {
+        trip.elapsed += dt;
+        pose.z =
+          trip.from +
+          (trip.to - trip.from) * smooth(trip.elapsed / trip.duration);
+        if (trip.elapsed >= trip.duration) {
+          trip = null;
+          visit(state.stop - 1);
+          if (state.stop === last) state.auto = false;
           publish();
         }
+      } else if (state.auto) {
+        linger += dt;
+        if (linger >= 13) fly(state.stop + 1, true);
       }
-    } else if (state.manual) {
-      const velocity = pose.speed + (throttle - pose.speed) * ease;
-      pose.z = clamp(pose.z + velocity * dt * 114, -37, route[last].at);
-      let i = 0;
-      while (i < last && pose.z > (route[i].at + route[i + 1].at) * 0.5) i++;
-      if (state.stop !== i) {
-        state.stop = i;
-        publish();
-      }
-    } else if (state.auto) {
-      linger += dt;
-      if (linger >= 13) fly(state.stop + 1, true);
+      pose.x *= 1 - ease;
+      pose.turn *= 1 - ease;
+      pose.lift *= 1 - ease;
+      if (dt > 0) pose.speed = clamp((pose.z - prev) / (dt * 114), -1, 1);
     }
-    pose.x += (steer - pose.x) * ease;
-    pose.lift += (throttle - pose.lift) * ease;
-    pose.turn +=
-      (steer * 0.67 +
-        clamp(((pose.x - prevX) / Math.max(0.01, dt)) * 0.18, -0.58, 0.58) -
-        pose.turn) *
-      ease;
-    if (dt > 0) pose.speed = clamp((pose.z - prevZ) / (dt * 114), -1, 1);
     display();
     queue();
   }
   function onDown(e: PointerEvent) {
-    if (!e.isPrimary || e.button !== 0 || state.reduced) return;
+    if (e.button !== 0 || state.reduced || state.map || drag) return;
+    const el = e.currentTarget as HTMLElement;
     if (e.pointerType === "mouse") canvas.focus({ preventScroll: true });
-    canvas.setPointerCapture(e.pointerId);
+    el.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (el !== canvas) {
+      const box = el.getBoundingClientRect();
+      drag.x = box.left + box.width / 2;
+      drag.y = box.top + box.height / 2;
+      onMove(e);
+    }
   }
   function onMove(e: PointerEvent) {
     if (!drag || drag.id !== e.pointerId) return;
@@ -232,15 +456,22 @@ export function pilot(
       y = drag.y - e.clientY;
     if (Math.hypot(x, y) < 5 && !state.manual) return;
     takeControl();
-    const rad = Math.min(115, canvas.clientWidth * 0.215);
-    dx = clamp(x / rad, -1, 1);
-    dy = clamp((Math.sign(y) * Math.max(0, Math.abs(y) - 6)) / rad, -1, 1);
+    const rad =
+      e.currentTarget === canvas
+        ? Math.min(125, canvas.clientWidth * 0.224)
+        : 36;
+    const axis = (v: number) =>
+      clamp((Math.sign(v) * Math.max(0, Math.abs(v) - 4)) / rad, -1, 1);
+    dx = axis(x);
+    dy = axis(y);
+    hud.stick(dx, dy);
   }
   function release(e: PointerEvent) {
     if (e.pointerId === drag?.id) {
       dx = 0;
       dy = 0;
       drag = null;
+      hud.stick(0, 0);
     }
   }
   function press(e: KeyboardEvent) {
@@ -250,10 +481,21 @@ export function pilot(
     if (target.getBoundingClientRect().bottom < window.innerHeight * 0.52)
       return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (keyMap.includes(k) && !state.reduced) {
+    if ((k === "m" || (k === "Escape" && state.map)) && !e.repeat) {
+      setMap(!state.map);
+      return;
+    }
+    if (state.map) return;
+    if (keys.includes(k) && !state.reduced) {
       e.preventDefault();
       takeControl();
       held.add(k);
+      hud.stick(
+        Number(held.has("d") || held.has("ArrowRight")) -
+          Number(held.has("a") || held.has("ArrowLeft")),
+        Number(held.has("w") || held.has("ArrowUp")) -
+          Number(held.has("s") || held.has("ArrowDown")),
+      );
     } else if (!e.repeat) {
       if (/^[0-6]$/.test(k)) fly(Number(k));
       if (k === " " && here) {
@@ -265,6 +507,7 @@ export function pilot(
   }
   function up(e: KeyboardEvent) {
     held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    if (!held.size) hud.stick(0, 0);
   }
   function size() {
     gpu?.resize();
@@ -280,9 +523,16 @@ export function pilot(
       cancelAnimationFrame(frame);
       frame = 0;
     } else {
-      stamp = now();
+      stamp = performance.now();
       queue();
     }
+  }
+  function remember() {
+    if (state.near < 0) return;
+    try {
+      sessionStorage.setItem(resumeKey, String(state.near));
+    } catch {}
+    history.replaceState(history.state, "", "#flight");
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -291,13 +541,19 @@ export function pilot(
   observer.observe(canvas);
   const resize = new ResizeObserver(size);
   resize.observe(canvas);
-  const events = new AbortController();
-  const opts = { signal: events.signal };
-  canvas.addEventListener("pointerdown", onDown, opts);
-  canvas.addEventListener("pointermove", onMove, opts);
-  canvas.addEventListener("lostpointercapture", release, opts);
-  canvas.addEventListener("pointercancel", release, opts);
-  canvas.addEventListener("pointerup", release, opts);
+  const events = new AbortController(),
+    opts = { signal: events.signal };
+  const stick = target.querySelector<HTMLElement>("[data-stick]")!;
+  for (const el of [canvas as HTMLElement, stick]) {
+    el.addEventListener("pointerdown", onDown, opts);
+    el.addEventListener("pointermove", onMove, opts);
+    for (const type of [
+      "lostpointercapture",
+      "pointercancel",
+      "pointerup",
+    ] as const)
+      el.addEventListener(type, release, opts);
+  }
   canvas.addEventListener("webglcontextlost", fallback, opts);
   window.addEventListener("keydown", press, opts);
   window.addEventListener("keyup", up, opts);
@@ -305,12 +561,34 @@ export function pilot(
   document.addEventListener("visibilitychange", visibility, opts);
   motion.addEventListener("change", changeMotion, opts);
   size();
+  try {
+    const saved = sessionStorage.getItem(resumeKey);
+    if (
+      location.hash === "#flight" &&
+      saved !== null &&
+      places[Number(saved)]
+    ) {
+      takeControl();
+      dock(Number(saved));
+      sessionStorage.removeItem(resumeKey);
+    }
+  } catch {}
   publish();
   queue();
   return {
     fly,
+    go,
     assist,
     togglePause,
+    takeControl,
+    setMap,
+    closeCard,
+    remember,
+    changeAltitude(direction: number) {
+      if (direction) takeControl();
+      vertical = direction;
+    },
+
     dispose() {
       destroyed = true;
       cancelAnimationFrame(frame);

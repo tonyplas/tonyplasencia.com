@@ -75,8 +75,8 @@ export class Mesh {
     this.tri(a, b, c, color, ta, tb, tc);
     this.tri(a, c, d, color, ta, tc, td);
   }
-  // All city blocks sit on a horizontal base. Distant buildings only need
-  // camera-facing walls, with a procedural window grid in local metres.
+  // Use the rendered footprints to ease a pilot over the roofline.
+  roofs: { x: number; z: number; top: number; w: number; l: number }[] = [];
   box(
     x: number,
     y: number,
@@ -88,6 +88,14 @@ export class Mesh {
     style = 0,
     tag: Point = none,
   ) {
+    if (
+      !(z < 410 && w > 35 && l < 12) &&
+      y + h > 16 &&
+      w >= 1.5 &&
+      l >= 1.5 &&
+      tag[2] === 0
+    )
+      this.roofs.push({ x, z, top: y + h, w: w / 2, l: l / 2 });
     const a: Point = [x - w / 2, y, z - l / 2],
       b: Point = [x + w / 2, y, z - l / 2],
       c: Point = [x + w / 2, y, z + l / 2],
@@ -126,8 +134,8 @@ export class Mesh {
     side(b, c, g, f, tint(color, 0.66), l);
     side(d, a, e, i, tint(color, 1.25), l);
     this.quad(e, f, g, i, tint(color, 1.58), tag);
+    side(c, d, i, g, tint(color, 0.84), w);
     if (!style) {
-      this.quad(c, d, i, g, tint(color, 0.79), tag);
       this.quad(a, d, c, b, tint(color, 0.48), tag);
     }
   }
@@ -195,18 +203,19 @@ export class Mesh {
     this.lights.push(x, y, z, ...rgb(color), size, phase, tag);
   }
   sign(x: number, y: number, z: number, w: number, h: number, id: number) {
-    const v = id / 8,
-      b = (id + 1) / 8;
+    const v = Math.floor(id / 2) / 16,
+      b = v + 1 / 16,
+      u = (id % 2) / 2;
     this.quad(
       [x - w / 2, y, z],
       [x + w / 2, y, z],
       [x + w / 2, y + h, z],
       [x - w / 2, y + h, z],
       0xffffff,
-      [0, b, 3],
-      [1, b, 3],
-      [1, v, 3],
-      [0, v, 3],
+      [u, b, 3],
+      [u + 0.5, b, 3],
+      [u + 0.5, v, 3],
+      [u, v, 3],
     );
   }
 }
@@ -236,10 +245,13 @@ export function atlas() {
       "#aaffdb",
       "#caffee",
     ][i];
-    ctx.fillStyle = "#08191b";
-    ctx.fillRect(0, 256 * i, 1024, 256);
     ctx.save();
-    ctx.translate(512, i * 256 + 128);
+    ctx.translate((i % 2) * 512, Math.floor(i / 2) * 128);
+    ctx.scale(0.5, 0.5);
+    ctx.fillStyle = "#08191b";
+    ctx.fillRect(0, 0, 1024, 256);
+    ctx.save();
+    ctx.translate(512, 128);
     ctx.strokeStyle = color;
     ctx.lineWidth = 4;
     ctx.shadowBlur = 17;
@@ -250,6 +262,7 @@ export function atlas() {
     ctx.textAlign = "center";
     ctx.font = "bold 177px monospace";
     ctx.fillText(label, 0, 8, 925);
+    ctx.restore();
     ctx.restore();
   });
   return tex;

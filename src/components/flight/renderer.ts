@@ -1,3 +1,4 @@
+import { addGlyphs } from "./landmarks";
 import { altitude, avenue, smooth, type Pose } from "./route";
 import { city } from "./city";
 import { airframe } from "./drone";
@@ -62,11 +63,17 @@ export function renderer(canvas: HTMLCanvasElement) {
     tris: upload(m.tris),
     lights: upload(m.lights),
   });
-  const blocks = city().map(({ mesh, z }) => ({ ...batch(mesh), z }));
+  const blocks = city().map(({ mesh, z }) => ({
+    ...batch(mesh),
+    z,
+    roofs: mesh.roofs,
+  }));
   const craft = batch(airframe());
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas());
+  const texture = atlas();
+  addGlyphs(texture.getContext("2d")!);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texture);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(
     gl.TEXTURE_2D,
@@ -85,6 +92,21 @@ export function renderer(canvas: HTMLCanvasElement) {
   let width = 1,
     height = 1;
   return {
+    clearance(x: number, z: number) {
+      let floor = 24;
+      for (const block of blocks) {
+        if (block.z !== -1 && (block.z > z + 76 || block.z + 276 < z)) continue;
+        for (const b of block.roofs) {
+          const dx = Math.max(0, Math.abs(x - b.x) - b.w);
+          if (dx > 48) continue;
+          const dz = Math.max(0, Math.abs(z - b.z) - b.l);
+          if (dz > 48) continue;
+          const d = Math.hypot(dx, dz);
+          floor = Math.max(floor, b.top + 9 - Math.max(0, d - 3) * 3.6);
+        }
+      }
+      return floor;
+    },
     resize() {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
@@ -97,27 +119,29 @@ export function renderer(canvas: HTMLCanvasElement) {
       canvas.height = Math.max(1, Math.round(height * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    paint({ z, speed, turn, x, lift, time: t }: Pose) {
+    paint({ z, speed, turn, x, lift, time: t, free }: Pose) {
       if (!width || !height) return;
       const aspect = width / height;
       const compact = 1 - smooth((aspect - 0.62) / 0.64);
       const f = 0.804 - 0.208 * compact;
       const pitch =
+        free?.pitch ??
         0.138 +
-        0.05 * compact +
-        lift * 0.025 +
-        0.033 * Math.sin(z * 0.009) +
-        speed * 0.024;
+          0.05 * compact +
+          lift * 0.025 +
+          0.033 * Math.sin(z * 0.009) +
+          speed * 0.024;
       const yaw =
+        free?.yaw ??
         Math.atan((avenue(z + 108) - avenue(z)) / 108) * 0.77 +
-        0.018 * Math.sin(t * 0.29) +
-        turn * 0.045 +
-        (0.12 + 0.318 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
-        0.192 * compact * Math.exp(-(((z - 1150) / 71) ** 2)) -
-        (0.096 + 0.281 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
+          0.018 * Math.sin(t * 0.29) +
+          turn * 0.045 +
+          (0.12 + 0.318 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
+          0.192 * compact * Math.exp(-(((z - 1150) / 71) ** 2)) -
+          (0.096 + 0.281 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
       const roll = 0.045 * turn + speed * 0.053 * Math.sin(z * 0.018);
-      const cx = avenue(z) + x * 11 + Math.sin(t * 0.52) * 0.94,
-        cy = altitude(z) + lift * 6 + Math.cos(t * 0.7) * 0.56;
+      const cx = free?.x ?? avenue(z) + x * 11 + Math.sin(t * 0.52) * 0.94,
+        cy = (free?.y ?? altitude(z) + lift * 6) + Math.cos(t * 0.7) * 0.56;
       const haze =
         smooth((z - 390) / 610) * 0.35 + smooth((z - 1380) / 400) * 0.49;
       const setCamera = (s: typeof sky) => {
@@ -142,7 +166,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       gl.uniform4f(world.model, 0, 0, 0, 0);
       gl.uniform1f(world.scale, canvas.height / 760);
       const inView = blocks.filter(
-        (b) => b.z === -1 || (b.z < z + 797 && b.z + 238 >= z),
+        (b) => b.z === -1 || (b.z < z + 797 && b.z + (free ? 990 : 238) >= z),
       );
       gl.uniform1f(world.lights, 0);
       for (const m of inView) draw(m.tris, false);
@@ -185,6 +209,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       luminous();
       draw(craft.lights, true);
       gl.depthMask(true);
+      return { cx, cy, z, yaw, pitch, roll, f, width, height };
     },
     dispose() {
       buffers.forEach((b) => gl.deleteBuffer(b));

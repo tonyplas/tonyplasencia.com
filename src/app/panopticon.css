@@ -740,3 +740,13 @@ a:hover .essay-art {
     scroll-margin-top: -14px;
   }
 }
+
+.flight-return {
+  display: inline-flex;
+  padding: 11px 15px;
+  margin-bottom: 24px;
+  border: 1px solid #51ffa67a;
+  color: var(--accent);
+  background: #051d18;
+  font: 500 14px var(--mono);
+}

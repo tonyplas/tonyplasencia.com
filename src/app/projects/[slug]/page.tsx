@@ -1,3 +1,4 @@
+import CityBack from "@/components/flight/CityBack";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/projects";
@@ -27,6 +28,7 @@ export default async function ProjectPage(props: Props) {
   const post = "note" in p ? getPost(p.note) : null;
   return (
     <article className="wrap page narrow">
+      <CityBack />
       <Link href="/projects" className="micro kicker">
         ← Lab &nbsp; / &nbsp; {p.status}
       </Link>

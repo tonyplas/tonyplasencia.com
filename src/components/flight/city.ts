@@ -1,3 +1,5 @@
+import { beacons } from "./landmarks";
+import { places, towers } from "./places";
 import { Mesh, type Point, amber, mint, red, white, tint } from "./geometry";
 import { avenue } from "./route";
 
@@ -273,6 +275,10 @@ function stops(m: Mesh) {
     }
     for (let i = 0; i < 22; i++) {
       const x = side * (78 + i * 24);
+      if (
+        towers.some((p) => Math.abs(p.x - x) < 39 && Math.abs(p.z - 396) < 72)
+      )
+        continue;
       tower(m, x, 396, 19 + 95 * r(), 17 + 9 * r(), 18, r);
     }
   }
@@ -360,6 +366,14 @@ export function city() {
   const specials = new Mesh();
   bridge(specials);
   stops(specials);
+  beacons(specials);
+  // A clock tower on the hill marks the home services chapter.
+  const sx = avenue(914) - 46;
+  specials.box(sx, 5, 914, 25, 18, 24, 0x335849, 2);
+  specials.box(sx, 23, 914, 11, 7, 11, 0x3e7261);
+  specials.tube(sx, 30, 914, 6, 0.7, mint);
+  specials.tube(sx, 30.7, 914, 4, 4, 0x193930);
+  specials.light(sx, 35, 914, mint, 28);
   world.push({ z: -1, mesh: specials });
   for (let start = 0; start < 2200; start += 200) {
     const m = new Mesh();
@@ -376,6 +390,15 @@ export function city() {
         for (let i = 0; i < 9; i++) {
           const x = base + dir * (47 + 43 * i);
           if (
+            places.some(
+              (p) =>
+                Math.abs(p.x - x) < (p.stop ? 28 : 43) &&
+                z > p.z - 124 &&
+                z < p.z + (p.stop ? 10 : 42),
+            )
+          )
+            continue;
+          if (
             (docks && i < 3) ||
             (z === 420 && dir === 1 && i === 0) ||
             (z === 620 && dir === 1 && i === 0) ||
@@ -385,7 +408,12 @@ export function city() {
             continue;
           if (z >= 740 && z <= 1020 && i < 4) {
             for (const dx of [-10, 10])
-              for (const dz of [-10, 10]) house(m, x + dx, z + dz, r);
+              for (const dz of [-10, 10])
+                if (
+                  Math.abs(x + dx - (avenue(914) - 46)) > 22 ||
+                  Math.abs(z + dz - 914) > 23
+                )
+                  house(m, x + dx, z + dz, r);
             continue;
           }
           const max = z > 1320 ? 139 : z < 740 ? 84 : 49;

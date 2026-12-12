@@ -1,3 +1,4 @@
+import CityBack from "@/components/flight/CityBack";
 import Link from "next/link";
 import EssayArt from "@/components/EssayArt";
 import { series } from "@/lib/series";
@@ -166,6 +167,7 @@ export default async function BlogPost({ params }: { params: Params }) {
 
   return (
     <article className="essay-shell wrap page narrow">
+      <CityBack />
       <header className="essay-header">
         <Link href="/blog" className="micro kicker">
           ← Writing {index >= 0 && <span> / Panopticon 0{index + 1}</span>}

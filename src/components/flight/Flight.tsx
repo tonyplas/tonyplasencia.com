@@ -1,4 +1,7 @@
 "use client";
+import Link from "next/link";
+import { Chart, ink } from "./Chart";
+import { places, type Listings } from "./places";
 import { useEffect, useRef, useState } from "react";
 import { chapters } from "@/lib/chapters";
 import { route, last } from "./route";
@@ -34,13 +37,16 @@ function Arrow({ back = false }: { back?: boolean }) {
     </svg>
   );
 }
-export default function Flight() {
+export default function Flight({ listings }: { listings: Listings }) {
   const air = useRef<HTMLCanvasElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const controls = useRef<ReturnType<typeof pilot>>(undefined);
   const [state, update] = useState(atStart);
   const [available, setAvailable] = useState(true);
-  const { stop, auto, manual, paused, reduced } = state;
+  const { stop, auto, manual, paused, reduced, map, near, headingTo, visited } =
+    state;
+  const site = places[near];
+  const position = state.position;
   const opening = stop === 0;
   const chapter = route[stop];
 
@@ -62,7 +68,9 @@ export default function Flight() {
       id="flight"
       className={styles.flight}
       aria-label="Fly through Tony’s story"
-      data-opening={opening}
+      data-opening={opening || manual}
+      data-free={manual}
+      data-map={map}
       data-reduced={reduced}
     >
       <canvas
@@ -73,13 +81,42 @@ export default function Flight() {
         aria-describedby="controls-help"
       />
       <div className={styles.shade} />
+      <div
+        className={styles.markers}
+        hidden={!manual || map || headingTo >= 0 || reduced}
+      >
+        {places.map((p, i) => (
+          <button
+            data-pin={p.id}
+            style={ink(p.kind)}
+            key={p.id}
+            className={styles.pin}
+            aria-label={"Approach " + p.short}
+            onClick={() => controls.current?.go(i)}
+          >
+            <b>{p.short}</b>
+            <small />
+          </button>
+        ))}
+      </div>
       <div className={styles.top}>
         <div className={styles.callsign}>
           <i />
-          Panopticon <span>/</span> Oakland, CA
+          {map ? "City map" : manual ? "Free flight" : "Panopticon"}{" "}
+          <span>/</span>{" "}
+          {manual || map
+            ? visited.length + " of " + places.length
+            : "Oakland, CA"}
         </div>
         <div className={styles.utility}>
-          {!reduced && (
+          <button
+            className={styles.mapBtn}
+            onClick={() => controls.current?.setMap(!map)}
+            aria-expanded={map}
+          >
+            {map ? "Close ×" : "Map"}
+          </button>
+          {!reduced && !map && (
             <button
               className={styles.pause}
               aria-label={paused ? "Resume flight" : "Pause flight"}
@@ -94,98 +131,239 @@ export default function Flight() {
           </a>
         </div>
       </div>
+      {map && (
+        <Chart
+          {...position}
+          visited={visited}
+          listings={listings}
+          reduced={reduced}
+          go={(i) => controls.current?.go(i)}
+        />
+      )}
+      <button
+        hidden={!manual || map}
+        className={styles.scope}
+        onClick={() => controls.current?.setMap(true)}
+        aria-label="Open city map"
+      >
+        <canvas data-radar width="216" height="216" />
+        <span data-altitude />
+      </button>
       <div className={styles.lower}>
-        <div className={styles.words} aria-live="polite" aria-atomic="true">
-          {opening ? (
-            <div key="intro" className={styles.intro}>
-              <h2>
-                <span>Tony</span> Plasencia
-              </h2>
-              <p>Head of GTM at MoonPay Labs</p>
-            </div>
-          ) : (
-            <div key={stop} className={styles.chapter}>
-              <div className={styles.meta}>
-                0{stop} / 06 &nbsp;·&nbsp; {chapters[stop - 1].year}
-              </div>
-              <h2>{chapter.title}</h2>
-              <p>{chapter.text}</p>
-            </div>
-          )}
-        </div>
-        <div className={styles.row}>
-          <div className={styles.actions}>
-            {opening ? (
-              <button
-                className={styles.launch}
-                onClick={() => controls.current?.fly(1, true)}
+        <div hidden={map || !manual} className={styles.freePanel}>
+          <div aria-live="polite">
+            {site ? (
+              <div
+                key={site.id}
+                style={ink(site.kind)}
+                className={styles.arrival}
               >
-                <Play />
-                {reduced ? "Read my story" : "Fly my story"}
-              </button>
-            ) : (
-              <>
+                <div className={styles.kind}>
+                  {site.kind}{" "}
+                  {site.stop ? " / " + chapters[site.stop - 1].year : ""}{" "}
+                  <span>· Discovered</span>
+                </div>
                 <button
-                  className={styles.step}
-                  aria-label="Previous stop"
-                  onClick={() => jump(stop - 1)}
+                  aria-label="Dismiss discovery"
+                  className={styles.dismiss}
+                  onClick={() => controls.current?.closeCard()}
                 >
-                  <Arrow back />
+                  ×
                 </button>
-                {stop === last ? (
-                  <>
-                    <button
-                      className={styles.action}
-                      onClick={() => controls.current?.fly(0, false, true)}
-                    >
-                      Restart
-                    </button>
-                    <a className={styles.launch} href="#essays">
-                      Essays ↓
-                    </a>
-                  </>
+                <h2>{listings[site.id]?.title ?? site.title}</h2>
+                <p>{listings[site.id]?.blurb ?? site.blurb}</p>
+                {site.stop ? (
+                  <button
+                    className={styles.enter}
+                    onClick={() => jump(site.stop)}
+                  >
+                    Join story tour →
+                  </button>
+                ) : (
+                  <Link
+                    className={styles.enter}
+                    onClick={() => controls.current?.remember()}
+                    href={site.href + "#from-city"}
+                  >
+                    {site.kind === "Essay" ? "Read essay" : "Try project"} ↗
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <div className={styles.advice}>
+                {headingTo >= 0 ? (
+                  <button onClick={() => controls.current?.takeControl()}>
+                    Flying to {places[headingTo].short} &nbsp; ×
+                  </button>
+                ) : paused ? (
+                  <button onClick={() => controls.current?.togglePause()}>
+                    Resume flight ▶
+                  </button>
                 ) : (
                   <>
-                    {!reduced && (
-                      <button
-                        className={styles.action}
-                        onClick={() => controls.current?.assist()}
-                      >
-                        <Play pause={auto && !paused} />
-                        {paused ? "Resume" : auto ? "Pause tour" : "Autopilot"}
-                      </button>
-                    )}
-                    <button
-                      className={styles.step}
-                      aria-label="Next stop"
-                      onClick={() => jump(stop + 1)}
-                    >
-                      <Arrow />
-                    </button>
+                    <strong>Fly up to a rooftop</strong>
+                    <span>Drag to steer or tap a marker.</span>
                   </>
                 )}
-              </>
+              </div>
             )}
           </div>
-          {!reduced && (
-            <div className={styles.hints}>
-              <div className={styles.keys} aria-hidden="true">
-                <kbd>←</kbd>
-                <kbd>↑</kbd>
-                <kbd>↓</kbd>
-                <kbd>→</kbd>
-              </div>
-              <span>
-                {paused
-                  ? "Paused"
-                  : manual
-                    ? "Manual flight"
-                    : auto
-                      ? "Autopilot"
-                      : "Drag up to fly"}
-              </span>
+          <div className={styles.controls} hidden={reduced}>
+            <div
+              data-stick
+              className={styles.stick}
+              aria-label="Drag to turn and fly"
+            >
+              <i data-knob />
             </div>
-          )}
+            <div className={styles.keyGuide}>
+              W S · Fly &nbsp; A D · Turn
+              <br />Q E · Slide &nbsp; R F · Height
+            </div>
+            <div className={styles.lift}>
+              {[1, -1].map((direction) => (
+                <button
+                  key={direction}
+                  aria-label={direction === 1 ? "Climb" : "Descend"}
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    controls.current?.changeAltitude(direction);
+                  }}
+                  onLostPointerCapture={() =>
+                    controls.current?.changeAltitude(0)
+                  }
+                  onClick={(e) => {
+                    if (!e.detail) {
+                      controls.current?.changeAltitude(direction);
+                      setTimeout(
+                        () => controls.current?.changeAltitude(0),
+                        190,
+                      );
+                    }
+                  }}
+                >
+                  {direction === 1 ? "+" : "−"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div hidden={map || manual}>
+          <div className={styles.words} aria-live="polite" aria-atomic="true">
+            {opening ? (
+              <div key="intro" className={styles.intro}>
+                <h2>
+                  <span>Tony</span> Plasencia
+                </h2>
+                <p>Head of GTM at MoonPay Labs</p>
+              </div>
+            ) : (
+              <div key={stop} className={styles.chapter}>
+                <div className={styles.meta}>
+                  0{stop} / 06 &nbsp;·&nbsp; {chapters[stop - 1].year}
+                </div>
+                <h2>{chapter.title}</h2>
+                <p>{chapter.text}</p>
+              </div>
+            )}
+          </div>
+          <div className={styles.row}>
+            <div className={styles.actions}>
+              {opening ? (
+                <>
+                  {!reduced && (
+                    <button
+                      className={styles.launch}
+                      onClick={() => controls.current?.takeControl()}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="17"
+                        height="17"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="m21 3-6 18-4-8-8-4Z" />
+                      </svg>
+                      Free flight
+                    </button>
+                  )}
+                  <button
+                    className={reduced ? styles.launch : styles.action}
+                    onClick={() => controls.current?.fly(1, true)}
+                  >
+                    <Play />
+                    {reduced ? "Read my story" : "Fly my story"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    className={styles.step}
+                    aria-label="Previous stop"
+                    onClick={() => jump(stop - 1)}
+                  >
+                    <Arrow back />
+                  </button>
+                  {stop === last ? (
+                    <>
+                      <button
+                        className={styles.action}
+                        onClick={() => controls.current?.fly(0, false, true)}
+                      >
+                        Restart
+                      </button>
+                      <a className={styles.launch} href="#essays">
+                        Essays ↓
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      {!reduced && (
+                        <button
+                          className={styles.action}
+                          onClick={() => controls.current?.assist()}
+                        >
+                          <Play pause={auto && !paused} />
+                          {paused
+                            ? "Resume"
+                            : auto
+                              ? "Pause tour"
+                              : "Autopilot"}
+                        </button>
+                      )}
+                      <button
+                        className={styles.step}
+                        aria-label="Next stop"
+                        onClick={() => jump(stop + 1)}
+                      >
+                        <Arrow />
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+            {!reduced && (
+              <div className={styles.hints}>
+                <div className={styles.keys} aria-hidden="true">
+                  <kbd>←</kbd>
+                  <kbd>↑</kbd>
+                  <kbd>↓</kbd>
+                  <kbd>→</kbd>
+                </div>
+                <span>
+                  {paused
+                    ? "Paused"
+                    : manual
+                      ? "Manual flight"
+                      : auto
+                        ? "Autopilot"
+                        : "Drag up to fly"}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
         <div
           className={styles.rail}
@@ -213,9 +391,10 @@ export default function Flight() {
         </div>
       </div>
       <p className="sr-only" id="controls-help">
-        Drag up to advance or down to reverse. Drag sideways to bank. Arrow keys
-        and WASD also work. Select a year to visit a chapter. Use space to pause
-        or Escape for the terminal.
+        Drag up to advance or down to reverse. Drag sideways to turn. Use WASD
+        or arrow keys to fly, Q and E to slide, R and F to change altitude, and
+        M for the map. Select a year to visit a chapter. Use space to pause or
+        Escape for the terminal.
       </p>
     </section>
   );

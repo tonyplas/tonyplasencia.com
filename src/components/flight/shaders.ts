@@ -33,9 +33,10 @@ void main(){
   float co = cos(lens.w), si = sin(lens.w);
   vec3 ray = vec3(p.x,co*p.y-si,co+si*p.y);
   float az = atan(ray.x,ray.z)+lens.z;
+  az=atan(sin(az),cos(az));
   float h = ray.y/length(ray.xz);
   float mx = clock.w;
-  vec2 disc = (p-vec2(mx-lens.z,.351));
+  vec2 disc = (p-vec2(mx-lens.z,.351+tan(lens.w)-.175));
   float d = length(disc);
   vec3 horizon = mix(vec3(.185,.575,.50),vec3(.265,.46,.57),clock.z);
   vec3 glow = vec3(.39,.94,.64);
@@ -87,7 +88,7 @@ void main(){
     col += vec3(.63,.45,.19)*smoothstep(.72,.95,chop)*max(0.,cos((world.x+5.)*.125));
   }
   if(h<0.){
-    float farBank = 1.-smoothstep(1700.,1830.,eye.z);
+    float farBank = (1.-smoothstep(1700.,1830.,eye.z))*smoothstep(.3,.8,cos(az));
     col=mix(col,vec3(.102,.296,.274),farBank*smoothstep(340.,550.,eye.y/max(-h,.001)));
   }
   gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)*.024,1.);
@@ -131,6 +132,10 @@ void main(){
     }
     p -= eye;
     p.xz = rot(lens.z)*p.xz;
+    if(detail.z>8.9) {
+      p.x+=detail.x;
+      info=vec3(detail.z-9.+.125+detail.x/120.,detail.y,5.);
+    }
     p.yz = rot(-lens.w)*p.yz;
     p.xy = rot(clock.y)*p.xy;
     distanceZ = p.z;
@@ -156,7 +161,11 @@ void main(){
     return;
   }
   vec3 color=ink;
-  if(info.z>.5 && info.z<2.5){
+  if(info.z>4.5 && info.z<5.5){
+    vec4 symbol=texture2D(signs,info.xy);
+    if(symbol.a<.22)discard;
+    color=symbol.rgb;
+  }else if(info.z>.5 && info.z<2.5){
     vec2 uv=info.xy, cell=floor(uv), f=fract(uv);
     float w=hash(cell);
     float strip=hash(vec2(floor(cell.y),floor(cell.x*.188)));
@@ -169,6 +178,7 @@ void main(){
     color+=vec3(.02,.048,.044)*(1.-smoothstep(.0,.062,edge.y));
   } else if(info.z>2.5 && info.z<3.5){
     vec4 label=texture2D(signs,info.xy);
+    if(!gl_FrontFacing) discard;
     if(label.a<.02) discard;
     color=label.rgb*ink;
   } else if(info.z>3.5 && info.z<4.5){

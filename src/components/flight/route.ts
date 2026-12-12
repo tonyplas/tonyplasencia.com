@@ -67,4 +67,5 @@ export type Pose = {
   speed: number;
   x: number;
   lift: number;
+  free?: { x: number; y: number; yaw: number; pitch: number };
 };
