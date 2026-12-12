@@ -5,6 +5,7 @@ import { overlay, project } from "./hud";
 
 export const atStart = {
   stop: 0,
+  pov: false,
   auto: false,
   paused: false,
   manual: false,
@@ -51,7 +52,7 @@ export function pilot(
   const state = { ...atStart, reduced: motion.matches };
   const publish = () => report({ ...state });
   const pose: Pose = {
-    z: motion.matches ? 0 : -65,
+    z: -65,
     x: 0,
     lift: 0,
     time: 0,
@@ -108,8 +109,25 @@ export function pilot(
     drag = null;
     hud.stick(0, 0);
   }
+  const telemetry = target.querySelector<HTMLElement>("[data-camera]")!;
+  function switchView() {
+    state.pov = !state.pov;
+    pose.pov = state.pov;
+    display();
+    publish();
+  }
   function display() {
     camera = gpu?.paint(pose);
+    if (camera && state.pov) {
+      const heading = (360 + Math.round((camera.yaw * 180) / Math.PI)) % 360;
+      const label =
+        "ALT " +
+        Math.round(camera.cy) +
+        " M  /  HDG " +
+        String(heading).padStart(3, "0") +
+        "°";
+      if (telemetry.textContent !== label) telemetry.textContent = label;
+    }
     if (camera && state.manual)
       hud.paint(camera, state.near, state.reduced ? 0 : pose.time);
     const z = Math.max(0, pose.z);
@@ -151,9 +169,9 @@ export function pilot(
       paused: false,
     });
     pose.free = undefined;
-    const to = route[state.stop].at;
+    const to = state.stop === 0 ? -65 : route[state.stop].at;
     if (fromFree || Math.abs(to - pose.z) > 420)
-      pose.z = to === 0 ? -37 : to - 143;
+      pose.z = state.stop === 0 ? 42 : to - 143;
     const length = Math.abs(to - pose.z);
     linger = 0;
     if (instant || state.reduced || length < 0.5) {
@@ -506,6 +524,7 @@ export function pilot(
           Number(held.has("s") || held.has("ArrowDown")),
       );
     } else if (!e.repeat) {
+      if (k === "v") switchView();
       if (/^[0-6]$/.test(k)) fly(Number(k));
       if (k === " " && here) {
         e.preventDefault();
@@ -605,6 +624,7 @@ export function pilot(
     fly,
     go,
     assist,
+    switchView,
     togglePause,
     takeControl,
     setMap,

@@ -9,7 +9,7 @@
   background: linear-gradient(
     180deg,
     #04171b,
-    #0b392f 32%,
+    #253552 32%,
     #041413 73%,
     #060d0e
   );
@@ -46,14 +46,14 @@
   background:
     linear-gradient(
       180deg,
-      #020c10ad,
+      #060c1a90,
       transparent 23%,
       transparent 49%,
       #020a0d80 78%,
       #040c0ef7 100%
     ),
     radial-gradient(ellipse 84% 75% at 0 100%, #010909e8 10%, transparent 88%),
-    repeating-linear-gradient(transparent 0 2px, #000b1114 2px 3px);
+    repeating-linear-gradient(transparent 0 2px, #000b1106 2px 3px);
 }
 .top,
 .lower {
@@ -193,14 +193,14 @@
 }
 .flight[data-opening="false"] .shade {
   background:
-    linear-gradient(#020b0caa, transparent 23%, transparent 58%, #040c0efc),
+    linear-gradient(#050b19aa, transparent 23%, transparent 58%, #040c0efc),
     radial-gradient(
       ellipse 63% 90% at 3% 92%,
-      #030c0ffd 24%,
-      #030c0fbe 49%,
+      #050a13f0 24%,
+      #050a13b9 49%,
       transparent 83%
     ),
-    repeating-linear-gradient(transparent 0 2px, #000b1114 2px 3px);
+    repeating-linear-gradient(transparent 0 2px, #000b1106 2px 3px);
 }
 .row {
   margin-top: 23px;
@@ -389,7 +389,7 @@
   }
   .flight[data-opening="false"] .shade {
     background: linear-gradient(
-      #020c10bc,
+      #050a13a9,
       transparent 18%,
       transparent 43%,
       #01090bba 59%,
@@ -1184,23 +1184,75 @@
   }
 }
 
-@media (max-aspect-ratio: 3/4) {
-  .still {
-    background-size: auto 80%;
-    background-repeat: no-repeat;
-    background-position: center top;
-    mask-image: linear-gradient(black 56%, transparent 80%);
+.still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.flight .top .locale {
+  opacity: 1;
+  display: inline-flex;
+  gap: inherit;
+}
+.flight .top .camera {
+  font-weight: 600;
+  font-size: 12px;
+  padding-inline: 12px;
+}
+.flight .top .camera[aria-pressed="true"] {
+  background: var(--accent);
+  color: #061c1e;
+  border-color: transparent;
+}
+.viewfinder {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #eefffbdb;
+  filter: drop-shadow(0 1px 4px #000a);
+}
+.viewfinder svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.viewfinder span {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(clamp(15px, 3.1vh, 40px) + 59px);
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  white-space: pre;
+  text-shadow: 0 1px 2px #0a1322;
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .flight .top .camera {
+    height: 40px;
+    padding-inline: 9px;
+    font-size: 11px;
   }
-  .still[data-stop="2"] {
-    background-position: 94% top;
+  .viewfinder span {
+    font-size: 10px;
+    top: 68px;
   }
-  .still[data-stop="3"] {
-    background-position: 40% top;
+}
+@media (max-width: 490px) {
+  .flight[data-live="true"][data-map="false"] .top .locale {
+    display: none;
   }
-  .still[data-stop="4"] {
-    background-position: 64% top;
+}
+@media (max-width: 365px) {
+  .flight .top .camera {
+    padding-inline: 6px;
   }
-  .still[data-stop="5"] {
-    background-position: 13% top;
+  .flight .top .skip {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 340px) {
+  .flight .top .camera {
+    padding-inline: 4px;
+    font-size: 10px;
   }
 }

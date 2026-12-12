@@ -54,6 +54,8 @@ export default function Flight({ listings }: { listings: Listings }) {
   const position = state.position;
   const opening = stop === 0;
   const chapter = route[stop];
+  const scene = manual && site && !site.stop ? "roof" + near : String(stop);
+  const pov = available && state.pov;
 
   useEffect(() => {
     if (!rail.current || !air.current) return;
@@ -79,6 +81,8 @@ export default function Flight({ listings }: { listings: Listings }) {
       data-opening={opening || manual}
       data-free={manual}
       data-map={map}
+      data-pov={pov}
+      data-live={available}
       data-reduced={reduced}
     >
       <canvas
@@ -86,18 +90,20 @@ export default function Flight({ listings }: { listings: Listings }) {
         className={styles.sky}
         ref={air}
         tabIndex={reduced ? -1 : 0}
-        aria-label="A drone flying over an imagined Oakland at night"
+        aria-label="A drone flying over an imagined Oakland at dusk"
         aria-describedby="controls-help"
       />
       {!available && (
         <>
-          <div
-            key={stop}
-            className={styles.still}
-            data-stop={stop}
-            aria-hidden="true"
-            style={{ backgroundImage: "url(/flight/" + stop + ".webp)" }}
-          />
+          <picture className={styles.still} key={scene}>
+            {!manual && (
+              <source
+                media="(max-aspect-ratio: 3/4)"
+                srcSet={"/flight/phone" + stop + ".webp"}
+              />
+            )}
+            <img src={"/flight/" + scene + ".webp"} alt="" />
+          </picture>
           <video
             ref={film}
             hidden={!opening || manual}
@@ -111,6 +117,23 @@ export default function Flight({ listings }: { listings: Listings }) {
         </>
       )}
       <div className={styles.shade} />
+      <div
+        className={styles.viewfinder}
+        aria-hidden="true"
+        hidden={!pov || map}
+      >
+        <span data-camera />
+        <svg
+          width="76"
+          height="48"
+          viewBox="0 0 76 48"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+        >
+          <path d="M12 1H1V12M64 1h11v11M1 36v11h11M75 36v11H64M33 24h10M38 19v10" />
+        </svg>
+      </div>
       <div
         className={styles.markers}
         hidden={!available || !manual || map || headingTo >= 0 || reduced}
@@ -139,12 +162,25 @@ export default function Flight({ listings }: { listings: Listings }) {
                 ? "Free flight"
                 : "Oakland"
               : "Panopticon"}{" "}
-          <span>/</span>{" "}
-          {manual || map
-            ? visited.length + " of " + places.length
-            : "Oakland, CA"}
+          <span className={styles.locale}>
+            <span>/</span>{" "}
+            {manual || map
+              ? visited.length + " of " + places.length
+              : "Oakland, CA"}
+          </span>
         </div>
         <div className={styles.utility}>
+          {available && !map && (
+            <button
+              className={styles.camera}
+              title="Drone camera (V)"
+              aria-label="Drone camera"
+              aria-pressed={pov}
+              onClick={() => controls.current?.switchView()}
+            >
+              POV
+            </button>
+          )}
           <button
             className={styles.mapBtn}
             onClick={() => controls.current?.setMap(!map)}
@@ -152,16 +188,20 @@ export default function Flight({ listings }: { listings: Listings }) {
           >
             {map ? "Close ×" : "Map"}
           </button>
-          {!reduced && !map && (
-            <button
-              className={styles.pause}
-              aria-label={paused ? "Resume flight" : "Pause flight"}
-              title={paused ? "Resume flight" : "Pause flight"}
-              onClick={() => controls.current?.togglePause()}
-            >
-              <Play pause={!paused} />
-            </button>
-          )}
+          {!reduced &&
+            !map &&
+            (available
+              ? manual || opening || !auto || stop === last
+              : opening && !manual) && (
+              <button
+                className={styles.pause}
+                aria-label={paused ? "Resume flight" : "Pause flight"}
+                title={paused ? "Resume flight" : "Pause flight"}
+                onClick={() => controls.current?.togglePause()}
+              >
+                <Play pause={!paused} />
+              </button>
+            )}
           <a className={styles.skip} href="#terminal">
             Terminal <span>↓</span>
           </a>
@@ -324,7 +364,7 @@ export default function Flight({ listings }: { listings: Listings }) {
             <div className={styles.actions}>
               {opening ? (
                 <>
-                  {!reduced && (
+                  {!reduced && available && (
                     <button
                       className={styles.launch}
                       onClick={() => controls.current?.takeControl()}
@@ -338,16 +378,23 @@ export default function Flight({ listings }: { listings: Listings }) {
                       >
                         <path d="m21 3-6 18-4-8-8-4Z" />
                       </svg>
-                      {available ? "Free flight" : "Explore map"}
+                      Free flight
                     </button>
                   )}
                   <button
-                    className={reduced ? styles.launch : styles.action}
+                    className={
+                      reduced || !available ? styles.launch : styles.action
+                    }
                     onClick={() => controls.current?.fly(1, true)}
                   >
                     <Play />
-                    {reduced ? "Read my story" : "Fly my story"}
+                    {reduced ? "Read my story" : "My story"}
                   </button>
+                  {!available && (
+                    <ReadingLink className={styles.action} href="#essays">
+                      Essays ↓
+                    </ReadingLink>
+                  )}
                 </>
               ) : (
                 <>
@@ -358,13 +405,18 @@ export default function Flight({ listings }: { listings: Listings }) {
                   >
                     <Arrow back />
                   </button>
-                  {!reduced && (
+                  {!reduced && available && (
                     <button
                       className={styles.action}
                       onClick={() => controls.current?.takeControl()}
                     >
-                      {available ? "Free flight" : "Explore map"}
+                      Free flight
                     </button>
+                  )}
+                  {!available && stop !== last && (
+                    <ReadingLink className={styles.action} href="#essays">
+                      Essays ↓
+                    </ReadingLink>
                   )}
                   {stop === last ? (
                     <>
@@ -454,8 +506,8 @@ export default function Flight({ listings }: { listings: Listings }) {
       <p className="sr-only" id="controls-help">
         Drag up to advance or down to reverse. Drag sideways to turn. Use WASD
         or arrow keys to fly, Q and E to slide, R and F to change altitude, and
-        M for the map. Select a year to visit a chapter. Use space to pause or
-        Escape for the terminal.
+        V for the drone camera and M for the map. Select a year to visit a
+        chapter. Use space to pause or Escape for the terminal.
       </p>
     </section>
   );

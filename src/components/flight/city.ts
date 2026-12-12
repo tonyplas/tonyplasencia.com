@@ -1,3 +1,5 @@
+import { avenueDetails, cafe, plaza } from "./avenues";
+import { eastSpan, gantry, harbor } from "./coast";
 import { oakland, reserved } from "./oakland";
 import { beacons } from "./landmarks";
 import { places, towers } from "./places";
@@ -10,85 +12,68 @@ function generator(seed: number) {
     return seed / 4294967296;
   };
 }
-const metal = 0x194242;
+const metal = 0x526071;
 function bridge(m: Mesh) {
-  const start = 112,
-    end = 332;
-  for (const side of [-1, 1]) {
-    const x = side * 26;
-    for (const z of [start, end]) {
-      m.box(x, -1, z, 10, 8, 16, 0x173233);
-      m.box(x, 6, z, 7, 9, 11, 0x102324);
-      m.box(x, 13, z, 4.6, 72, 6, metal);
-      m.box(x, 14, z - 3.03, 2.52, 69, 0.09, 0x0d2428);
-      m.box(x - side * 2.21, 14, z - 3.1, 0.205, 70, 0.16, 0x5ebfa0);
-      for (let k = 0; k < 9; k++) {
-        m.box(x, 15 + k * 8, z, 5, 0.75, 6.55, 0x305851);
-      }
-      m.box(x, 85, z, 3.5, 2.35, 4.75, 0x489276);
-      m.box(x, 87, z, 0.87, 0.84, 1, red);
-      m.light(x, 87.55, z - 1, red, 43);
-      if (side === 1) {
-        for (const h of [67, 75, 82]) {
-          m.box(0, h, z, 51, 2.4, 5, metal);
-          m.box(0, h + 2.36, z - 2.5, 52, 0.2, 0.33, 0x73cfad);
-          if (h > 16 && h < 82)
-            for (let j = -24; j < 24; j += 8) {
-              m.beam([j, h + 2, z], [j + 8, h + 8, z], 0.94, metal);
-              m.beam([j, h + 8, z], [j + 8, h + 2, z], 0.94, 0x214441);
-            }
-        }
-      }
-    }
-    const height = (z: number) =>
-      z < start
-        ? 20 + 64 * Math.pow(z / start, 1.6)
-        : z > end
-          ? 21 + 63 * Math.pow(Math.max(0, (446 - z) / 114), 1.6)
-          : 28 + 56 * ((z - 222) / 110) ** 2;
-    for (let z = 0; z < 442; z += 4) {
-      const y = height(z);
-      m.beam([x, y, z], [x, height(z + 4), z + 4], 0.71, 0x214548);
-      m.beam(
-        [x, y + 0.39, z],
-        [x, height(z + 4) + 0.39, z + 4],
-        0.145,
-        0x91e0c2,
-      );
-      if (z % 8 === 0) {
-        m.beam([x, y, z], [x, 16, z], 0.136, 0x407672);
-        m.light(x, y + 0.62, z, amber, 10);
-        m.box(x, y + 0.55, z, 0.38, 0.28, 0.37, white);
-      }
-    }
-    m.box(x, 12, 187, 2, 4, 486, 0x102326);
-    for (let z = 0; z < 444; z += 12) {
-      m.beam([x, 12, z], [x, 16, z + 12], 0.59, metal);
-      m.beam([x, 16, z], [x, 12, z + 12], 0.59, metal);
-    }
-  }
-  m.box(0, 12, 187, 54, 3.99, 486, 0x0b1b20);
-  m.box(0, 16.1, 187, 1, 0.62, 486, 0x284246);
-  for (let i = 0; i < 50; i++) {
-    const x = (i % 2 ? 1 : -1) * (i % 4 < 2 ? 5.5 : 13),
-      v = x < 0 ? -16 : 15;
-    for (const s of [-1, 1]) {
-      const tag: Point = [v, (i * 71) % 310, 7];
-      const k = x + s * 0.79;
-      m.box(k, 16.68, 45, 0.45, 0.38, 0.3, x < 0 ? white : red, 0, tag);
-    }
-    m.box(x, 16.16, 47, 2.31, 0.83, 3.86, i % 3 ? 0x204547 : 0x70988b, 0, [
-      v,
-      (i * 71) % 310,
+  eastSpan(m);
+  const paint = [0x313f54, 0x8b4642, 0xc7cacc, 0x596471, 0x222735, 0xb3a692];
+  for (let i = 0; i < 70; i++) {
+    const lane = i % 6,
+      d = i % 2 ? 1 : -1;
+    const x = d * (7.9 + 5.22 * Math.floor(lane / 2));
+    const tag: Point = [
+      d * (lane < 2 ? 20 : lane < 4 ? 17 : 15),
+      (i * 83) % 510,
       7,
-    ]);
-    m.box(x, 16.98, 47, 2, 0.65, 2.28, 0x19343a, 0, [v, (i * 71) % 310, 7]);
+    ];
+    const c = paint[(Math.floor(i / 6) + i) % paint.length];
+    m.box(x, 16.24, -97, 2.33, 0.79, 4.38, c, 0, tag);
+    m.box(x, 16.99, -97.16, 2, 0.53, 2.45, 0x243644, 0, tag);
+    m.box(x, 17.51, -97.14, 2.01, 0.11, 1.92, c, 0, tag);
+    m.box(x, 16.46, -99.21, 0.56, 0.23, 0.09, 0xcad0da, 0, tag);
+    for (const s of [-1, 1]) {
+      const k = x + s * 0.81;
+      for (const end of [-1, 1]) {
+        const head = end === d;
+        m.box(
+          k,
+          16.71,
+          -97 + end * 2.19,
+          0.5,
+          0.24,
+          0.12,
+          head ? white : red,
+          0,
+          tag,
+        );
+        m.box(
+          x + s * 1.09,
+          16.02,
+          -97 + 1.36 * end,
+          0.22,
+          0.59,
+          0.75,
+          0x0c1219,
+          0,
+          tag,
+        );
+      }
+      m.light(
+        k,
+        16.84,
+        -99.33,
+        d < 0 ? white : red,
+        Math.abs(tag[0]),
+        7,
+        tag[1],
+      );
+    }
   }
 }
 function street(m: Mesh, from: number, to: number) {
   for (let z = from; z < to; z += 10) {
     const y = z < 435 ? 16 : Math.max(7, 16 - (z - 430) * 0.15);
     const ny = z < 430 ? 16 : Math.max(7, 16 - (z - 420) * 0.15);
+    if (z >= 490) avenueDetails(m, z);
     const w = z < 440 ? 21 : 14;
     const a = avenue(z),
       b = avenue(z + 10);
@@ -110,11 +95,11 @@ function street(m: Mesh, from: number, to: number) {
         [x - dir * 0.45, y + 0.42, z],
         [b + dir * (w - 0.45), ny + 0.42, z + 10],
         0.11,
-        0x82d8bd,
+        0xedcd9f,
       );
       if (z % 30 === 0) {
-        m.beam([x, y, z], [x, y + 6.9, z], 0.23, 0x315052);
-        m.beam([x, y + 6.9, z], [x - dir * 2, y + 7.7, z], 0.19, 0x466f64);
+        m.beam([x, y, z], [x, y + 6.9, z], 0.23, 0x84919c);
+        m.beam([x, y + 6.9, z], [x - dir * 2, y + 7.7, z], 0.19, 0xb1bfd2);
         m.box(x - dir * 2, y + 7.6, z, 1.12, 0.3, 0.4, amber);
         m.light(x - dir * 2, y + 7.6, z, amber, 32);
       }
@@ -122,7 +107,7 @@ function street(m: Mesh, from: number, to: number) {
   }
 }
 function crane(m: Mesh, x: number, z: number, dir: number) {
-  const steel = 0x367871,
+  const steel = 0xa4b7c7,
     base = 6;
   for (const j of [-1, 1]) {
     const t = z + j * 7;
@@ -133,11 +118,11 @@ function crane(m: Mesh, x: number, z: number, dir: number) {
         [x - dir * 7, 65, t],
         [x + dir * (i === 1 ? 47 : -33), 43, t],
         0.43,
-        0x498475,
+        0xb2a998,
       );
     }
     m.box(x + dir * 11, 41, t, 95, 2, 1.8, steel);
-    m.box(x + dir * 11, 43, t, 96, 0.3, 0.4, 0x84d8b5);
+    m.box(x + dir * 11, 43, t, 96, 0.3, 0.4, 0xf2d7ae);
   }
   m.box(x - dir * 29, 40, z, 12, 6, 16, 0x1e4d47);
   m.box(x + dir * 16, 37.5, z, 7, 4.3, 13, 0x385849);
@@ -233,16 +218,16 @@ function tower(
           0.33,
           h,
           0.3,
-          r() < 0.67 ? 0x44c394 : 0xffab60,
+          r() < 0.67 ? 0x6e9798 : 0xc6a474,
         );
       }
   }
-  if (r() > 0.54) m.box(x, h + 4, z - l / 2 - 0.25, w, 0.44, 0.5, 0x7ddfbd);
+  if (r() > 0.54) m.box(x, h + 4, z - l / 2 - 0.25, w, 0.44, 0.5, 0xd1bb9c);
 }
 function port(m: Mesh, r: () => number, z: number) {
   for (const d of [-1, 1]) {
     const x = avenue(z) + d * 70;
-    m.box(x, 0, z, 96, 5, 40, 0x1d383b);
+    m.box(x, 0, z, 108, 5, 40, 0x1d383b);
     for (let a = 0; a < 6; a++)
       for (let b = -1; b < 2; b++) {
         const w = x + d * (a * 10 - 38),
@@ -258,111 +243,86 @@ function port(m: Mesh, r: () => number, z: number) {
             Math.floor(r() * 5)
           ],
         );
-        m.box(w, 5 + h, z + b * 11, 8, 0.16, 9.65, 0x345958);
+        m.box(w, 5 + h, z + b * 11, 8, 0.16, 9.65, 0x525762);
+        for (let y = 8; y < h + 5; y += 3)
+          m.box(w, y, z + b * 11, 8.1, 0.22, 9.85, 0x303842);
       }
   }
 }
 function stops(m: Mesh) {
   const r = generator(88);
-  street(m, -60, 0);
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 8; j++) {
-        const x = side * (124 + i * 46),
-          z = -16 + j * 31;
-        m.box(x, -1, z, 46, 6, 31, 0x143b3b);
-        tower(m, x, z, 12 + r() * 56, 23 + 9 * r(), 19 + 9 * r(), r);
-      }
-    }
-    for (let i = 0; i < 22; i++) {
-      const x = side * (78 + i * 24);
+  street(m, -110, 0);
+  harbor(m);
+  for (const dir of [-1, 1]) {
+    for (let i = 0; i < 4; i++) crane(m, dir * (182 + i * 76), 293, -dir);
+    for (let i = 0; i < 10; i++) {
+      const x = dir * (73 + i * 42);
       if (
-        towers.some((p) => Math.abs(p.x - x) < 39 && Math.abs(p.z - 396) < 72)
+        towers.some((p) => Math.abs(p.x - x) < 39 && Math.abs(p.z - 380) < 72)
       )
         continue;
-      tower(m, x, 396, 19 + 95 * r(), 17 + 9 * r(), 18, r);
+      tower(m, x, 380, 11 + r() * 48, 24 + r() * 10, 20, r);
     }
-  }
-  // Port of Oakland and the illuminated blade at the end of the bridge.
-  for (const dir of [-1, 1]) {
-    m.box(dir * 169, 0, 314, 113, 5, 174, 0x183834);
-    for (let i = 0; i < 3; i++)
-      crane(m, dir * (138 + 15 * i), 248 + i * 63, -dir);
   }
   m.box(32, 4, 426, 24, 57, 23, 0x2b4139, 1);
   m.box(32, 61, 426, 14, 8, 14, metal);
   m.box(32, 69, 426, 1.2, 10, 1.2, metal);
   m.light(32, 79, 426, red, 24);
-  // Overhead rideshare board, suspended from the eastern truss.
-  for (const d of [-1, 1]) m.box(d * 14, 58, 330, 0.55, 10, 0.6, metal);
-  m.sign(0, 49, 329.6, 36, 10, 6);
-  m.sign(0, 26, 396, 54, 8, 0);
-  for (const d of [-1, 1])
-    m.beam([d * 25, 16, 397], [d * 25, 33, 397], 0.82, metal);
+  gantry(m, 0, 330, 16, 39, 20);
+  m.box(0, 38, 327.1, 27.3, 8.35, 1.1, 0x2c3442);
+  m.sign(0, 38.4, 326.52, 26.5, 7.55, 6);
+  gantry(m, 0, 397, 16, 29, 24);
+  m.sign(0, 26, 394.7, 44, 7, 0);
+  plaza(m, -31, 593);
+  plaza(m, -96, 868);
+  plaza(m, 88, 1612);
+  plaza(m, -31, 1522);
   // Cafe terrace.
   const c = avenue(627) + 34;
-  m.box(c, 5, 627, 32, 20, 32, 0x5b3f32, 2);
-  m.box(c, 25, 627, 34, 1, 34, 0x214043);
-  m.sign(c, 26, 611, 32, 8, 1);
-  m.sign(c, 10, 610.76, 10, 4, 2);
-  for (let j = 0; j < 16; j++)
-    m.box(c - 15 + j * 2, 14, 609, 2, 0.64, 4, j % 2 ? 0xf8d895 : 0xc55742);
-  for (let j = 0; j < 8; j++) m.light(c - 14 + j * 4, 14, 606, amber, 14);
+  cafe(m, c);
   for (const d of [-1, 1]) palm(m, c + d * 16, 602, 5, 19);
-  // The port. An open cube sits above the stacks.
+  // Lower the port sign onto a freight gantry.
   for (const d of [-1, 1]) crane(m, avenue(1257) + d * 71, 1257, -d);
   const u = avenue(1250);
-  for (const i of [-1, 1])
-    for (const k of [-1, 1]) {
-      const tag: Point = [u, 1250, 8];
-      m.beam(
-        [u + i * 11, 41, 1250 + k * 11],
-        [u + i * 11, 63, 1250 + k * 11],
-        0.75,
-        mint,
-        tag,
-      );
-      m.beam(
-        [u + k * 11, 52 + i * 11, 1239],
-        [u + k * 11, 52 + i * 11, 1261],
-        0.75,
-        mint,
-        tag,
-      );
-      m.beam(
-        [u - 11, 52 + i * 11, 1250 + k * 11],
-        [u + 11, 52 + i * 11, 1250 + k * 11],
-        0.75,
-        mint,
-        tag,
-      );
-    }
-  m.sign(u, 34, 1234, 41, 9, 3);
+  gantry(m, u, 1243, 5, 33, 24);
+  m.box(u, 31, 1240, 39, 9.1, 1.25, 0x2b3240);
+  m.sign(u, 31.5, 1239.32, 38, 8.1, 3);
   // A terminal on a high-rise, then an orbital sculpture on the waterfront.
   const g = avenue(1570) - 38;
   m.box(g, 5, 1570, 43, 100, 36, 0x173337, 1);
-  m.sign(g, 90, 1551, 45, 13, 4);
-  for (const s of [-1, 1]) m.box(g + 22 * s, 6, 1551, 0.65, 98, 0.62, mint);
+  m.box(g, 105, 1570, 44, 1.1, 37, 0xc6b7a4);
+  m.box(g, 106.12, 1571, 32, 6.4, 25, 0x364459, 1);
+  m.box(g, 112.55, 1571, 24, 3, 15, 0x465164);
+  m.box(g - 7, 115, 1572, 0.61, 10, 0.74, 0xa6afbc);
+  m.light(g - 7, 125, 1572, red, 20);
+  m.sign(g, 90, 1551, 42, 13, 4);
+  for (const s of [-1, 1])
+    m.box(g + 21 * s, 6, 1551.7, 0.41, 98, 0.54, 0x89c6ba);
   const f = avenue(1912);
   m.box(f, 5, 1912, 68, 103, 56, 0x142e38, 1);
+  m.box(f, 108, 1912, 69, 1.4, 57, 0x8994ae);
+  m.box(f, 109.4, 1912, 56, 8, 45, 0x3a3646, 1);
+  m.box(f, 117.4, 1912, 50, 1, 40, 0x9d96b2);
+  m.box(f, 118.4, 1912, 38, 3.9, 31, 0x364156);
+  m.box(f, 103.9, 1884, 59, 15, 1.7, 0x595275);
   m.sign(f, 105, 1883, 58, 13, 5);
   for (let i = 0; i < 3; i++) {
     const t = i * 1.047;
     const at = (a: number): Point => [
-      f + Math.cos(a) * 29 * Math.cos(t) - Math.sin(a) * 13 * Math.sin(t),
-      133 + Math.sin(a) * 13 * Math.cos(t) + Math.cos(a) * 29 * Math.sin(t),
-      1912 + Math.sin(a) * 25,
+      f + Math.cos(a) * 20 * Math.cos(t) - Math.sin(a) * 9 * Math.sin(t),
+      137 + Math.sin(a) * 9 * Math.cos(t) + Math.cos(a) * 20 * Math.sin(t),
+      1912 + Math.sin(a) * 16,
     ];
     for (let j = 0; j < 60; j++)
       m.beam(
         at((j * Math.PI) / 30),
         at(((j + 1) * Math.PI) / 30),
-        0.77,
+        0.48,
         i === 0 ? mint : 0xcbbaff,
         [f, 1912, 8],
       );
   }
-  m.light(f, 133, 1912, mint, 135);
+  m.light(f, 137, 1912, mint, 69);
 }
 export function city() {
   const world: { z: number; mesh: Mesh }[] = [];
@@ -390,9 +350,30 @@ export function city() {
     for (let z = start + 20; z < start + 200; z += 40) {
       if (z < 400) continue;
       const docks = z >= 1060 && z <= 1300;
-      if (docks) port(m, r, z);
-      else if (z < 1960) m.box(0, -1, z, 954, 6, 40, 0x0d2428);
-      if (z > 1940) continue;
+      if (docks) {
+        m.box(0, -1, z, 954, 5.91, 40, 0x263141);
+        port(m, r, z);
+      } else if (z < 1960) m.box(0, -1, z, 954, 6, 40, 0x0d2428, 0, [0, 0, 13]);
+      if (z > 1940) {
+        if (z >= 2100) {
+          m.box(0, -1, z, 1220, 6, 40, 0x32424e);
+          for (let i = -14; i <= 14; i++) {
+            const h = 9 + Math.pow(r(), 2.3) * 116;
+            m.box(
+              41 * i + 7 * r(),
+              5,
+              z,
+              22 + r() * 15,
+              h,
+              32,
+              0x223342,
+              r() > 0.42 ? 1 : 2,
+            );
+            if (h > 70) m.box(41 * i, h + 5, z, 16, 8, 19, 0x2e3b47);
+          }
+        }
+        continue;
+      }
       for (const dir of [-1, 1]) {
         const base = avenue(z);
         for (let i = 0; i < 9; i++) {
@@ -430,13 +411,6 @@ export function city() {
           tower(m, x, z, h, 22 + r() * 14, 21 + r() * 13, r);
         }
         if (z < 1870 && !docks) {
-          if (z < 1050 && r() > 0.43) {
-            const t = base + dir * 9;
-            m.box(t, 7.17, z, 2.1, 0.91, 4.3, r() > 0.5 ? 0x548887 : 0x214644);
-            m.box(t, 8.07, z, 1.97, 0.56, 2.36, 0x19343a);
-            for (const s of [-1, 1])
-              m.light(t + s * 0.79, 7.8, z - 2.3, dir === 1 ? red : white, 7);
-          }
           for (let i = 0; i < 4; i++) {
             if (z > 1640 && dir < 0) continue;
             m.box(

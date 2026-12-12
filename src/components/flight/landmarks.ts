@@ -25,7 +25,7 @@ export function addGlyphs(ctx: CanvasRenderingContext2D) {
 export function beacons(m: Mesh) {
   towers.forEach(({ x, z, roof: h, kind }, i) => {
     const color = signs[kind],
-      lit = tint(color, 0.74),
+      lit = tint(color, 0.54),
       book = kind === "Essay";
     const base = book ? 0x24273d : 0x372c29;
     m.box(x, -1, z, 56, 6, 57, 0x19353c);
@@ -72,10 +72,10 @@ export function beacons(m: Mesh) {
     for (let j = 0; j < 48; j++) {
       const a = (j * Math.PI) / 24,
         b = ((j + 1) * Math.PI) / 24;
-      m.beam(at(a, 15, 6), at(b, 15, 6), 0.39, lit);
+      m.beam(at(a, 12, 3.2), at(b, 12, 3.2), 0.28, lit);
       if (j % 4 === 0) m.beam(at(a, 11, 3), at(a, 11, 5), 0.4, color);
     }
-    m.light(x, h + 14, z, lit, 104);
+    m.light(x, h + 14, z, lit, 52);
     // The glowing emblem is a camera-facing cutout anchored to the roof.
     const u = (i % 4) * 0.25,
       v = (2 + Math.floor(i / 4)) / 8;
@@ -83,13 +83,13 @@ export function beacons(m: Mesh) {
     m.quad(
       [x, h + 6, z],
       [x, h + 6, z],
-      [x, h + 36, z],
-      [x, h + 36, z],
+      [x, h + 28, z],
+      [x, h + 28, z],
       0xffffff,
-      tag(-15, 0.125),
-      tag(15, 0.125),
-      tag(15, 0),
-      tag(-15, 0),
+      tag(-11, 0.125),
+      tag(11, 0.125),
+      tag(11, 0),
+      tag(-11, 0),
     );
   });
 }

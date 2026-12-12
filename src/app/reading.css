@@ -256,6 +256,10 @@ article.essay-shell.wrap {
     font-size: 11px;
   }
 }
+/* A flight arrival has its own return path. The writing index remains in the header. */
+.essay-shell:has(.flight-return) .essay-header .kicker {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .passage {
     display: none;

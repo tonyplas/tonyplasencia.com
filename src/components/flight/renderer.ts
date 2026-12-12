@@ -37,6 +37,9 @@ function program(gl: GL, vs: string, fs: string) {
     clock: location("clock"),
     model: location("model"),
     shift: location("shift"),
+    plane: location("plane"),
+    resolution: location("resolution"),
+    reflection: location("reflection"),
     scale: location("scale"),
     lights: location("lights"),
   };
@@ -107,6 +110,13 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       gl.vertexAttribPointer(j, 3, gl.FLOAT, false, 36, j * 12);
     gl.drawArrays(points ? gl.POINTS : gl.TRIANGLES, 0, data.count);
   };
+  // The secondary camera mirrors the visible waterfront at a lower resolution.
+  // Its alpha channel leaves the sky visible between reflections.
+  const water = gl.createFramebuffer();
+  const reflection = gl.createTexture();
+  const depth = gl.createRenderbuffer();
+  let rw = 1,
+    rh = 1;
   let width = 1,
     height = 1;
   return {
@@ -135,9 +145,46 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       );
       canvas.width = Math.max(1, Math.round(width * scale));
       canvas.height = Math.max(1, Math.round(height * scale));
+      const ratio = Math.min(0.53, 640 / Math.max(width, height));
+      rw = Math.max(1, Math.round(width * ratio));
+      rh = Math.max(1, Math.round(height * ratio));
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, reflection);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        rw,
+        rh,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        null,
+      );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, rw, rh);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, water);
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        reflection,
+        0,
+      );
+      gl.framebufferRenderbuffer(
+        gl.FRAMEBUFFER,
+        gl.DEPTH_ATTACHMENT,
+        gl.RENDERBUFFER,
+        depth,
+      );
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE0);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    paint({ z, speed, turn, x, lift, time: t, free }: Pose) {
+    paint({ pov, z, speed, turn, x, lift, time: t, free }: Pose) {
       if (!width || !height) return;
       const aspect = width / height;
       const compact = 1 - smooth((aspect - 0.62) / 0.64);
@@ -148,34 +195,50 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
             Math.exp(-(((z - 1460) / 85) ** 2)),
           )
         : 0;
-      const f = 0.804 - compact * (0.208 + 0.203 * wide);
+      const f =
+        0.804 -
+        compact *
+          (0.208 +
+            0.21 * wide +
+            (0.09 + Math.max(0, 0.53 - aspect) * 0.55) *
+              Math.exp(-(((z - 550) / 55) ** 2)));
       const pitch =
         free?.pitch ??
         0.138 +
           0.05 * compact +
-          0.16 * Math.exp(-(((z - 550) / 54) ** 2)) +
+          (-0.041 + 0.187 * compact) * Math.exp(-(((z - 550) / 54) ** 2)) +
           lift * 0.025 +
           0.033 * Math.sin(z * 0.009) +
-          0.42 * Math.exp(-(((z - 850) / 58) ** 2)) +
+          0.355 * Math.exp(-(((z - 850) / 58) ** 2)) +
           0.43 * Math.exp(-(((z - 1680) / 102) ** 2)) +
-          0.25 * Math.exp(-(((z + 65) / 75) ** 2)) +
+          0.072 * Math.exp(-(((z + 65) / 75) ** 2)) -
+          0.075 * Math.exp(-(((z - 240) / 64) ** 2)) +
           speed * 0.024;
       const yaw =
         free?.yaw ??
         Math.atan((avenue(z + 108) - avenue(z)) / 108) * 0.77 +
           0.018 * Math.sin(t * 0.29) -
           0.61 * Math.exp(-(((z - 1683) / 59) ** 2)) +
-          0.11 * Math.exp(-(((z + 65) / 52) ** 2)) +
+          -0.242 * Math.exp(-(((z + 65) / 137) ** 2)) +
           turn * 0.045 +
-          (0.12 + 0.128 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
+          (0.084 - 0.039 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
           -0.53 * Math.exp(-(((z - 850) / 58) ** 2)) +
           0.192 * compact * Math.exp(-(((z - 1150) / 71) ** 2)) -
-          (0.096 - 0.063 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
-      const roll = 0.045 * turn + speed * 0.053 * Math.sin(z * 0.018);
-      const cx = free?.x ?? avenue(z) + x * 11 + Math.sin(t * 0.52) * 0.94,
+          (0.096 + 0.009 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
+      const roll =
+        (pov ? 0.11 : 0.045) * turn + speed * 0.053 * Math.sin(z * 0.018);
+      const cx =
+          free?.x ??
+          avenue(z) +
+            x * 9 +
+            Math.sin(t * 0.52) * 0.94 +
+            47 * Math.exp(-(((z + 65) / 113) ** 2)) +
+            9.8 * Math.exp(-(((z - 130) / 82) ** 2)),
         cy =
           (free?.y ??
             altitude(z) +
+              14 * Math.exp(-(((z - 334) / 39) ** 2)) +
+              10 * Math.exp(-(((z - 1247) / 50) ** 2)) +
               lift * 6 +
               17 * Math.exp(-(((z - 1770) / 84) ** 2)) +
               33 * Math.exp(-(((z + 66) / 72) ** 2))) +
@@ -186,8 +249,39 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
         gl.useProgram(s.p);
         gl.uniform4f(s.lens, aspect, f, yaw, pitch);
         gl.uniform3f(s.eye, cx, cy, z);
-        gl.uniform4f(s.clock, t, roll, haze, 0.48 - 0.264 * compact);
+        gl.uniform2f(s.resolution, canvas.width, canvas.height);
+        gl.uniform1i(s.reflection, 1);
+        gl.uniform1f(s.plane, -1);
+        gl.uniform4f(s.clock, t, roll, haze, free ? 1 : 0);
       };
+      const inView = blocks.filter(
+        (b) => b.z === -1 || (b.z < z + 797 && b.z + (free ? 990 : 238) >= z),
+      );
+      gl.bindFramebuffer(gl.FRAMEBUFFER, water);
+      gl.viewport(0, 0, rw, rh);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (z < 430 || z > 1490 || free) {
+        setCamera(world);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enableVertexAttribArray(1);
+        gl.enableVertexAttribArray(2);
+        gl.disable(gl.BLEND);
+        gl.uniform1i(world.reflection, 0);
+        gl.uniform1f(world.plane, z > 1470 && z < 1935 ? 5.45 : 0);
+        gl.uniform4f(world.model, 0, 0, 0, 0);
+        gl.uniform1f(world.lights, 0);
+        gl.uniform1f(world.scale, rh / 760);
+        const shores = inView.filter((b) => b.z < 0 || Math.abs(b.z - z) < 460);
+        for (const m of shores) draw(m.tris, false);
+        gl.enable(gl.BLEND);
+        gl.depthMask(false);
+        gl.uniform1f(world.lights, 1);
+        for (const m of shores) draw(m.lights, true);
+        gl.depthMask(true);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.disableVertexAttribArray(1);
@@ -203,9 +297,6 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       gl.enableVertexAttribArray(2);
       gl.uniform4f(world.model, 0, 0, 0, 0);
       gl.uniform1f(world.scale, canvas.height / 760);
-      const inView = blocks.filter(
-        (b) => b.z === -1 || (b.z < z + 797 && b.z + (free ? 990 : 238) >= z),
-      );
       gl.uniform1f(world.lights, 0);
       for (const m of inView) draw(m.tris, false);
       const luminous = () => {
@@ -217,11 +308,12 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       for (const m of inView) draw(m.lights, true);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
+      if (pov) return { cx, cy, z, yaw, pitch, roll, f, width, height };
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(world.lights, 0);
       gl.uniform4f(
         world.model,
-        Math.min(0.159, aspect * 0.27),
+        Math.min(0.136, aspect * 0.234),
         -0.32 * turn +
           0.026 * Math.sin(t * 1.2) -
           0.12 * speed * Math.sin(0.018 * z),
@@ -232,7 +324,7 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
         world.shift,
         x * Math.min(0.29, aspect * 0.273) + 0.01 * Math.cos(t * 0.8),
         -0.084 +
-          compact * 0.137 +
+          compact * 0.041 +
           0.021 * Math.sin(t * 1.76) +
           lift * 0.106 +
           0.058 * speed,
@@ -252,6 +344,9 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
     dispose() {
       stopLoading();
       buffers.forEach((b) => gl.deleteBuffer(b));
+      gl.deleteFramebuffer(water);
+      gl.deleteRenderbuffer(depth);
+      gl.deleteTexture(reflection);
       gl.deleteTexture(tex);
       gl.deleteProgram(world.p);
       gl.deleteProgram(sky.p);

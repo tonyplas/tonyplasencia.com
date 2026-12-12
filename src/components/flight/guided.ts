@@ -118,6 +118,14 @@ export function guided(
   });
   observer.observe(rail.parentElement!.parentElement!);
   video.addEventListener("ended", () => fly(1, true), opts);
+  // Keep the opening useful if video playback or its codec is unavailable.
+  video.addEventListener(
+    "error",
+    () => {
+      if (active && !state.stop && !state.manual) fly(1, true);
+    },
+    opts,
+  );
   document.addEventListener("visibilitychange", sync, opts);
   motion.addEventListener(
     "change",
@@ -154,6 +162,7 @@ export function guided(
     takeControl() {
       setMap(true);
     },
+    switchView() {},
     changeAltitude() {},
     dispose() {
       active = false;

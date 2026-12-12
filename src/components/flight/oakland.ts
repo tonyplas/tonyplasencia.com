@@ -7,7 +7,7 @@ const gold = 0xffb046,
 // Compress Oakland into a few blocks, reserving sight lines for the tour.
 export function reserved(x: number, z: number) {
   return (
-    (z >= 460 && z < 705 && x > -51 && x < 19) ||
+    (z >= 460 && z < 705 && x > -80 && x < 19) ||
     (z >= 500 && z < 615 && x > 35 && x < 100) ||
     (z > 930 && z < 1055 && x > -5 && x < 75) ||
     (z > 1300 && z < 1720 && x > -40 && x < 75) ||
@@ -212,7 +212,7 @@ function train(m: Mesh, z: number) {
   }
 }
 export function oakland(m: Mesh) {
-  fox(m, 0, 686);
+  fox(m, -37, 670);
   tribune(m, 13, 1660);
   lake(m);
   train(m, 488);
