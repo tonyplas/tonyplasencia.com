@@ -1,3 +1,4 @@
+import { ReadingLink, Emblem } from "@/components/Reading";
 import CityBack from "@/components/flight/CityBack";
 import Link from "next/link";
 import EssayArt from "@/components/EssayArt";
@@ -169,9 +170,14 @@ export default async function BlogPost({ params }: { params: Params }) {
     <article className="essay-shell wrap page narrow">
       <CityBack />
       <header className="essay-header">
-        <Link href="/blog" className="micro kicker">
+        <div className="reading-mark">
+          <Emblem slug={slug} />
+          <span />
+        </div>
+        <ReadingLink href="/blog" className="micro kicker">
           ← Writing {index >= 0 && <span> / Panopticon 0{index + 1}</span>}
-        </Link>
+        </ReadingLink>
+        {index >= 0 && <EssayArt index={index} />}
         <h1 className="essay-title">{post.title}</h1>
         <p className="essay-dek">{post.excerpt}</p>
         <div className="essay-meta">
@@ -182,7 +188,6 @@ export default async function BlogPost({ params }: { params: Params }) {
             <span key={tag}>#{tag}</span>
           ))}
         </div>
-        {index >= 0 && <EssayArt index={index} />}
       </header>
       <div className="essay-body">
         {blocks.map((block, i) => {
@@ -220,7 +225,7 @@ export default async function BlogPost({ params }: { params: Params }) {
       </div>
       {next && (
         <div className="read-next">
-          <Link href={"/blog/" + next.slug}>
+          <ReadingLink href={"/blog/" + next.slug}>
             <span className="micro">
               {index === series.length - 1
                 ? "Back to 01"
@@ -229,11 +234,11 @@ export default async function BlogPost({ params }: { params: Params }) {
             <strong>
               {next.title} <span className="arrow" aria-hidden="true" />
             </strong>
-          </Link>
+          </ReadingLink>
         </div>
       )}
       <div className="endlinks">
-        <Link href="/blog">← All writing</Link>
+        <ReadingLink href="/blog">← All writing</ReadingLink>
         {slug === "the-agency-layer" && (
           <Link href="/projects/vela">Try Vela →</Link>
         )}

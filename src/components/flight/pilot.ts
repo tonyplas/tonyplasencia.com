@@ -1,7 +1,7 @@
 import { route, clamp, smooth, last, type Pose } from "./route";
 import { renderer } from "./renderer";
 import { places, bearing, bounds, distance } from "./places";
-import { overlay } from "./hud";
+import { overlay, project } from "./hud";
 
 export const atStart = {
   stop: 0,
@@ -40,7 +40,7 @@ export function pilot(
   report: (s: typeof atStart) => void,
   fallback: () => void,
 ) {
-  const gpu = renderer(canvas);
+  const gpu = renderer(canvas, display);
   if (!gpu) {
     fallback();
     return;
@@ -51,7 +51,7 @@ export function pilot(
   const state = { ...atStart, reduced: motion.matches };
   const publish = () => report({ ...state });
   const pose: Pose = {
-    z: motion.matches ? 0 : -37,
+    z: motion.matches ? 0 : -65,
     x: 0,
     lift: 0,
     time: 0,
@@ -69,9 +69,10 @@ export function pilot(
     elapsed: number;
     duration: number;
   };
+  let opening = !state.reduced;
   let trip: Trip | null = state.reduced
     ? null
-    : { from: -37, to: 0, elapsed: 0, duration: 7.5 };
+    : { from: -65, to: route[1].at, elapsed: 0, duration: 9 };
   let arrival: Approach | null = null;
   let frame = 0,
     stamp = 0,
@@ -135,6 +136,7 @@ export function pilot(
       frame = requestAnimationFrame(tick);
   }
   function fly(stop: number, auto = false, instant = false) {
+    opening = false;
     clearControls();
     arrival = null;
     muted = -1;
@@ -193,6 +195,7 @@ export function pilot(
           pitch: camera.pitch,
         };
       }
+      opening = false;
       trip = null;
       arrival = null;
       Object.assign(state, {
@@ -419,6 +422,12 @@ export function pilot(
         pose.z =
           trip.from +
           (trip.to - trip.from) * smooth(trip.elapsed / trip.duration);
+        if (opening && pose.z >= 143) {
+          opening = false;
+          state.stop = 1;
+          state.auto = true;
+          publish();
+        }
         if (trip.elapsed >= trip.duration) {
           trip = null;
           visit(state.stop - 1);
@@ -529,6 +538,23 @@ export function pilot(
   }
   function remember() {
     if (state.near < 0) return;
+    const p = places[state.near];
+    if (camera && p.kind === "Essay") {
+      const box = canvas.getBoundingClientRect();
+      const at = project(camera, { ...p, roof: p.roof - 15 });
+      if (
+        at.range > 0 &&
+        at.x > 0 &&
+        at.x < box.width &&
+        at.y > 0 &&
+        at.y < box.height
+      ) {
+        target.style.setProperty("--rooftop-x", String(at.x + box.left) + "px");
+        target.style.setProperty("--rooftop-y", String(at.y + box.top) + "px");
+      }
+      clearControls();
+      pose.speed = pose.turn = pose.lift = 0;
+    }
     try {
       sessionStorage.setItem(resumeKey, String(state.near));
     } catch {}

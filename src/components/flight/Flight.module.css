@@ -1114,3 +1114,50 @@
     font-size: 10px;
   }
 }
+
+.brand {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  background-position: center;
+  background-size: cover;
+  border-radius: 8px;
+  box-shadow: 0 0 13px #07191e88;
+}
+.brand[data-mark="setter"],
+.brand[data-mark="ritual"],
+.brand[data-mark="uber"] {
+  width: 64px;
+  height: 30px;
+  border-radius: 4px;
+}
+.brand[data-mark="setter"] {
+  background-size: 120%;
+}
+.brand[data-mark="uber"] {
+  background-size: 80%;
+  background-repeat: no-repeat;
+}
+@media (max-width: 450px) {
+  .flight[data-opening="false"] .actions {
+    gap: 6px;
+  }
+  .flight[data-opening="false"] .actions .action,
+  .flight[data-opening="false"] .actions .launch {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .brand {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 365px) {
+  .flight[data-opening="false"] .actions .action,
+  .flight[data-opening="false"] .actions .launch {
+    padding: 0 6px;
+  }
+  .flight[data-opening="false"] .actions .step {
+    width: 35px;
+  }
+}

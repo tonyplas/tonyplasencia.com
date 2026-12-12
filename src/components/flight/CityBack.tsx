@@ -1,6 +1,6 @@
 "use client";
+import { ReadingLink } from "@/components/Reading";
 import { useSyncExternalStore } from "react";
-import Link from "next/link";
 
 function subscribe(update: () => void) {
   window.addEventListener("hashchange", update);
@@ -14,8 +14,8 @@ export default function CityBack() {
     () => false,
   );
   return fromCity ? (
-    <Link id="from-city" className="flight-return" href="/#flight">
+    <ReadingLink id="from-city" className="flight-return" href="/#flight">
       ← Back to flight
-    </Link>
+    </ReadingLink>
   ) : null;
 }

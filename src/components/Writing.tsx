@@ -1,8 +1,8 @@
 "use client";
+import { ReadingLink } from "@/components/Reading";
 import { useState } from "react";
 import { series } from "@/lib/series";
 import EssayArt from "./EssayArt";
-import Link from "next/link";
 import type { Post } from "@/lib/blog";
 type Entry = Omit<Post, "content" | "tags"> & { topics: string[] };
 export default function Writing({ posts }: { posts: Entry[] }) {
@@ -28,7 +28,7 @@ export default function Writing({ posts }: { posts: Entry[] }) {
           .map((p) => {
             const idx = series.findIndex((e) => e.slug === p.slug);
             return (
-              <Link
+              <ReadingLink
                 key={p.slug}
                 href={"/blog/" + p.slug}
                 className={idx >= 0 ? "essay-row featured-row" : "essay-row"}
@@ -48,7 +48,7 @@ export default function Writing({ posts }: { posts: Entry[] }) {
                   </h2>
                   <p>{p.excerpt}</p>
                 </div>
-              </Link>
+              </ReadingLink>
             );
           })}
       </div>

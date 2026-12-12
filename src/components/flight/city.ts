@@ -1,3 +1,4 @@
+import { oakland, reserved } from "./oakland";
 import { beacons } from "./landmarks";
 import { places, towers } from "./places";
 import { Mesh, type Point, amber, mint, red, white, tint } from "./geometry";
@@ -292,6 +293,9 @@ function stops(m: Mesh) {
   m.box(32, 61, 426, 14, 8, 14, metal);
   m.box(32, 69, 426, 1.2, 10, 1.2, metal);
   m.light(32, 79, 426, red, 24);
+  // Overhead rideshare board, suspended from the eastern truss.
+  for (const d of [-1, 1]) m.box(d * 14, 58, 330, 0.55, 10, 0.6, metal);
+  m.sign(0, 49, 329.6, 36, 10, 6);
   m.sign(0, 26, 396, 54, 8, 0);
   for (const d of [-1, 1])
     m.beam([d * 25, 16, 397], [d * 25, 33, 397], 0.82, metal);
@@ -367,6 +371,7 @@ export function city() {
   bridge(specials);
   stops(specials);
   beacons(specials);
+  oakland(specials);
   // A clock tower on the hill marks the home services chapter.
   const sx = avenue(914) - 46;
   specials.box(sx, 5, 914, 25, 18, 24, 0x335849, 2);
@@ -374,6 +379,9 @@ export function city() {
   specials.tube(sx, 30, 914, 6, 0.7, mint);
   specials.tube(sx, 30.7, 914, 4, 4, 0x193930);
   specials.light(sx, 35, 914, mint, 28);
+  for (const dir of [-1, 1])
+    specials.box(sx + dir * 10, 22, 902, 0.52, 10, 0.52, metal);
+  specials.sign(sx, 25, 901, 29, 8, 7);
   world.push({ z: -1, mesh: specials });
   for (let start = 0; start < 2200; start += 200) {
     const m = new Mesh();
@@ -390,6 +398,7 @@ export function city() {
         for (let i = 0; i < 9; i++) {
           const x = base + dir * (47 + 43 * i);
           if (
+            reserved(x, z) ||
             places.some(
               (p) =>
                 Math.abs(p.x - x) < (p.stop ? 28 : 43) &&
@@ -429,6 +438,7 @@ export function city() {
               m.light(t + s * 0.79, 7.8, z - 2.3, dir === 1 ? red : white, 7);
           }
           for (let i = 0; i < 4; i++) {
+            if (z > 1640 && dir < 0) continue;
             m.box(
               base + dir * (21 + 57 * i),
               5.06,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useReader, ReadingLink } from "@/components/Reading";
 import { series } from "@/lib/series";
 
 import { useState } from "react";
@@ -37,7 +38,9 @@ const answers = {
       <p>
         My interest in defense technology goes back to a question I studied in
         college. What changes when you might be watched?{" "}
-        <Link href={"/blog/" + series[0].slug}>Read the essay ↗</Link>
+        <ReadingLink href={"/blog/" + series[0].slug}>
+          Read the essay ↗
+        </ReadingLink>
       </p>
     </>
   ),
@@ -56,6 +59,7 @@ const answers = {
 type Answer = keyof typeof answers;
 export default function Terminal() {
   const router = useRouter();
+  const read = useReader();
   const { open: openRadio } = useRadio();
   const [answer, setAnswer] = useState<Answer>("whoami");
   const [value, setValue] = useState("");
@@ -73,13 +77,16 @@ export default function Terminal() {
     setHint("");
     if (cmd) setLast(cmd);
     if (/^0?[1-3]$/.test(cmd))
-      return router.push("/blog/" + series[Number(cmd) - 1].slug);
+      return read("/blog/" + series[Number(cmd) - 1].slug);
     const destination = pages.get(cmd);
     if (cmd === "fly" && !document.getElementById("flight"))
       return setHint(
         "3D flight is unavailable here. Try story for all six chapters.",
       );
-    if (destination) return router.push(destination);
+    if (destination)
+      return ["/#essays", "/blog"].includes(destination)
+        ? read(destination)
+        : router.push(destination);
     if (cmd === "music" || cmd === "tony.fm") return openRadio();
     if (cmd === "defense" || cmd === "panopticon") return setAnswer("defense");
     if (cmd === "help" || cmd === "?") return setAnswer("help");

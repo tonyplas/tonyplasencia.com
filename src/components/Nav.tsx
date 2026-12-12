@@ -1,5 +1,6 @@
 "use client";
 
+import { useReader } from "@/components/Reading";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,6 +17,7 @@ const links = [
 
 export default function Nav() {
   const path = usePathname();
+  const read = useReader();
   const [open, setOpen] = useState(false);
   return (
     <header
@@ -66,6 +68,12 @@ export default function Nav() {
             <Link
               key={href}
               href={href}
+              onNavigate={(e) => {
+                if (href === "/blog" && path !== href) {
+                  e.preventDefault();
+                  read(href);
+                }
+              }}
               onClick={() => setOpen(false)}
               aria-current={
                 path === href || path.startsWith(href + "/")

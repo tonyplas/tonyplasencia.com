@@ -1,5 +1,6 @@
 "use client";
 
+import { useFlightRadio } from "./FlightRadio";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const tracks = [
@@ -59,6 +60,10 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
     setExpanded(true);
     control.current?.focus({ preventScroll: true });
   }
+  const { button, playing, available, host, stop } = useFlightRadio(
+    idx === 0,
+    show,
+  );
   useEffect(() => {
     if (!expanded) return;
     const close = (e: KeyboardEvent) => {
@@ -84,6 +89,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
       className={"dock" + (expanded ? " expanded" : "")}
       aria-label="Tony.fm"
     >
+      {button}
       <button
         ref={control}
         className="dial"
@@ -91,7 +97,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
         aria-expanded={expanded}
         onClick={expanded ? () => setExpanded(false) : show}
       >
-        <span className="eq" aria-hidden="true">
+        <span className="eq" data-playing={playing} aria-hidden="true">
           <i />
           <i />
           <i />
@@ -112,7 +118,8 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
         </svg>
       </button>
       <div id="station" hidden={!expanded}>
-        {started && (
+        <div ref={host} hidden={idx !== 0 || !available} className="stream" />
+        {started && (idx !== 0 || !available) && (
           <iframe
             title={"Apple Music · " + track.title}
             height="150"
@@ -131,7 +138,10 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
           <button
             key={t.slug}
             className="song"
-            onClick={() => setIdx(n)}
+            onClick={() => {
+              if (n !== 0) stop();
+              setIdx(n);
+            }}
             aria-pressed={n === idx}
           >
             <span className="rank" aria-hidden="true">

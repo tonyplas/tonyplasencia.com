@@ -130,9 +130,10 @@ void main(){
     if (detail.z==8.) {
       p.xz=vec2(detail.x,detail.y)+rot(clock.x*.38)*(p.xz-vec2(detail.x,detail.y));
     }
+    if(detail.z==10.)p.x+=mod(clock.x*38.+245.,880.)-440.;
     p -= eye;
     p.xz = rot(lens.z)*p.xz;
-    if(detail.z>8.9) {
+    if(detail.z>8.9 && detail.z<10.) {
       p.x+=detail.x;
       info=vec3(detail.z-9.+.125+detail.x/120.,detail.y,5.);
     }
@@ -161,7 +162,12 @@ void main(){
     return;
   }
   vec3 color=ink;
-  if(info.z>4.5 && info.z<5.5){
+  if(info.z==11.){
+    vec2 uv=info.xy*vec2(.2,1.3);
+    float chop=value(uv+clock.x*vec2(-.12,.78));
+    float strip=pow(.5+.5*sin(uv.x*2.+chop*1.3),8.);
+    color+=vec3(.06,.22,.23)*chop+vec3(.9,.59,.27)*strip*smoothstep(.44,.92,chop);
+  }else if(info.z>4.5 && info.z<5.5){
     vec4 symbol=texture2D(signs,info.xy);
     if(symbol.a<.22)discard;
     color=symbol.rgb;

@@ -61,6 +61,13 @@ export function Chart({
             fill="url(#blocks)"
             stroke="#36736a"
           />
+          <path
+            d="M583 113Q569 78 602 77Q621 54 651 92L640 124Q630 128 618 114T583 113"
+            fill="#0e3438"
+            stroke="#f4bd70"
+            strokeDasharray="1 3"
+            strokeWidth="2.2"
+          />
           <g stroke="#346359" fill="none" strokeWidth="2">
             <path d="M48 139H180M48 157H180M91 130V164M151 130V164" />
             <polyline points={line} strokeWidth="9" stroke="#081c19" />
@@ -68,7 +75,16 @@ export function Chart({
           </g>
           <g fontSize="15" fill="#86bcb1" letterSpacing="2">
             <text x="60" y="36">
-              BAY
+              BAY BRIDGE
+            </text>
+            <text x="212" y="63">
+              UPTOWN
+            </text>
+            <text x="487" y="245">
+              DOWNTOWN
+            </text>
+            <text x="517" y="53">
+              LAKE MERRITT
             </text>
             <text x="395" y="33">
               PORT
