@@ -7,6 +7,7 @@ import { places, type Listings } from "./places";
 import { useEffect, useRef, useState } from "react";
 import { chapters } from "@/lib/chapters";
 import { route, last } from "./route";
+import { guided } from "./guided";
 import { pilot, atStart } from "./pilot";
 import styles from "./Flight.module.css";
 
@@ -42,6 +43,7 @@ function Arrow({ back = false }: { back?: boolean }) {
 export default function Flight({ listings }: { listings: Listings }) {
   const read = useReader();
   const air = useRef<HTMLCanvasElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const controls = useRef<ReturnType<typeof pilot>>(undefined);
   const [state, update] = useState(atStart);
@@ -54,7 +56,11 @@ export default function Flight({ listings }: { listings: Listings }) {
   const chapter = route[stop];
 
   useEffect(() => {
-    if (!air.current || !rail.current || !available) return;
+    if (!rail.current || !air.current) return;
+    if (!available && film.current) {
+      controls.current = guided(film.current, rail.current, update);
+      return () => controls.current?.dispose();
+    }
     const fallback = () => setAvailable(false);
     try {
       controls.current = pilot(air.current, rail.current, update, fallback);
@@ -64,7 +70,6 @@ export default function Flight({ listings }: { listings: Listings }) {
     return () => controls.current?.dispose();
   }, [available]);
 
-  if (!available) return null;
   const jump = (position: number) => controls.current?.fly(position);
   return (
     <section
@@ -77,16 +82,38 @@ export default function Flight({ listings }: { listings: Listings }) {
       data-reduced={reduced}
     >
       <canvas
+        hidden={!available}
         className={styles.sky}
         ref={air}
         tabIndex={reduced ? -1 : 0}
         aria-label="A drone flying over an imagined Oakland at night"
         aria-describedby="controls-help"
       />
+      {!available && (
+        <>
+          <div
+            key={stop}
+            className={styles.still}
+            data-stop={stop}
+            aria-hidden="true"
+            style={{ backgroundImage: "url(/flight/" + stop + ".webp)" }}
+          />
+          <video
+            ref={film}
+            hidden={!opening || manual}
+            muted
+            playsInline
+            className={styles.recording}
+            poster="/flight/0.webp"
+            src="/flight/bridge.mp4"
+            aria-label="Flying across the Bay Bridge into Oakland"
+          />
+        </>
+      )}
       <div className={styles.shade} />
       <div
         className={styles.markers}
-        hidden={!manual || map || headingTo >= 0 || reduced}
+        hidden={!available || !manual || map || headingTo >= 0 || reduced}
       >
         {places.map((p, i) => (
           <button
@@ -105,7 +132,13 @@ export default function Flight({ listings }: { listings: Listings }) {
       <div className={styles.top}>
         <div className={styles.callsign}>
           <i />
-          {map ? "City map" : manual ? "Free flight" : "Panopticon"}{" "}
+          {map
+            ? "City map"
+            : manual
+              ? available
+                ? "Free flight"
+                : "Oakland"
+              : "Panopticon"}{" "}
           <span>/</span>{" "}
           {manual || map
             ? visited.length + " of " + places.length
@@ -139,12 +172,12 @@ export default function Flight({ listings }: { listings: Listings }) {
           {...position}
           visited={visited}
           listings={listings}
-          reduced={reduced}
+          reduced={reduced || !available}
           go={(i) => controls.current?.go(i)}
         />
       )}
       <button
-        hidden={!manual || map}
+        hidden={!available || !manual || map}
         className={styles.scope}
         onClick={() => controls.current?.setMap(true)}
         aria-label="Open city map"
@@ -217,7 +250,7 @@ export default function Flight({ listings }: { listings: Listings }) {
               </div>
             )}
           </div>
-          <div className={styles.controls} hidden={reduced}>
+          <div className={styles.controls} hidden={reduced || !available}>
             <div
               data-stick
               className={styles.stick}
@@ -305,7 +338,7 @@ export default function Flight({ listings }: { listings: Listings }) {
                       >
                         <path d="m21 3-6 18-4-8-8-4Z" />
                       </svg>
-                      Free flight
+                      {available ? "Free flight" : "Explore map"}
                     </button>
                   )}
                   <button
@@ -330,7 +363,7 @@ export default function Flight({ listings }: { listings: Listings }) {
                       className={styles.action}
                       onClick={() => controls.current?.takeControl()}
                     >
-                      Free flight
+                      {available ? "Free flight" : "Explore map"}
                     </button>
                   )}
                   {stop === last ? (
@@ -372,7 +405,7 @@ export default function Flight({ listings }: { listings: Listings }) {
                 </>
               )}
             </div>
-            {!reduced && (
+            {available && !reduced && (
               <div className={styles.hints}>
                 <div className={styles.keys} aria-hidden="true">
                   <kbd>←</kbd>

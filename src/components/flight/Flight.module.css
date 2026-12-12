@@ -1161,3 +1161,46 @@
     width: 35px;
   }
 }
+.recording,
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .still {
+    animation: stillIn 0.55s ease-out both;
+  }
+  @keyframes stillIn {
+    from {
+      opacity: 0.6;
+      transform: scale(1.06);
+    }
+  }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .still {
+    background-size: auto 80%;
+    background-repeat: no-repeat;
+    background-position: center top;
+    mask-image: linear-gradient(black 56%, transparent 80%);
+  }
+  .still[data-stop="2"] {
+    background-position: 94% top;
+  }
+  .still[data-stop="3"] {
+    background-position: 40% top;
+  }
+  .still[data-stop="4"] {
+    background-position: 64% top;
+  }
+  .still[data-stop="5"] {
+    background-position: 13% top;
+  }
+}

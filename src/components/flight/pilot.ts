@@ -15,7 +15,7 @@ export const atStart = {
   visited: [] as number[],
   position: { x: 0, z: 0, yaw: 0 },
 };
-const visitKey = "oakland-rooftops-v1",
+export const visitKey = "oakland-rooftops-v1",
   resumeKey = "oakland-return-v1";
 const keys = [
   "ArrowLeft",
