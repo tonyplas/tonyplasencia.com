@@ -1,64 +1,40 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
+import Writing from "@/components/Writing";
 
-export const metadata: Metadata = {
-  title: "Thinking",
-  description: "Essays by Tony Plasencia on agency, artificial intelligence, markets, and building.",
+export const metadata = {
+  title: "Writing",
+  description:
+    "Essays by Tony Plasencia on agency, distribution, and ownership.",
   alternates: { canonical: "/blog" },
 };
-
-const selectedSlugs = [
-  "globalization-without-geography",
-  "the-agency-layer",
-  "agency",
-  "conviction-and-adaptation",
-  "fueling-the-agent-engine",
-  "thoughts-on-agents-jtbd-trading",
-];
-
+const topics: Record<string, string[]> = {
+  "globalization-without-geography": ["Ownership", "Distribution"],
+  "the-agency-layer": ["Agency"],
+  agency: ["Agency", "Distribution"],
+  "conviction-and-adaptation": ["Ownership"],
+  "fueling-the-agent-engine": ["Agency", "Distribution"],
+  "thoughts-on-agents-jtbd-trading": ["Agency", "Ownership"],
+};
 export default function Blog() {
-  const posts = getAllPosts().filter((post) => selectedSlugs.includes(post.slug));
-
+  const posts = getAllPosts()
+    .filter((p) => topics[p.slug])
+    .map(({ slug, title, date, excerpt, readingTime }) => ({
+      slug,
+      title,
+      date,
+      excerpt,
+      readingTime,
+      topics: topics[slug],
+    }));
   return (
-    <section className="writing-index max-w-4xl mx-auto px-6 py-16 md:py-24">
-      <div className="text-accent/40 text-xs tracking-[0.22em] uppercase mb-5">// thinking</div>
-      <h1 className="text-4xl md:text-6xl font-bold mb-5 tracking-[-0.05em]">
-        <span className="text-foreground">Ideas about </span><span className="text-accent glow">agency.</span>
-      </h1>
-      <p className="text-body text-base md:text-lg max-w-2xl leading-relaxed mb-14">
-        Essays on what happens when intelligence gets cheap, software learns to act, and the boundary between tools and economic actors begins to move.
+    <section className="wrap page narrow">
+      <div className="micro kicker">~/writing</div>
+      <h1>Writing</h1>
+      <p className="intro">
+        How people get the tools to act, how products reach them, and who owns
+        what we build.
       </p>
-
-      <div className="space-y-px border-y border-surface-border">
-        {posts.map((post, index) => (
-          <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            className={`writing-card block py-8 md:py-10 transition-colors group ${index < 2 ? "featured" : ""}`}
-          >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-4">
-              <span className="text-xs text-accent/60 font-mono">{String(index + 1).padStart(2, "0")}</span>
-              <span className="text-xs text-muted font-mono">{post.date}</span>
-              <span className="text-xs text-muted/60">{post.readingTime} min read</span>
-              <div className="flex gap-2">
-                {post.tags.map((tag) => (
-                  <span key={tag} className="text-xs text-muted">#{tag}</span>
-                ))}
-              </div>
-            </div>
-            <h2 className={`${index < 2 ? "text-2xl md:text-4xl" : "text-xl md:text-2xl"} font-bold tracking-[-0.035em] text-foreground group-hover:text-accent transition-colors`}>
-              {post.title}
-            </h2>
-            <p className="text-sm md:text-base leading-relaxed text-body mt-3 max-w-2xl">{post.excerpt}</p>
-            <div className="text-xs text-accent/40 mt-5 group-hover:text-accent transition-colors">read essay &rarr;</div>
-          </Link>
-        ))}
-      </div>
-
-      <p className="text-xs text-muted/50 mt-10">
-        Older academic writing remains available by direct link but is intentionally not part of this selected index.
-      </p>
+      <Writing posts={posts} />
     </section>
   );
 }

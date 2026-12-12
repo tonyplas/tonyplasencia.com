@@ -1,377 +1,194 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-
-interface Building {
-  x: number;
-  width: number;
-  height: number;
-  shade: number;
-  windows: { row: number; col: number; lit: boolean }[];
-  hasAntenna: boolean;
-  antennaHeight: number;
-}
-
-interface Drone {
-  x: number;
-  y: number;
-  speedX: number;
-  speedY: number;
-  size: number;
-  blinkPhase: number;
-  scanActive: boolean;
-  scanTimer: number;
-}
-
-interface Walker {
-  x: number;
-  speed: number;
-  hasDog: boolean;
-  height: number;
-  phase: number;
+// A panorama of the East Bay. Keep the lights stable across server and client renders.
+function blocks(
+  start: number,
+  heights: number[],
+  width: number,
+  color: string,
+) {
+  return heights.map((h, i) => {
+    const x = start + i * width;
+    return (
+      <g key={x} transform={"translate(" + x + " " + (93 - h) + ")"}>
+        <path fill={color} d={"M0 0 h" + (width - 2) + " v" + h + " H0Z"} />
+        <path
+          stroke="#28735a"
+          strokeWidth="0.65"
+          d={"M0 " + h + "V0h" + (width - 2)}
+        />
+        {Array.from(
+          { length: Math.floor((h - 2) / 5) * Math.floor((width - 5) / 5) },
+          (_, n) => {
+            const cols = Math.floor((width - 5) / 5);
+            const light = (n * 53 + i * 19 + Math.floor(n / 3) * 5) % 17;
+            return light > 9 ? null : (
+              <rect
+                key={n}
+                x={3 + (n % cols) * 5}
+                y={3 + Math.floor(n / cols) * 5}
+                width="2.5"
+                height="1.8"
+                fill={
+                  light === 2 ? "#a1efb1" : light < 5 ? "#53ae81" : "#235d4c"
+                }
+              />
+            );
+          },
+        )}
+      </g>
+    );
+  });
 }
 
 export default function CityScene() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    // Generate buildings with depth layers
-    const buildings: Building[] = [];
-    const buildingCount = Math.floor(window.innerWidth / 35);
-    let bx = 0;
-    for (let i = 0; i < buildingCount; i++) {
-      const w = 25 + Math.random() * 50;
-      const maxH = Math.min(200, canvas.height * 0.25);
-      const h = 60 + Math.random() * maxH;
-      const shade = 0.3 + Math.random() * 0.7;
-      const windows: Building["windows"] = [];
-      const rows = Math.floor(h / 14);
-      const cols = Math.floor(w / 10);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          windows.push({ row: r, col: c, lit: Math.random() > 0.4 });
-        }
-      }
-      buildings.push({
-        x: bx,
-        width: w,
-        height: h,
-        shade,
-        windows,
-        hasAntenna: Math.random() > 0.6,
-        antennaHeight: 10 + Math.random() * 30,
-      });
-      bx += w + 1 + Math.random() * 3;
-    }
-
-    // Generate drones — bigger and more visible
-    const drones: Drone[] = Array.from({ length: 7 }, () => ({
-      x: Math.random() * canvas.width,
-      y: canvas.height * 0.55 + Math.random() * (canvas.height * 0.2),
-      speedX: 0.4 + Math.random() * 1.0,
-      speedY: 0,
-      size: 3 + Math.random() * 3,
-      blinkPhase: Math.random() * Math.PI * 2,
-      scanActive: false,
-      scanTimer: Math.random() * 300,
-    }));
-
-    const walkers: Walker[] = Array.from({ length: 12 }, () => ({
-      x: Math.random() * canvas.width,
-      speed: (0.2 + Math.random() * 0.5) * (Math.random() > 0.5 ? 1 : -1),
-      hasDog: Math.random() > 0.5,
-      height: 6 + Math.random() * 4,
-      phase: Math.random() * Math.PI * 2,
-    }));
-
-    let tick = 0;
-
-    const draw = () => {
-      tick++;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const baseY = canvas.height;
-
-      // Horizon glow
-      const horizonGrad = ctx.createLinearGradient(0, baseY - 350, 0, baseY);
-      horizonGrad.addColorStop(0, "rgba(0, 255, 136, 0)");
-      horizonGrad.addColorStop(0.7, "rgba(0, 255, 136, 0.02)");
-      horizonGrad.addColorStop(1, "rgba(0, 255, 136, 0.06)");
-      ctx.fillStyle = horizonGrad;
-      ctx.fillRect(0, baseY - 350, canvas.width, 350);
-
-      // Draw buildings
-      buildings.forEach((b) => {
-        const bodyShade = Math.floor(8 + b.shade * 8);
-        ctx.fillStyle = `rgb(${bodyShade}, ${bodyShade}, ${bodyShade + 6})`;
-        ctx.fillRect(b.x, baseY - b.height, b.width, b.height);
-
-        // Building edge highlights
-        ctx.strokeStyle = `rgba(0, 255, 136, ${0.06 + b.shade * 0.06})`;
-        ctx.lineWidth = 0.5;
-        ctx.strokeRect(b.x, baseY - b.height, b.width, b.height);
-
-        // Top edge brighter line
-        ctx.strokeStyle = `rgba(0, 255, 136, ${0.1 + b.shade * 0.08})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(b.x, baseY - b.height);
-        ctx.lineTo(b.x + b.width, baseY - b.height);
-        ctx.stroke();
-
-        // Antenna
-        if (b.hasAntenna) {
-          const ax = b.x + b.width / 2;
-          const ay = baseY - b.height;
-          ctx.strokeStyle = "rgba(0, 255, 136, 0.15)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(ax, ay);
-          ctx.lineTo(ax, ay - b.antennaHeight);
-          ctx.stroke();
-
-          // Antenna blink
-          const blink = Math.sin(tick * 0.05 + b.x) > 0.3;
-          if (blink) {
-            ctx.fillStyle = "rgba(255, 50, 50, 0.9)";
-            ctx.beginPath();
-            ctx.arc(ax, ay - b.antennaHeight, 1.5, 0, Math.PI * 2);
-            ctx.fill();
-            // Red glow
-            ctx.fillStyle = "rgba(255, 50, 50, 0.15)";
-            ctx.beginPath();
-            ctx.arc(ax, ay - b.antennaHeight, 5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // Windows
-        b.windows.forEach((w) => {
-          if (Math.random() > 0.997) w.lit = !w.lit;
-
-          const wx = b.x + 3 + w.col * 10;
-          const wy = baseY - b.height + 5 + w.row * 14;
-
-          if (w.lit) {
-            // Window glow halo
-            ctx.fillStyle = "rgba(0, 255, 136, 0.04)";
-            ctx.fillRect(wx - 2, wy - 2, 10, 12);
-
-            // Window itself
-            const brightness = 0.15 + Math.sin(tick * 0.01 + w.row + w.col) * 0.05;
-            ctx.fillStyle = `rgba(0, 255, 136, ${brightness})`;
-            ctx.fillRect(wx, wy, 6, 8);
-
-            // Window inner highlight
-            ctx.fillStyle = "rgba(0, 255, 136, 0.35)";
-            ctx.fillRect(wx + 1, wy + 1, 2, 3);
-          } else {
-            ctx.fillStyle = "rgba(20, 20, 32, 0.6)";
-            ctx.fillRect(wx, wy, 6, 8);
-          }
-        });
-      });
-
-      // Draw drones
-      drones.forEach((d) => {
-        d.x += d.speedX;
-        d.y += Math.sin(tick * 0.015 + d.blinkPhase) * 0.4;
-        d.scanTimer--;
-
-        if (d.x > canvas.width + 30) {
-          d.x = -30;
-          d.y = canvas.height * 0.55 + Math.random() * (canvas.height * 0.2);
-        }
-
-        // Activate scan periodically
-        if (d.scanTimer <= 0) {
-          d.scanActive = !d.scanActive;
-          d.scanTimer = d.scanActive ? 80 + Math.random() * 120 : 200 + Math.random() * 300;
-        }
-
-        // Drone glow aura
-        const auraGrad = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.size * 8);
-        auraGrad.addColorStop(0, "rgba(0, 255, 136, 0.12)");
-        auraGrad.addColorStop(1, "rgba(0, 255, 136, 0)");
-        ctx.fillStyle = auraGrad;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.size * 8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Drone body — diamond shape
-        ctx.fillStyle = "rgba(0, 255, 136, 0.8)";
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y - d.size * 1.2);
-        ctx.lineTo(d.x + d.size * 2, d.y);
-        ctx.lineTo(d.x, d.y + d.size * 0.6);
-        ctx.lineTo(d.x - d.size * 2, d.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Drone outline
-        ctx.strokeStyle = "rgba(0, 255, 136, 1)";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y - d.size * 1.2);
-        ctx.lineTo(d.x + d.size * 2, d.y);
-        ctx.lineTo(d.x, d.y + d.size * 0.6);
-        ctx.lineTo(d.x - d.size * 2, d.y);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Rotor lines
-        const rotorAngle = tick * 0.15 + d.blinkPhase;
-        ctx.strokeStyle = "rgba(0, 255, 136, 0.3)";
-        ctx.lineWidth = 0.5;
-        for (let r = 0; r < 4; r++) {
-          const angle = rotorAngle + (r * Math.PI) / 2;
-          const rx = d.x + Math.cos(angle) * d.size * 2.5;
-          const ry = d.y + Math.sin(angle) * d.size * 1.2;
-          ctx.beginPath();
-          ctx.arc(rx, ry, d.size * 0.8, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        // Center light
-        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Blinking nav lights
-        const blink = Math.sin(tick * 0.12 + d.blinkPhase) > 0;
-        if (blink) {
-          // Red left
-          ctx.fillStyle = "rgba(255, 50, 50, 0.9)";
-          ctx.beginPath();
-          ctx.arc(d.x - d.size * 2, d.y, 1.2, 0, Math.PI * 2);
-          ctx.fill();
-          // Green right
-          ctx.fillStyle = "rgba(0, 255, 136, 1)";
-          ctx.beginPath();
-          ctx.arc(d.x + d.size * 2, d.y, 1.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Scan beam — cone of light pointing down
-        if (d.scanActive) {
-          const beamLength = 120 + Math.sin(tick * 0.02) * 20;
-          const beamWidth = 25 + Math.sin(tick * 0.03) * 5;
-          const gradient = ctx.createLinearGradient(d.x, d.y, d.x, d.y + beamLength);
-          gradient.addColorStop(0, "rgba(0, 255, 136, 0.2)");
-          gradient.addColorStop(0.5, "rgba(0, 255, 136, 0.08)");
-          gradient.addColorStop(1, "rgba(0, 255, 136, 0)");
-          ctx.fillStyle = gradient;
-          ctx.beginPath();
-          ctx.moveTo(d.x - 2, d.y + d.size);
-          ctx.lineTo(d.x + 2, d.y + d.size);
-          ctx.lineTo(d.x + beamWidth, d.y + beamLength);
-          ctx.lineTo(d.x - beamWidth, d.y + beamLength);
-          ctx.closePath();
-          ctx.fill();
-
-          // Scan line sweeping
-          const scanY = d.y + d.size + ((tick * 2 + d.blinkPhase * 50) % beamLength);
-          const scanWidth = ((scanY - d.y) / beamLength) * beamWidth;
-          ctx.strokeStyle = "rgba(0, 255, 136, 0.15)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(d.x - scanWidth, scanY);
-          ctx.lineTo(d.x + scanWidth, scanY);
-          ctx.stroke();
-        }
-      });
-
-      // Draw street walkers — people and chihuahuas at ground level
-      walkers.forEach((w) => {
-        w.x += w.speed;
-        const groundY = baseY - 4;
-        const bobble = Math.sin(tick * 0.08 + w.phase) * 0.5;
-
-        // Wrap around
-        if (w.x > canvas.width + 20) w.x = -20;
-        if (w.x < -20) w.x = canvas.width + 20;
-
-        // Walking leg animation
-        const legSwing = Math.sin(tick * 0.1 + w.phase) * 2;
-
-        // Person body — tiny pixel silhouette
-        ctx.fillStyle = "rgba(0, 255, 136, 0.25)";
-        // Head
-        ctx.fillRect(w.x - 1, groundY - w.height + bobble, 3, 3);
-        // Torso
-        ctx.fillRect(w.x - 1, groundY - w.height + 3 + bobble, 3, w.height * 0.4);
-        // Legs
-        ctx.fillStyle = "rgba(0, 255, 136, 0.2)";
-        ctx.fillRect(w.x - 1 + legSwing * 0.3, groundY - w.height * 0.4 + bobble, 1, w.height * 0.4);
-        ctx.fillRect(w.x + 1 - legSwing * 0.3, groundY - w.height * 0.4 + bobble, 1, w.height * 0.4);
-
-        // Chihuahua walking alongside
-        if (w.hasDog) {
-          const leashDir = w.speed > 0 ? 1 : -1;
-          const dogX = w.x + leashDir * (8 + Math.sin(tick * 0.06 + w.phase) * 3);
-          const dogBob = Math.sin(tick * 0.15 + w.phase) * 0.5;
-          const dogY = groundY - 2;
-
-          // Leash
-          ctx.strokeStyle = "rgba(0, 255, 136, 0.1)";
-          ctx.lineWidth = 0.5;
-          ctx.beginPath();
-          ctx.moveTo(w.x + leashDir * 1, groundY - w.height * 0.5 + bobble);
-          ctx.lineTo(dogX, dogY - 2 + dogBob);
-          ctx.stroke();
-
-          // Dog body — tiny chihuahua shape
-          ctx.fillStyle = "rgba(0, 255, 136, 0.25)";
-          // Body
-          ctx.fillRect(dogX - 2, dogY - 2 + dogBob, 4, 2);
-          // Head (slightly bigger for chihuahua proportions)
-          ctx.fillRect(dogX + leashDir * 2, dogY - 3 + dogBob, 2, 2);
-          // Legs
-          const dogLeg = Math.sin(tick * 0.15 + w.phase) * 1;
-          ctx.fillRect(dogX - 1 + dogLeg * 0.3, dogY + dogBob, 1, 2);
-          ctx.fillRect(dogX + 1 - dogLeg * 0.3, dogY + dogBob, 1, 2);
-          // Tail — sticking up (chihuahua style)
-          ctx.strokeStyle = "rgba(0, 255, 136, 0.2)";
-          ctx.lineWidth = 0.5;
-          ctx.beginPath();
-          ctx.moveTo(dogX - leashDir * 2, dogY - 1 + dogBob);
-          ctx.lineTo(dogX - leashDir * 3, dogY - 4 + dogBob);
-          ctx.stroke();
-        }
-      });
-
-      animId = requestAnimationFrame(draw);
-    };
-
-    draw();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
-
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-[1]"
-      aria-hidden="true"
-    />
+    <div className="panorama" aria-hidden="true">
+      <svg
+        viewBox="0 0 1200 120"
+        preserveAspectRatio="xMidYMax slice"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="haze" x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="#309362" stopOpacity="0" />
+            <stop offset=".78" stopColor="#309362" stopOpacity=".2" />
+            <stop offset="1" stopColor="#309362" stopOpacity="0" />
+          </linearGradient>
+          <g
+            id="crane"
+            stroke="#409571"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          >
+            <path d="M0 93 6 63h12l6 30M4 75h17M6 63l3-29 9 29 21-10M-12 56h59M8 35l-19 21M9 34l33 22M11 40l17 16M7 47l-9 9M36 57v11" />
+            <rect x="4" y="54" width="16" height="6" fill="#164736" />
+            <path d="M9 33v-3" stroke="#ffa479" />
+          </g>
+          <g id="pylon" fill="#174936" stroke="#65bc8d" strokeWidth="1.2">
+            <path d="M0 93 2 22h5L9 93H6L4 37 3 93Z" />
+            <path d="M4 22v-3" stroke="#ff9968" />
+          </g>
+          <g id="star" stroke="#90d8aa" strokeWidth=".9">
+            <path d="M-3 0h6M0 -3v6" />
+          </g>
+        </defs>
+        <path fill="url(#haze)" d="M0 10h1200v111H0z" />
+        <path
+          fill="#0c221c"
+          d="M0 79 50 70 71 73 160 60 177 62 202 58 248 65 270 66 296 61 350 68 402 62 444 64 492 55 520 57 580 45 609 43 640 54 685 43 737 35 799 46 856 41 905 50 976 39 1041 61 1122 52 1200 40V94H0z"
+        />
+        <path
+          fill="#103226"
+          d="M0 81 88 74 213 70 314 77 411 70 438 71 496 66 578 61 610 66 662 55 765 60 808 54 860 65 914 50 943 48 989 54 1048 51 1145 66 1200 52V94H0z"
+        />
+        <g fill="#79b99a">
+          {Array.from({ length: 84 }, (_, i) => (
+            <rect
+              key={i}
+              x={(i * 71) % 1200}
+              y={1 + ((i * 47) % 63)}
+              width={i % 3 === 0 ? 1.7 : 1}
+              height="1"
+              opacity={0.2 + 0.14 * (i % 5)}
+            />
+          ))}
+        </g>
+        <use href="#star" x="194" y="25" />
+        <use href="#star" x="485" y="37" />
+        <use href="#star" x="838" y="15" />
+        <use href="#star" x="1125" y="31" />
+        <path
+          d="M1009 10a12 12 0 1 0 13 16 13 13 0 0 1-13-16Z"
+          fill="#b2ecc2"
+        />
+        <g stroke="#62ae85" strokeWidth="1.2">
+          <path d="M0 62Q58 60 122 23Q249 95 376 23Q440 62 525 69" />
+          <path d="M0 67h400l143 5" strokeWidth="3" />
+          <path
+            d="M0 70h400l143 5M36 70v23M203 70v23M291 70v23M469 74v20"
+            stroke="#2b624d"
+            strokeWidth="2"
+          />
+          {Array.from({ length: 56 }, (_, i) => {
+            const x = 3 + i * 9;
+            const y =
+              x < 122
+                ? 62 - 39 * (x / 122) ** 2
+                : x > 376
+                  ? 23 + 46 * (1 - ((525 - x) / 149) ** 1.7)
+                  : 59 - 36 * ((x - 249) / 127) ** 2;
+            return (
+              <path
+                key={i}
+                d={
+                  "M" + x + " " + y + "V" + (67 + Math.max(0, x - 400) * 0.035)
+                }
+                strokeWidth=".7"
+                opacity=".76"
+              />
+            );
+          })}
+        </g>
+        <use href="#pylon" x="118" />
+        <use href="#pylon" x="372" />
+        <g stroke="#baf3ba" strokeWidth="1.7" className="traffic">
+          <path d="M58 65h4m59 0h2m51 0h5m43 0h2m74 0h3m70 0h6" />
+        </g>
+        <g opacity=".74">
+          {blocks(
+            540,
+            [
+              16, 11, 24, 27, 17, 34, 40, 33, 45, 29, 53, 31, 21, 39, 43, 48,
+              32, 28, 17, 24, 16, 20, 21, 24, 29, 20, 15, 11, 17, 12, 22, 24,
+              32, 18, 22, 21, 18,
+            ],
+            18,
+            "#123c30",
+          )}
+        </g>
+        <use href="#crane" x="457" y="0" />
+        <use href="#crane" x="517" y="0" />
+        <g transform="translate(592 18) scale(.8)">
+          <use href="#crane" />
+        </g>
+        <g fill="#143326" stroke="#48936b" strokeWidth="1.3">
+          <path d="M749 91V34h3v-9h3l6-13 6 13h3v9h3v57Z" />
+          <path d="M761 12V6m-11 28h23m-21-9h18m-20 25h22" />
+          <circle cx="761" cy="41" r="4.3" fill="#c2ecc9" />
+          <path d="M761 38v3h3M756 55v22m5-22v22m5-22v22" />
+        </g>
+        {blocks(
+          608,
+          [
+            13, 16, 22, 38, 32, 45, 32, 26, 18, 24, 22, 37, 24, 18, 34, 27, 31,
+            15, 14, 7,
+          ],
+          20,
+          "#0a251d",
+        )}
+        {blocks(1060, [12, 17, 16, 35, 22, 25, 42, 16], 19, "#0a221b")}
+        <path fill="#0b1715" stroke="#29694d" d="M0 94h1200v27H0z" />
+        {Array.from({ length: 185 }, (_, i) => (
+          <rect
+            key={i}
+            x={(i * 137) % 1200}
+            y={95 + ((i * 17) % 23)}
+            width={2 + (i % 14)}
+            height="1"
+            fill="#69da96"
+            opacity={0.08 + 0.09 * (i % 4)}
+          />
+        ))}
+        <g className="ferry">
+          <path d="M277 100h50l-6 6h-38z" fill="#398362" />
+          <path d="M284 99v-5h31v5m-23-6v-4h15v4" fill="#52976c" />
+          <path
+            d="M287 96h27"
+            stroke="#cef7b2"
+            strokeWidth="2"
+            strokeDasharray="3 2"
+          />
+        </g>
+      </svg>
+    </div>
   );
 }

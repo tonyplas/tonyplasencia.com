@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPost, getAllPosts } from "@/lib/blog";
@@ -20,7 +21,13 @@ export async function generateMetadata({
     title: post.title,
     description: post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { title: post.title, description: post.excerpt, type: "article", publishedTime: post.date, url: `/blog/${post.slug}` },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: "article",
+      publishedTime: post.date,
+      url: `/blog/${post.slug}`,
+    },
     twitter: { card: "summary", title: post.title, description: post.excerpt },
   };
 }
@@ -42,7 +49,10 @@ function renderMarkdown(content: string) {
     // heading
     const headingMatch = line.match(/^(#{1,3})\s+(.+)/);
     if (headingMatch) {
-      blocks.push({ type: `h${headingMatch[1].length}`, text: headingMatch[2] });
+      blocks.push({
+        type: `h${headingMatch[1].length}`,
+        text: headingMatch[2],
+      });
       i++;
       continue;
     }
@@ -56,8 +66,13 @@ function renderMarkdown(content: string) {
     // blockquote
     if (line.startsWith(">")) {
       let quote = "";
-      while (i < lines.length && (lines[i].startsWith(">") || (lines[i].trim() !== "" && quote))) {
-        const qLine = lines[i].startsWith(">") ? lines[i].replace(/^>\s?/, "") : lines[i];
+      while (
+        i < lines.length &&
+        (lines[i].startsWith(">") || (lines[i].trim() !== "" && quote))
+      ) {
+        const qLine = lines[i].startsWith(">")
+          ? lines[i].replace(/^>\s?/, "")
+          : lines[i];
         quote += (quote ? " " : "") + qLine;
         i++;
         if (i < lines.length && lines[i].trim() === "") break;
@@ -76,7 +91,12 @@ function renderMarkdown(content: string) {
     // paragraph — collect consecutive non-blank, non-special lines
     let para = line;
     i++;
-    while (i < lines.length && lines[i].trim() !== "" && !lines[i].startsWith("#") && !lines[i].startsWith(">")) {
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !lines[i].startsWith("#") &&
+      !lines[i].startsWith(">")
+    ) {
       para += " " + lines[i];
       i++;
     }
@@ -93,10 +113,18 @@ function InlineText({ text }: { text: string }) {
     <>
       {parts.map((part, i) => {
         if (part.startsWith("**") && part.endsWith("**")) {
-          return <strong key={i} className="text-foreground font-bold">{part.slice(2, -2)}</strong>;
+          return (
+            <strong key={i} className="text-foreground font-bold">
+              {part.slice(2, -2)}
+            </strong>
+          );
         }
         if (part.startsWith("*") && part.endsWith("*")) {
-          return <em key={i} className="italic">{part.slice(1, -1)}</em>;
+          return (
+            <em key={i} className="italic">
+              {part.slice(1, -1)}
+            </em>
+          );
         }
         return <span key={i}>{part}</span>;
       })}
@@ -112,19 +140,27 @@ export default async function BlogPost({ params }: { params: Params }) {
   const blocks = renderMarkdown(post.content);
 
   return (
-    <article className="essay-shell max-w-4xl mx-auto px-5 sm:px-8 py-14 md:py-24">
+    <article className="essay-shell wrap page narrow">
       <header className="essay-header border-b border-surface-border pb-10 md:pb-14 mb-10 md:mb-16">
-        <div className="text-accent/40 text-xs tracking-[0.2em] uppercase mb-6">// thinking/{post.slug}</div>
+        <Link href="/blog" className="micro kicker">
+          ← Writing
+        </Link>
         <h1 className="essay-title text-4xl sm:text-5xl md:text-7xl font-bold tracking-[-0.06em] leading-[0.98] mb-6">
           {post.title}
         </h1>
-        <p className="essay-dek text-lg md:text-xl leading-relaxed text-body max-w-2xl mb-8">{post.excerpt}</p>
+        <p className="essay-dek text-lg md:text-xl leading-relaxed text-body max-w-2xl mb-8">
+          {post.excerpt}
+        </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-xs text-muted">{post.date}</span>
-        <span className="text-xs text-muted/60">{post.readingTime} min read</span>
-        {post.tags.map((tag) => (
-          <span key={tag} className="text-xs text-muted">#{tag}</span>
-        ))}
+          <span className="text-xs text-muted">{post.date}</span>
+          <span className="text-xs text-muted">
+            {post.readingTime} min read
+          </span>
+          {post.tags.map((tag) => (
+            <span key={tag} className="text-xs text-muted">
+              #{tag}
+            </span>
+          ))}
         </div>
       </header>
       <div className="essay-body">
@@ -144,14 +180,28 @@ export default async function BlogPost({ params }: { params: Params }) {
           }
           if (block.type === "hr") return <hr key={i} />;
           if (block.type === "italic") {
-            return <p key={i} className="italic"><InlineText text={block.text} /></p>;
+            return (
+              <p key={i} className="italic">
+                <InlineText text={block.text} />
+              </p>
+            );
           }
-          return <p key={i}><InlineText text={block.text} /></p>;
+          return (
+            <p key={i}>
+              <InlineText text={block.text} />
+            </p>
+          );
         })}
       </div>
-      <a href="/blog" className="text-accent/50 text-sm mt-16 inline-block hover:text-accent transition-colors">
-        &larr; all thinking
-      </a>
+      <div className="endlinks">
+        <Link href="/blog">← All writing</Link>
+        {slug === "the-agency-layer" && (
+          <Link href="/projects/vela">Try Vela →</Link>
+        )}
+        {slug === "thoughts-on-agents-jtbd-trading" && (
+          <Link href="/projects/playbook">Try Playbook →</Link>
+        )}
+      </div>
     </article>
   );
 }

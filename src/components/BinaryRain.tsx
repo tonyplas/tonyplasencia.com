@@ -3,97 +3,57 @@
 import { useEffect, useRef } from "react";
 
 export default function BinaryRain() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
+    const canvas = ref.current!;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const fontSize = 13;
-    const columns = Math.floor(canvas.width / fontSize);
-
-    // Each column tracks its drop position and speed
-    const drops: { y: number; speed: number; chars: string[] }[] = Array.from(
-      { length: columns },
-      () => ({
-        y: Math.random() * -100,
-        speed: 0.3 + Math.random() * 0.7,
-        chars: Array.from({ length: 40 }, () => (Math.random() > 0.5 ? "1" : "0")),
-      })
+    const reduce = matchMedia(
+      "(prefers-reduced-motion: reduce), (max-width: 700px)",
     );
-
-    const draw = () => {
-      // Semi-transparent clear for trail effect
-      ctx.fillStyle = "rgba(10, 10, 15, 0.06)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.font = `${fontSize}px monospace`;
-
-      for (let i = 0; i < drops.length; i++) {
-        const drop = drops[i];
-        const x = i * fontSize;
-        const baseY = Math.floor(drop.y);
-
-        // Draw a trail of characters with fading opacity
-        const trailLength = 15;
-        for (let t = 0; t < trailLength; t++) {
-          const charIdx = (baseY - t + 1000) % drop.chars.length;
-          const yPos = (baseY - t) * fontSize;
-
-          if (yPos < 0 || yPos > canvas.height) continue;
-
-          if (t === 0) {
-            ctx.fillStyle = "rgba(180, 255, 200, 0.5)";
-          } else if (t < 3) {
-            ctx.fillStyle = `rgba(0, 255, 136, ${0.25 - t * 0.05})`;
-          } else {
-            const alpha = 0.12 * (1 - t / trailLength);
-            ctx.fillStyle = `rgba(0, 255, 136, ${alpha})`;
+    let timer: number | undefined;
+    function start() {
+      clearInterval(timer);
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      if (reduce.matches || document.hidden || !ctx) return;
+      ctx.font = "11px monospace";
+      const columns = Array.from(
+        { length: Math.ceil(innerWidth / 22) },
+        () => Math.random() * innerHeight,
+      );
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        columns.forEach((y, index) => {
+          const x = index * 22;
+          if (Math.abs(x - innerWidth / 2) < 508) return;
+          for (let i = 0; i < 12; i++) {
+            ctx.fillStyle = "rgba(91,243,163," + (12 - i) / 90 + ")";
+            ctx.fillText(
+              (i + index + Math.floor(y / 55)) % 3 ? "0" : "1",
+              x,
+              y - i * 15,
+            );
           }
-
-          // Occasionally mutate characters
-          if (Math.random() > 0.98) {
-            drop.chars[charIdx] = Math.random() > 0.5 ? "1" : "0";
-          }
-
-          ctx.fillText(drop.chars[charIdx], x, yPos);
-        }
-
-        drop.y += drop.speed;
-
-        // Reset when off screen
-        if (drop.y * fontSize > canvas.height + trailLength * fontSize) {
-          if (Math.random() > 0.95) {
-            drop.y = Math.random() * -20;
-            drop.speed = 0.3 + Math.random() * 0.7;
-          }
-        }
-      }
-    };
-
-    const interval = setInterval(draw, 45);
-
+          columns[index] =
+            y > innerHeight + 190
+              ? -Math.random() * 300
+              : y + ((index % 3) + 1) * 2;
+        });
+      };
+      tick();
+      timer = window.setInterval(tick, 120);
+    }
+    start();
+    window.addEventListener("resize", start);
+    document.addEventListener("visibilitychange", start);
+    reduce.addEventListener("change", start);
     return () => {
-      clearInterval(interval);
-      window.removeEventListener("resize", resize);
+      clearInterval(timer);
+      window.removeEventListener("resize", start);
+      document.removeEventListener("visibilitychange", start);
+      reduce.removeEventListener("change", start);
     };
   }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0"
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={ref} aria-hidden="true" className="rain" />;
 }
