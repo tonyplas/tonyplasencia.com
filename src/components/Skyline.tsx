@@ -1,4 +1,5 @@
 "use client";
+import { ReadingLink } from "@/components/Reading";
 import { useState } from "react";
 import { Oakland } from "./Profile";
 
@@ -14,9 +15,9 @@ export default function Skyline({ children }: { children: React.ReactNode }) {
         {children}
       </div>
       <div className="wrap city-caption">
-        <a className="to-essays" href="#essays">
+        <ReadingLink className="to-essays" href="#essays">
           Panopticon <span aria-hidden="true">↓</span>
-        </a>
+        </ReadingLink>
         <Oakland />
       </div>
       <button

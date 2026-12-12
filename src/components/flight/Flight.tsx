@@ -1,5 +1,7 @@
 "use client";
+import { useReader, ReadingLink } from "@/components/Reading";
 import Link from "next/link";
+import { signs } from "./signage";
 import { Chart, ink } from "./Chart";
 import { places, type Listings } from "./places";
 import { useEffect, useRef, useState } from "react";
@@ -38,6 +40,7 @@ function Arrow({ back = false }: { back?: boolean }) {
   );
 }
 export default function Flight({ listings }: { listings: Listings }) {
+  const read = useReader();
   const air = useRef<HTMLCanvasElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const controls = useRef<ReturnType<typeof pilot>>(undefined);
@@ -182,7 +185,13 @@ export default function Flight({ listings }: { listings: Listings }) {
                 ) : (
                   <Link
                     className={styles.enter}
-                    onClick={() => controls.current?.remember()}
+                    onNavigate={(e) => {
+                      controls.current?.remember();
+                      if (site.kind === "Essay") {
+                        e.preventDefault();
+                        read(site.href + "#from-city");
+                      }
+                    }}
                     href={site.href + "#from-city"}
                   >
                     {site.kind === "Essay" ? "Read essay" : "Try project"} ↗
@@ -260,7 +269,18 @@ export default function Flight({ listings }: { listings: Listings }) {
             ) : (
               <div key={stop} className={styles.chapter}>
                 <div className={styles.meta}>
-                  0{stop} / 06 &nbsp;·&nbsp; {chapters[stop - 1].year}
+                  <span
+                    className={styles.brand}
+                    data-mark={signs[stop - 1].key}
+                    style={{
+                      backgroundColor: signs[stop - 1].paper,
+                      backgroundImage:
+                        "url(/marks/" + signs[stop - 1].key + ".svg)",
+                    }}
+                    aria-hidden="true"
+                  />
+                  {chapters[stop - 1].year} &nbsp;·&nbsp;{" "}
+                  {signs[stop - 1].district}
                 </div>
                 <h2>{chapter.title}</h2>
                 <p>{chapter.text}</p>
@@ -305,6 +325,14 @@ export default function Flight({ listings }: { listings: Listings }) {
                   >
                     <Arrow back />
                   </button>
+                  {!reduced && (
+                    <button
+                      className={styles.action}
+                      onClick={() => controls.current?.takeControl()}
+                    >
+                      Free flight
+                    </button>
+                  )}
                   {stop === last ? (
                     <>
                       <button
@@ -313,9 +341,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                       >
                         Restart
                       </button>
-                      <a className={styles.launch} href="#essays">
+                      <ReadingLink className={styles.launch} href="#essays">
                         Essays ↓
-                      </a>
+                      </ReadingLink>
                     </>
                   ) : (
                     <>

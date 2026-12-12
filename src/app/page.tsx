@@ -1,3 +1,4 @@
+import { ReadingLink } from "@/components/Reading";
 import { places } from "@/components/flight/places";
 import { getPost } from "@/lib/blog";
 import Flight from "@/components/flight/Flight";
@@ -63,10 +64,10 @@ export default function Home() {
             </dd>
             <dt>Exploring</dt>
             <dd>
-              <Link href="/blog/who-gets-to-search-yesterday">
+              <ReadingLink href="/blog/who-gets-to-search-yesterday">
                 Defense technology and the Panopticon{" "}
                 <span className="arrow" aria-hidden="true" />
-              </Link>
+              </ReadingLink>
             </dd>
             <dt>Reading</dt>
             <dd>
@@ -83,10 +84,10 @@ export default function Home() {
             <dd>Brazilian jiu-jitsu at 10th Planet Oakland</dd>
             <dt>Thinking</dt>
             <dd>
-              <Link href="/blog/the-agency-layer">
+              <ReadingLink href="/blog/the-agency-layer">
                 What should an AI be allowed to do on my behalf?{" "}
                 <span className="arrow" aria-hidden="true" />
-              </Link>
+              </ReadingLink>
             </dd>
           </dl>
         </section>

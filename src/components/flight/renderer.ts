@@ -1,3 +1,4 @@
+import { localSigns, lightSigns } from "./signage";
 import { addGlyphs } from "./landmarks";
 import { altitude, avenue, smooth, type Pose } from "./route";
 import { city } from "./city";
@@ -41,7 +42,7 @@ function program(gl: GL, vs: string, fs: string) {
   };
 }
 
-export function renderer(canvas: HTMLCanvasElement) {
+export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
   const gl = canvas.getContext("webgl", {
     alpha: false,
     antialias: true,
@@ -73,8 +74,25 @@ export function renderer(canvas: HTMLCanvasElement) {
   gl.bindTexture(gl.TEXTURE_2D, tex);
   const texture = atlas();
   addGlyphs(texture.getContext("2d")!);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texture);
-  gl.generateMipmap(gl.TEXTURE_2D);
+  localSigns(texture.getContext("2d")!);
+  function uploadSigns() {
+    if (!gl) return;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      texture,
+    );
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  const stopLoading = lightSigns(texture, () => {
+    uploadSigns();
+    repaint();
+  });
+  uploadSigns();
   gl.texParameteri(
     gl.TEXTURE_2D,
     gl.TEXTURE_MIN_FILTER,
@@ -123,25 +141,45 @@ export function renderer(canvas: HTMLCanvasElement) {
       if (!width || !height) return;
       const aspect = width / height;
       const compact = 1 - smooth((aspect - 0.62) / 0.64);
-      const f = 0.804 - 0.208 * compact;
+      // Pull back on tall screens to keep the Fox and Tribune in the same shot as the signs.
+      const wide = !free
+        ? Math.max(
+            Math.exp(-(((z - 550) / 75) ** 2)),
+            Math.exp(-(((z - 1460) / 85) ** 2)),
+          )
+        : 0;
+      const f = 0.804 - compact * (0.208 + 0.203 * wide);
       const pitch =
         free?.pitch ??
         0.138 +
           0.05 * compact +
+          0.16 * Math.exp(-(((z - 550) / 54) ** 2)) +
           lift * 0.025 +
           0.033 * Math.sin(z * 0.009) +
+          0.42 * Math.exp(-(((z - 850) / 58) ** 2)) +
+          0.43 * Math.exp(-(((z - 1680) / 102) ** 2)) +
+          0.25 * Math.exp(-(((z + 65) / 75) ** 2)) +
           speed * 0.024;
       const yaw =
         free?.yaw ??
         Math.atan((avenue(z + 108) - avenue(z)) / 108) * 0.77 +
-          0.018 * Math.sin(t * 0.29) +
+          0.018 * Math.sin(t * 0.29) -
+          0.61 * Math.exp(-(((z - 1683) / 59) ** 2)) +
+          0.11 * Math.exp(-(((z + 65) / 52) ** 2)) +
           turn * 0.045 +
-          (0.12 + 0.318 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
+          (0.12 + 0.128 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
+          -0.53 * Math.exp(-(((z - 850) / 58) ** 2)) +
           0.192 * compact * Math.exp(-(((z - 1150) / 71) ** 2)) -
-          (0.096 + 0.281 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
+          (0.096 - 0.063 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
       const roll = 0.045 * turn + speed * 0.053 * Math.sin(z * 0.018);
       const cx = free?.x ?? avenue(z) + x * 11 + Math.sin(t * 0.52) * 0.94,
-        cy = (free?.y ?? altitude(z) + lift * 6) + Math.cos(t * 0.7) * 0.56;
+        cy =
+          (free?.y ??
+            altitude(z) +
+              lift * 6 +
+              17 * Math.exp(-(((z - 1770) / 84) ** 2)) +
+              33 * Math.exp(-(((z + 66) / 72) ** 2))) +
+          Math.cos(t * 0.7) * 0.56;
       const haze =
         smooth((z - 390) / 610) * 0.35 + smooth((z - 1380) / 400) * 0.49;
       const setCamera = (s: typeof sky) => {
@@ -212,6 +250,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       return { cx, cy, z, yaw, pitch, roll, f, width, height };
     },
     dispose() {
+      stopLoading();
       buffers.forEach((b) => gl.deleteBuffer(b));
       gl.deleteTexture(tex);
       gl.deleteProgram(world.p);

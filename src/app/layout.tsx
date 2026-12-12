@@ -1,3 +1,5 @@
+import Reading from "@/components/Reading";
+import { getAllPosts } from "@/lib/blog";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
@@ -5,6 +7,7 @@ import "./globals.css";
 import Belt from "@/components/Belt";
 import Nav from "@/components/Nav";
 import "./panopticon.css";
+import "./reading.css";
 import { RadioProvider } from "@/components/MusicDock";
 import { Socials } from "@/components/Socials";
 
@@ -46,24 +49,30 @@ export default function RootLayout({
             Skip to content
           </a>
           <RadioProvider>
-            <Nav />
-            <main id="main">{children}</main>
-            <footer className="wrap">
-              <div className="foot">
-                <Link
-                  href="/"
-                  className="brand"
-                  aria-label="Tony Plasencia home"
-                >
-                  <Belt />
-                </Link>
-                <span>© {new Date().getFullYear()} Tony Plasencia</span>
-                <Link href="/links">
-                  All links <span className="arrow" aria-hidden="true" />
-                </Link>
-                <Socials />
-              </div>
-            </footer>
+            <Reading
+              titles={Object.fromEntries(
+                getAllPosts().map((post) => [post.slug, post.title]),
+              )}
+            >
+              <Nav />
+              <main id="main">{children}</main>
+              <footer className="wrap">
+                <div className="foot">
+                  <Link
+                    href="/"
+                    className="brand"
+                    aria-label="Tony Plasencia home"
+                  >
+                    <Belt />
+                  </Link>
+                  <span>© {new Date().getFullYear()} Tony Plasencia</span>
+                  <Link href="/links">
+                    All links <span className="arrow" aria-hidden="true" />
+                  </Link>
+                  <Socials />
+                </div>
+              </footer>
+            </Reading>
           </RadioProvider>
         </div>
       </body>
