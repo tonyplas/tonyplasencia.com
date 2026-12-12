@@ -1,8 +1,8 @@
 export const contacts = [
   {
     label: "Email",
-    handle: "tonyplasencia@proton.me",
-    href: "mailto:tonyplasencia@proton.me",
+    handle: "tony@tonyplasencia.com",
+    href: "mailto:tony@tonyplasencia.com",
   },
   {
     label: "Telegram",
