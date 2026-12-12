@@ -1,3 +1,4 @@
+import Flight from "@/components/flight/Flight";
 import Link from "next/link";
 import Terminal from "@/components/Terminal";
 import Series from "@/components/Series";
@@ -11,7 +12,8 @@ export const metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
-      <div className="terminal">
+      <Flight />
+      <div className="terminal" id="terminal">
         <Terminal />
         <CityScene />
       </div>

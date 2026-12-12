@@ -729,3 +729,14 @@ a:hover .essay-art {
     font-size: 10px;
   }
 }
+
+#terminal,
+#flight {
+  scroll-margin-top: -30px;
+}
+@media (max-width: 760px) {
+  #terminal,
+  #flight {
+    scroll-margin-top: -14px;
+  }
+}

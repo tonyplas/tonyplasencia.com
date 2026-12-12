@@ -11,6 +11,7 @@ import { useRadio } from "@/components/MusicDock";
 const pages = new Map([
   ["work", "/resume"],
   ["story", "/#story"],
+  ["fly", "/#flight"],
   ["lab", "/projects"],
   ["writing", "/blog"],
   ["about", "/about"],
@@ -74,6 +75,10 @@ export default function Terminal() {
     if (/^0?[1-3]$/.test(cmd))
       return router.push("/blog/" + series[Number(cmd) - 1].slug);
     const destination = pages.get(cmd);
+    if (cmd === "fly" && !document.getElementById("flight"))
+      return setHint(
+        "3D flight is unavailable here. Try story for all six chapters.",
+      );
     if (destination) return router.push(destination);
     if (cmd === "music" || cmd === "tony.fm") return openRadio();
     if (cmd === "defense" || cmd === "panopticon") return setAnswer("defense");
