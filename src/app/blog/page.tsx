@@ -9,18 +9,23 @@ export const metadata = {
   alternates: { canonical: "/blog" },
 };
 const topics: Record<string, string[]> = {
-  "globalization-without-geography": ["Ownership", "Distribution"],
-  "the-agency-layer": ["Agency"],
-  agency: ["Agency", "Distribution"],
-  "conviction-and-adaptation": ["Ownership"],
-  "fueling-the-agent-engine": ["Agency", "Distribution"],
-  "thoughts-on-agents-jtbd-trading": ["Agency", "Ownership"],
+  "who-gets-to-search-yesterday": ["Cities"],
+  "what-nasa-bought": ["Founding", "Cities"],
+  "the-last-ad-on-the-internet": ["Agents", "Founding"],
+  "globalization-without-geography": ["Agents", "Cities"],
+  "the-agency-layer": ["Agents"],
+  agency: ["Founding", "Cities"],
+  "conviction-and-adaptation": ["Founding"],
+  "fueling-the-agent-engine": ["Agents", "Founding"],
+  "thoughts-on-agents-jtbd-trading": ["Agents"],
 };
 export default function Blog() {
   const all = getAllPosts();
   const posts = [
     ...series.map(({ slug }) => all.find((post) => post.slug === slug)!),
-    ...all.filter((p) => topics[p.slug]),
+    ...all.filter(
+      (p) => topics[p.slug] && !series.some((s) => s.slug === p.slug),
+    ),
   ].map(({ slug, title, date, excerpt, readingTime }) => ({
     slug,
     title,
@@ -30,13 +35,9 @@ export default function Blog() {
     topics: topics[slug] ?? ["Panopticon"],
   }));
   return (
-    <section className="wrap page narrow">
+    <section className="wrap page narrow writingIndex">
       <div className="micro kicker">tony@oakland ~ $ writing</div>
       <h1>Writing</h1>
-      <p className="intro">
-        The Panopticon essays ask who gets to exercise power when technology
-        makes it cheap. Earlier pieces cover founders, software, and markets.
-      </p>
       <Writing posts={posts} />
     </section>
   );

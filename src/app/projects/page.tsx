@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ProjectCard } from "@/components/ProjectArt";
 import { projects } from "@/lib/projects";
@@ -12,11 +13,26 @@ export default function Lab() {
       <div className="micro kicker">tony@oakland ~ $ lab</div>
       <h1>Tony’s Lab</h1>
       <p className="intro">
-        Personal experiments in software, markets, and everyday work. Pick a
-        project to try a small interactive example.
+        Small experiments in software, markets and everyday work. Try one. Every
+        demo uses simulated data.
       </p>
+      <div className="spotlight">
+        <ProjectCard project={projects[0]} />
+        <div>
+          <div className="micro">Featured experiment · Oakland</div>
+          <h2>What happens after a missed call?</h2>
+          <p>
+            Give a driver a time in the right bay, then see whether a supplier’s
+            commission can change which part an agent orders.
+          </p>
+          <div className="choices">
+            <Link href="/projects/dads-shop">Book a bay →</Link>
+            <Link href="/projects/dads-shop#parts">Pick a supplier →</Link>
+          </div>
+        </div>
+      </div>
       <div className="projects">
-        {projects.map((p) => (
+        {projects.slice(1).map((p) => (
           <ProjectCard project={p} key={p.slug} />
         ))}
       </div>

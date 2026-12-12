@@ -21,7 +21,7 @@ export const chapters = [
     scene: "house",
     title: "The future of homeownership.",
     story:
-      "I helped homeowners manage repairs and maintenance. I also explored a different model for homeownership. Could insurers help prevent damage before a homeowner ever filed a claim?",
+      "I helped homeowners manage repairs and explored a different model for homeownership. Could insurers help prevent damage before anyone had to file a claim?",
   },
   {
     company: "Underdog Protocol",
@@ -37,7 +37,7 @@ export const chapters = [
     scene: "terminal",
     title: "Trading in plain English.",
     story:
-      "I co-founded Griffain. We made it possible to tell an AI agent what trade you wanted in plain English and have it execute on Solana.",
+      "At Underdog, developers used our API. I co-founded Griffain so anyone could ask an agent to execute a trade on Solana in plain English.",
   },
   {
     company: "MoonPay Labs",

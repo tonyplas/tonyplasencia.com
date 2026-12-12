@@ -129,6 +129,9 @@ void main(){
   if(plane>=0.&&world.y<plane+.01)discard;
   vec3 dir=normalize(world-eye);
   float fog=1.-exp(-.000149*distanceZ);
+  float marine=1.-smoothstep(24.,175.,world.y);
+  float seaLayer=value(world.xz*.00098+vec2(.013,-.006)*clock.x);
+  fog+=marine*smoothstep(190.,3600.,distanceZ)*(.04+.25*smoothstep(.25,.90,seaLayer))*(1.-fog);
   if(info.z>10.5&&info.z<11.5){
     if(plane>=0.)discard;
     color=surface(world.xz,normalize(dir.xz),abs(dir.y),clock.x);
@@ -162,7 +165,7 @@ void main(){
       color*=1.-layer.b*.21;
       float glowing=pow(max(.0,cos(world.x*.12)*cos(world.z*.129)),4.);
       vec3 street=vec3(.092,.108,.145)+vec3(.86,.448,.146)*(.11+glowing*.66);
-      float traffic=pow(max(.0,sin(world.x*.142+world.z*.092)),5.);
+      float traffic=pow(max(.0,sin(world.x*.142+world.z*.092+clock.x*.8)),5.);
       color=mix(color,street,.29*smoothstep(.14,.85,layer.g));
       color*=.89+.125*value(world.xz*.62)+.08*hash(floor(world.xz*8.));
       color+=vec3(1.,.48,.185)*traffic*.087*layer.g;

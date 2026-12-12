@@ -8,6 +8,7 @@ import Belt from "@/components/Belt";
 import Nav from "@/components/Nav";
 import "./panopticon.css";
 import "./reading.css";
+import "./edition.css";
 import { RadioProvider } from "@/components/MusicDock";
 import { Socials } from "@/components/Socials";
 

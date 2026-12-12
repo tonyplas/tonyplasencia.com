@@ -4,7 +4,8 @@ export const projects = [
     name: "Dad’s Shop",
     status: "Concept",
     summary: "Can my dad book the next repair while he’s under a car?",
-    idea: "What if a missed call at my dad’s shop could turn into a booking while he’s still under the car? This concept shows how a text exchange could collect the car details and find an open bay.",
+    idea: "I want my dad to be able to book the next job while he’s under a car. Try a Saturday booking or pick a supplier for a Friday repair.",
+    note: "the-last-ad-on-the-internet",
     lesson:
       "A free hour on a calendar tells you very little about whether the right bay is open. The booking has to fit the shop.",
   },

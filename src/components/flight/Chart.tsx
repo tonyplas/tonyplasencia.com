@@ -21,6 +21,7 @@ export function ink(kind: Kind) {
   return { "--ink": colors[kind] } as CSSProperties;
 }
 export function Chart({
+  initial,
   visited,
   go,
   x,
@@ -29,6 +30,7 @@ export function Chart({
   listings,
   reduced,
 }: {
+  initial: Kind | "All";
   visited: number[];
   go: (n: number) => void;
   x: number;
@@ -37,14 +39,16 @@ export function Chart({
   listings: Listings;
   reduced: boolean;
 }) {
-  const [filter, setFilter] = useState<Kind | "All">("All");
+  const [filter, setFilter] = useState<Kind | "All">(initial);
   const nearby = places
     .map((p, i) => ({ p, i, d: Math.round(distance(x, z, p)) }))
     .sort((a, b) => a.d - b.d);
-  const [choice, choose] = useState(nearby[0].i);
+  const [choice, choose] = useState(
+    initial === "Essay" ? 6 : initial === "Project" ? 15 : nearby[0].i,
+  );
   const current = places[choice];
-  const [zoom, setZoom] = useState(false);
-  const scale = zoom ? 3.6 : 1;
+  const [zoom, setZoom] = useState(0);
+  const scale = [1, 3.7, 11][zoom];
   const tx = clamp(350 - sx(current.x) * scale, 700 * (1 - scale), 0);
   const ty = clamp(146 - sy(current.z) * scale, 292 * (1 - scale), 0);
   const mx = (x: number) => sx(x) * scale + tx;
@@ -52,6 +56,18 @@ export function Chart({
   const visible = nearby.filter(
     ({ p }) => filter === "All" || p.kind === filter,
   );
+  const groups = new Map<number, number>();
+  for (const { i, p } of [...visible].sort(
+    (a, b) => Number(b.i === choice) - Number(a.i === choice),
+  )) {
+    const leader = [...groups.keys()].find(
+      (j) =>
+        zoom !== 2 &&
+        Math.hypot(mx(places[j].x) - mx(p.x), my(places[j].z) - my(p.z)) < 44,
+    );
+    if (leader === undefined) groups.set(i, 1);
+    else groups.set(leader, groups.get(leader)! + 1);
+  }
   return (
     <div className={styles.chart} role="region" aria-label="City map">
       <div className={styles.paper}>
@@ -117,7 +133,11 @@ export function Chart({
               <button
                 key={p.id}
                 hidden={
-                  mx(p.x) < 0 || mx(p.x) > 700 || my(p.z) < 0 || my(p.z) > 292
+                  !groups.has(i) ||
+                  mx(p.x) < 0 ||
+                  mx(p.x) > 700 ||
+                  my(p.z) < 0 ||
+                  my(p.z) > 292
                 }
                 style={{
                   ...ink(p.kind),
@@ -127,17 +147,31 @@ export function Chart({
                 className={styles.dot}
                 data-kind={p.kind}
                 aria-pressed={choice === i}
-                aria-label={"Select " + p.short}
-                onClick={() => choose(i)}
+                aria-label={
+                  (groups.get(i) ?? 0) > 1
+                    ? "Zoom to " +
+                      groups.get(i) +
+                      " destinations near " +
+                      landmarks[i]
+                    : "Select " + p.short
+                }
+                onClick={() => {
+                  choose(i);
+                  if ((groups.get(i) ?? 0) > 1) setZoom(Math.min(2, zoom + 1));
+                }}
               >
-                <b />
+                {(groups.get(i) ?? 0) > 1 ? (
+                  <strong>{groups.get(i)}</strong>
+                ) : (
+                  <b />
+                )}
               </button>
             ),
         )}
         <button
           className={styles.zoom}
           aria-label={zoom ? "Show all of Oakland" : "Zoom to selection"}
-          onClick={() => setZoom(!zoom)}
+          onClick={() => setZoom(zoom ? 0 : 1)}
         >
           {zoom ? "−" : "+"}
         </button>
@@ -150,6 +184,7 @@ export function Chart({
             aria-pressed={k === filter}
             onClick={() => {
               setFilter(k);
+              setZoom(0);
               if (k !== "All" && k !== current.kind)
                 choose(nearby.find(({ p }) => p.kind === k)!.i);
             }}
@@ -175,7 +210,10 @@ export function Chart({
                     ? "◆"
                     : "■"}
             </span>
-            <b>{listings[p.id]?.title ?? p.title}</b>
+            <b>
+              {listings[p.id]?.title ?? p.title}
+              <small>{landmarks[i]}</small>
+            </b>
             <small>
               {d >= 1000 ? (d / 1000).toFixed(1) + " km" : d + " m"}
             </small>

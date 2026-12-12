@@ -1,4 +1,5 @@
 "use client";
+import Ambient from "./Ambient";
 import Terminal from "@/components/Terminal";
 import CityScene from "@/components/CityScene";
 import { survey } from "./avenues";
@@ -48,6 +49,11 @@ function Arrow({ back = false }: { back?: boolean }) {
 }
 export default function Flight({ listings }: { listings: Listings }) {
   const read = useReader();
+  const [channel, filter] = useState<"All" | "Essay" | "Project">("All");
+  function explore(kind: "All" | "Essay" | "Project") {
+    filter(kind);
+    command((api) => api.setMap(true));
+  }
   const shell = useRef<HTMLDialogElement>(null);
   const resumeFlight = useRef(false);
   const [loaded, ready] = useState(false);
@@ -157,6 +163,11 @@ export default function Flight({ listings }: { listings: Listings }) {
         document.getElementById("terminal")?.click();
       else if (location.hash === "#essays") location.replace("/blog");
       else if (location.hash === "#story") controls.current?.fly(1, true);
+      else if (location.hash.startsWith("#visit-")) {
+        const id = location.hash.slice(7);
+        const i = places.findIndex((p) => p.id === id);
+        if (i >= 0) controls.current?.go(i);
+      }
     }
     if (loaded || !available) legacy();
     window.addEventListener("hashchange", legacy);
@@ -272,11 +283,11 @@ export default function Flight({ listings }: { listings: Listings }) {
               <span>/</span>{" "}
               {manual || map
                 ? visited.length + " of " + places.length
-                : "Oakland, CA"}
+                : "Oakland"}
             </span>
           </div>
           <div className={styles.utility}>
-            {available && !map && (
+            {available && !map && (manual || pov || !opening) && (
               <button
                 className={styles.camera}
                 title="Drone camera (V)"
@@ -289,7 +300,9 @@ export default function Flight({ listings }: { listings: Listings }) {
             )}
             <button
               className={styles.mapBtn}
-              onClick={() => command((api) => api.setMap(!map))}
+              onClick={() =>
+                map ? controls.current?.setMap(false) : explore("All")
+              }
               aria-expanded={map}
             >
               {map ? "Close ×" : "Map"}
@@ -320,6 +333,7 @@ export default function Flight({ listings }: { listings: Listings }) {
         </div>
         {map && (
           <Chart
+            initial={channel}
             {...position}
             visited={visited}
             listings={listings}
@@ -330,7 +344,7 @@ export default function Flight({ listings }: { listings: Listings }) {
         <button
           hidden={!available || !manual || map}
           className={styles.scope}
-          onClick={() => controls.current?.setMap(true)}
+          onClick={() => explore("All")}
           aria-label="Open city map"
         >
           <canvas data-radar width="216" height="216" />
@@ -397,6 +411,14 @@ export default function Flight({ listings }: { listings: Listings }) {
                     <>
                       <strong>Fly up to a rooftop</strong>
                       <span>Drag to steer or tap a marker.</span>
+                      {stop <= 1 && (
+                        <button
+                          className={styles.firstTrip}
+                          onClick={() => controls.current?.go(6)}
+                        >
+                          Fly to City Hall ↗
+                        </button>
+                      )}
                     </>
                   )}
                 </div>
@@ -450,6 +472,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                     <span>Tony</span> Plasencia
                   </h2>
                   <p>Head of GTM at MoonPay Labs</p>
+                  <div className={styles.founder}>
+                    Co-founder of Underdog Protocol and Griffain
+                  </div>
                 </div>
               ) : (
                 <div key={stop} className={styles.chapter}>
@@ -469,6 +494,14 @@ export default function Flight({ listings }: { listings: Listings }) {
                   </div>
                   <h2>{chapter.title}</h2>
                   <p>{chapter.text}</p>
+                  {(stop === 4 || stop === 5) && (
+                    <ReadingLink
+                      className={styles.pivot}
+                      href="/blog/conviction-and-adaptation"
+                    >
+                      From Underdog to Griffain ↗
+                    </ReadingLink>
+                  )}
                 </div>
               )}
             </div>
@@ -502,11 +535,6 @@ export default function Flight({ listings }: { listings: Listings }) {
                       <Play />
                       {reduced ? "Read my story" : "My story"}
                     </button>
-                    {!available && (
-                      <ReadingLink className={styles.action} href="/blog">
-                        Essays ↗
-                      </ReadingLink>
-                    )}
                   </>
                 ) : (
                   <>
@@ -589,6 +617,19 @@ export default function Flight({ listings }: { listings: Listings }) {
                 </div>
               )}
             </div>
+            {opening && (
+              <div className={styles.shortcuts}>
+                <button onClick={() => explore("Essay")}>
+                  <i style={{ color: "#dfb6ff" }}>◆</i>{" "}
+                  {places.filter((p) => p.kind === "Essay").length} essays ↗
+                </button>
+                <button onClick={() => explore("Project")}>
+                  <i style={{ color: "#ffb76e" }}>■</i>{" "}
+                  {places.filter((p) => p.kind === "Project").length} projects
+                  ↗
+                </button>
+              </div>
+            )}
           </div>
           <div
             className={styles.rail}
@@ -621,6 +662,7 @@ export default function Flight({ listings }: { listings: Listings }) {
           and V for the drone camera and M for the map. Select a year to visit a
           chapter. Use space to pause or Escape for the terminal.
         </p>
+        <Ambient paused={paused || map} water={stop <= 2 || stop === last} />
         <a
           className={styles.credits}
           href="/oak/sources.html"
@@ -647,7 +689,14 @@ export default function Flight({ listings }: { listings: Listings }) {
           >
             ← Back to flight
           </button>
-          <Terminal resume={() => shell.current?.close()} />
+          <Terminal
+            resume={() => shell.current?.close()}
+            story={() => {
+              resumeFlight.current = false;
+              shell.current?.close();
+              command((api) => api.fly(1, true));
+            }}
+          />
           <CityScene />
         </div>
       </dialog>

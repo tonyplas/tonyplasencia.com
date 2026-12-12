@@ -3,6 +3,7 @@ import { localSigns, lightSigns } from "./signage";
 import { addGlyphs } from "./landmarks";
 import { tour, smooth, type Pose } from "./route";
 import { elevation, type Survey } from "./avenues";
+import { movers } from "./transit";
 import { city } from "./city";
 import { airframe } from "./drone";
 import { atlas, type Mesh } from "./geometry";
@@ -73,6 +74,8 @@ export function renderer(
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
     return { b, count: data.length / 9 };
   };
+  const move = movers();
+  const traffic = [upload([]), upload([])];
   const sheet = upload([-1, -1, 3, -1, -1, 3]);
   const batch = (m: Mesh) => ({
     tris: upload(m.tris),
@@ -306,6 +309,15 @@ export function renderer(
         if (Math.hypot(x, d) > b.radius + cy) return false;
         return b.x === -7010 || frustum.intersectsSphere(b.volume);
       });
+      const dynamic = cx > -5800;
+      if (dynamic) {
+        const layers = move(t, cx, z);
+        for (let i = 0; i < 2; i++) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, traffic[i].b);
+          gl.bufferData(gl.ARRAY_BUFFER, layers[i], gl.DYNAMIC_DRAW);
+          traffic[i].count = layers[i].length / 9;
+        }
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, water);
       gl.viewport(0, 0, rw, rh);
       gl.clearColor(0, 0, 0, 0);
@@ -352,6 +364,7 @@ export function renderer(
       gl.uniform1f(world.scale, canvas.height / 760);
       gl.uniform1f(world.lights, 0);
       for (const m of inView) draw(m.tris, false);
+      if (dynamic) draw(traffic[0], false);
       const luminous = () => {
         gl.depthMask(false);
         gl.enable(gl.BLEND);
@@ -359,6 +372,7 @@ export function renderer(
       };
       luminous();
       for (const m of inView) draw(m.lights, true);
+      if (dynamic) draw(traffic[1], true);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       if (pov) return { cx, cy, z, yaw, pitch, roll, f, width, height };

@@ -9,9 +9,9 @@ My dad runs an auto shop. I want somebody to pick up the phone when he’s under
 
 Here’s the harder one. Imagine it’s Friday afternoon. There’s a car on the lift and the shop needs a part. Dad asks an agent to get it there today.
 
-One supplier quotes $180. Another quotes $195. Both promise delivery by four. The agent orders the $195 part, the part arrives, the customer drives home and the shop gets paid.
+Both suppliers promise delivery by four. Here’s the decision I’d like you to make before you see the receipt.
 
-Was that a good decision?
+Now suppose the agent orders the $195 part, the part arrives and the customer drives home. Was that a good decision?
 
 I can tell you two stories that end with exactly that receipt.
 

@@ -1,4 +1,5 @@
 import { ReadingLink, Emblem } from "@/components/Reading";
+import Parts from "@/components/Parts";
 import CityBack from "@/components/flight/CityBack";
 import Link from "next/link";
 import EssayArt from "@/components/EssayArt";
@@ -116,7 +117,9 @@ function renderMarkdown(content: string) {
       para += " " + lines[i];
       i++;
     }
-    blocks.push({ type: "p", text: para });
+    if (/^(?:- |1\. )/.test(para)) {
+      blocks.push({ type: para.startsWith("- ") ? "ul" : "ol", text: para });
+    } else blocks.push({ type: "p", text: para });
   }
 
   return blocks;
@@ -190,7 +193,29 @@ export default async function BlogPost({ params }: { params: Params }) {
         </div>
       </header>
       <div className="essay-body">
+        {post.date.startsWith("2020") && (
+          <aside className="student">
+            College paper · San Francisco State · {post.date.slice(0, 4)}
+            <br />I wrote this as an undergraduate. I’ve kept the original
+            argument here as a record of what I was thinking at the time.
+          </aside>
+        )}
         {blocks.map((block, i) => {
+          if (block.type === "ul" || block.type === "ol") {
+            const Tag = block.type;
+            return (
+              <Tag key={i}>
+                {block.text
+                  .split(Tag === "ul" ? /(?:^| )- / : /(?:^| )\d+\. /)
+                  .filter(Boolean)
+                  .map((x, j) => (
+                    <li key={j}>
+                      <InlineText text={x} />
+                    </li>
+                  ))}
+              </Tag>
+            );
+          }
           if (block.type === "h2") {
             return (
               <h2 id={block.text === "Notes" ? "notes" : undefined} key={i}>
@@ -217,12 +242,72 @@ export default async function BlogPost({ params }: { params: Params }) {
             );
           }
           return (
-            <p key={i}>
-              <InlineText text={block.text} />
-            </p>
+            <div key={i}>
+              <p>
+                <InlineText text={block.text} />
+              </p>
+              {slug === "the-last-ad-on-the-internet" &&
+                block.text.startsWith("Both suppliers") && (
+                  <div className="demo partsInset">
+                    <Parts compact />
+                    <Link href="/projects/dads-shop#parts">
+                      Open the full parts desk →
+                    </Link>
+                  </div>
+                )}
+              {slug === "what-nasa-bought" && block.text === "Four months." && (
+                <aside className="months">
+                  <div>
+                    <small>2006</small>NASA signs the original agreements
+                  </div>
+                  <div>
+                    <small>Oct 2007</small>Rocketplane Kistler agreement ends
+                  </div>
+                  <div>
+                    <small>Feb 2008</small>Orbital Sciences gets the next award
+                  </div>
+                </aside>
+              )}
+              {slug === "the-agency-layer" &&
+                block.text.startsWith("I find a") && (
+                  <Link className="tryLink" href="/projects/vela">
+                    Try a one-time approval in Vela →
+                  </Link>
+                )}
+            </div>
           );
         })}
       </div>
+      <nav className="related" aria-label="Explore this idea">
+        {slug === "the-last-ad-on-the-internet" && (
+          <Link href="/projects/dads-shop#parts">
+            Test the commission in Dad’s Shop →
+          </Link>
+        )}
+        {slug === "globalization-without-geography" && (
+          <Link href="/projects/dads-shop">
+            Try booking a bay at Dad’s Shop →
+          </Link>
+        )}
+        {slug === "who-gets-to-search-yesterday" && (
+          <Link href="/#visit-who-gets-to-search-yesterday">
+            Fly to Oakland City Hall ↗
+          </Link>
+        )}
+        {slug === "conviction-and-adaptation" && (
+          <Link href="/resume#griffain">
+            See the two companies on my timeline →
+          </Link>
+        )}
+        {slug === "agency" && (
+          <ReadingLink href="/blog/conviction-and-adaptation">
+            Why we changed course at Underdog →
+          </ReadingLink>
+        )}
+        {slug === "fueling-the-agent-engine" && (
+          <Link href="/projects/vela">Place the second order in Vela →</Link>
+        )}
+      </nav>
       {next && (
         <div className="read-next">
           <ReadingLink href={"/blog/" + next.slug}>

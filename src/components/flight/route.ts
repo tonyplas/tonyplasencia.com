@@ -43,12 +43,31 @@ export function tour(at: number) {
     heading = a[3] * deg;
   const transit = [0, 106, 0, 15][n];
   // Ease toward the direction of travel over the longer legs.
-  const cx = mix(0) - (n === 0 ? 45 : 0) * arc,
+  let cx = mix(0) - (n === 0 ? 45 : 0) * arc,
     z = mix(1) + (n === 0 ? 20 : 0) * arc;
-  const yaw =
+  let yaw =
     n === 0
       ? Math.atan2(-7785 - cx, 1700 - z)
       : heading + bearing(b[3] * deg - heading) * u;
+  if (n === 1) {
+    // A pass over the 7th Street viaduct before banking toward the waterfront.
+    const u = t < 0.61 ? t / 0.61 : (t - 0.61) / 0.39;
+    const leg =
+      t < 0.61 ? [a, [-2250, 365, 83, 6, 21]] : [[-2250, 365, 83, 6, 21], b];
+    const ease = smooth(u);
+    const at = (i: number) => leg[0][i] + (leg[1][i] - leg[0][i]) * ease;
+    const bow = Math.sin(Math.PI * ease);
+    cx = at(0);
+    z = at(1);
+    yaw = at(3) + bow * bow * (t < 0.61 ? 31 : 96);
+    return {
+      cx,
+      z,
+      cy: at(2) + bow * (t < 0.61 ? 369 : 239),
+      yaw: yaw * deg,
+      pitch: (at(4) + bow * 22) * deg,
+    };
+  }
   return {
     cx,
     z,

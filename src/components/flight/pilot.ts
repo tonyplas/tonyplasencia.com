@@ -185,7 +185,10 @@ export function pilot(
       trip = {
         from: pose.z,
         to,
-        duration: clamp(length / 88, 1.22, 5.8),
+        duration:
+          stop === 2 && Math.abs(pose.z - route[1].at) < 1
+            ? 8
+            : clamp(length / 88, 1.22, 5.8),
         elapsed: 0,
       };
     publish();

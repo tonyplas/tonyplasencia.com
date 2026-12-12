@@ -11,7 +11,7 @@ import { useRadio } from "@/components/MusicDock";
 
 const pages = new Map([
   ["work", "/resume"],
-  ["story", "/resume"],
+  ["story", "/#story"],
   ["fly", "/#flight"],
   ["lab", "/projects"],
   ["writing", "/blog"],
@@ -57,7 +57,13 @@ const answers = {
 };
 
 type Answer = keyof typeof answers;
-export default function Terminal({ resume }: { resume?: () => void }) {
+export default function Terminal({
+  resume,
+  story,
+}: {
+  resume?: () => void;
+  story?: () => void;
+}) {
   const router = useRouter();
   const read = useReader();
   const { open: openRadio } = useRadio();
@@ -79,6 +85,11 @@ export default function Terminal({ resume }: { resume?: () => void }) {
     if (/^0?[1-3]$/.test(cmd))
       return read("/blog/" + series[Number(cmd) - 1].slug);
     const destination = pages.get(cmd);
+    if (cmd === "story" && story) return story();
+    if (cmd === "music" || cmd === "tony.fm") {
+      resume?.();
+      return openRadio();
+    }
     if (cmd === "fly" && resume) return resume();
     if (cmd === "fly" && !document.getElementById("flight"))
       return setHint(
@@ -88,7 +99,7 @@ export default function Terminal({ resume }: { resume?: () => void }) {
       return destination === "/blog"
         ? read(destination)
         : router.push(destination);
-    if (cmd === "music" || cmd === "tony.fm") return openRadio();
+
     if (cmd === "defense" || cmd === "panopticon") return setAnswer("defense");
     if (cmd === "help" || cmd === "?") return setAnswer("help");
     if (cmd === "clear" || cmd === "whoami") return setAnswer("whoami");
@@ -164,7 +175,16 @@ export default function Terminal({ resume }: { resume?: () => void }) {
             {answer === "whoami" ? "defense" : "whoami"}
           </button>
           {["essays", "story", "lab", "contact"].map((command) => (
-            <Link key={command} href={pages.get(command)!}>
+            <Link
+              key={command}
+              href={pages.get(command)!}
+              onNavigate={(e) => {
+                if (command === "story" && story) {
+                  e.preventDefault();
+                  run("story");
+                }
+              }}
+            >
               {command}
             </Link>
           ))}

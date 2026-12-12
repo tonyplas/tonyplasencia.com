@@ -1,3 +1,4 @@
+import { waterfront } from "./transit";
 import { Mesh } from "./geometry";
 import { eastSpan } from "./coast";
 import { beacons } from "./landmarks";
@@ -26,11 +27,14 @@ export function city(
   footprints(raw, cell, ground);
   const bridge = new Mesh();
   eastSpan(bridge);
+  const port = new Mesh();
+  waterfront(port);
   const center = new Mesh();
   oakland(center);
   beacons(center);
   return [
     { x: 0, z: 0, radius: 30000, mesh: terrain(ground) },
+    { x: -2200, z: 440, radius: 12040, mesh: port },
     { x: -7010, z: 1700, radius: 11300, mesh: bridge },
     { x: 0, z: 300, radius: 12200, mesh: center },
     ...grid.values(),

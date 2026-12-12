@@ -1,60 +1,40 @@
 ---
 title: "Fueling the Agent Engine"
 date: "2026-08-12"
-excerpt: "The useful question about AI agents isn't whether they are autonomous. It's what jobs we can responsibly delegate to software, and what infrastructure makes that delegation trustworthy."
+excerpt: "A single word can turn a transaction into an ongoing grant of authority. I want the receipt to tell me which one I approved."
 tags: ["ai-agents", "product", "markets"]
 ---
 
-I've spent most of my career around products that reduce the distance between intent and action.
+What is the agent allowed to do without asking again?
 
-At Uber, that meant turning “I want to earn money” into a marketplace that could match a driver with demand. At Setter, it meant turning “I need to take care of my home” into a service that could coordinate the work. At Underdog, it meant helping developers create and distribute digital assets without understanding every low-level detail of a blockchain.
+When my co-founder and I built Griffain, we could show someone a very satisfying thing. You described a trade in plain English. An agent could use the tools available to it to execute the trade on Solana. You could check what happened.
 
-AI agents compress that distance further.
+Now change one word in the request. Add “whenever.”
 
-A user no longer has to learn every interface, find every piece of information, or manually execute every step. They can describe an objective and let software coordinate the path toward it.
+“Swap this token for that one” is a transaction. “Swap this token for that one whenever the price drops” is an arrangement. The second sentence gives a piece of software a job that might still exist long after the person who gave it the job has forgotten about it.
 
-That sounds simple. It isn't.
+## Where I’d draw the line
 
-The interesting part of agentic software isn't a chat interface. It's the action layer underneath it.
+There are three questions I’d put in front of any team building an agent.
 
-An agent becomes useful when it can reliably answer three questions:
+1. What outcome did the customer ask for?
+2. Which actions can the software actually take?
+3. What can it do without asking again?
 
-1. **What is the user actually trying to accomplish?**
-2. **What tools and information are available to accomplish it?**
-3. **What is the agent allowed to do without asking again?**
+The third one is where I think the business lives. If a customer has to approve every click, you’ve made them supervise an employee who needs more attention than the original task. If one approval lasts forever, you’ve made a promise on their behalf that they might never have agreed to.
 
-The third question is the one I think about most now.
+Consider a deliberately boring example. I let an assistant reorder my usual coffee once. The next week it finds the same order at the same price. Has anything about my relationship with that assistant changed?
 
-When we built Griffain, we started from crypto because blockchains gave software a particularly clear action surface. An agent could inspect a wallet, monitor a market, construct a transaction, or execute a strategy. The state was legible and the actions were programmable.
+I’d like to be able to answer that by reading the first receipt.
 
-But as agents become more capable, the limiting factor becomes less about whether they *can* act and more about whether a user can trust the system acting on their behalf.
+## A receipt for the permission
 
-That requires more than intelligence.
+Here’s what I’d put on it.
 
-It requires identity, permissions, payment rails, observability, reversibility where possible, and clear boundaries around authority.
+**You approved two bags for $45. Your usual limit is still $40. I’ll ask next time.**
 
-Financial use cases make this obvious. Imagine an agent tasked with improving the yield on a user's idle dollars. It might compare products, evaluate risk, move funds, monitor rates, and rebalance over time.
+The last sentence does more work than a page of settings. It tells me how the product understood my decision. If I actually meant “buy coffee every week,” I can say so while I’m still thinking about it.
 
-The user probably doesn't want to approve every API call. If they did, the agent wouldn't be doing much work.
+At Griffain, crypto gave us a useful record of execution. A record of what moved is only half of what I want. The other half is a record of the instruction the software believed it was carrying out.
 
-But they also shouldn't have to hand an opaque model unlimited authority over their money.
-
-The product problem is therefore not “make the agent more autonomous.”
-
-It is **design the right delegation model**.
-
-Give the agent enough authority to be useful, enough context to make good decisions, and enough constraints that the user remains in control.
-
-That is why I think the next major layer of agent infrastructure will look less like a collection of clever prompts and more like an operating system for delegated action.
-
-Agents will need ways to discover tools, authenticate, pay, transact, persist preferences, communicate with other agents, and report what they have done. Developers will need standard interfaces for exposing capabilities. Users will need simple ways to define policies rather than micromanage steps.
-
-The technology is moving quickly, but I don't think the winning products will be those that maximize autonomy for its own sake.
-
-They will be the ones that make delegation feel natural and trustworthy.
-
-The shift from software that helps us **read and write** to software that can **act** is real.
-
-The hard part now is deciding what we should ask it to do, what authority we're willing to give it, and how we build the rails that let it act safely.
-
-That's the agent engine I want to help build.
+The next time someone shows me a beautiful demo of an autonomous purchase, I want them to leave the screen up. I’ve got a second order.

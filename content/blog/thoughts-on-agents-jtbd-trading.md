@@ -105,3 +105,11 @@ But what about own? Do I still own? Well I don't think users give a shit about o
 Which brings me to data. If you've been around long enough, you know this is what I care about. Using data to build personalized experiences for users. But what's personalization? It's data + context + action. Action can be done when the intention is understood and there's enough data to make a decision. For agents, they need data and guidance. We thought the problem was bringing interesting data onchain, thus we needed consumer experiences to use digital assets.
 
 No — consumers need to make their own experiences that are interesting. How? By having an easy way to turn their intent into action.
+
+## Looking back from December 2026
+
+I wrote this in 2024 when we were building Griffain. I still believe the most useful interface for a trade can be a sentence. I’m less convinced that a sentence tells you which trade the person actually wants.
+
+Say I’m right that a stock will rise by Friday. I can still lose a yes-or-no market if I picked a threshold it never reached. Two years ago I was mostly interested in getting software to take the action. Now I want it to show me the difference between those two bets before I choose.
+
+That’s the question behind Playbook.

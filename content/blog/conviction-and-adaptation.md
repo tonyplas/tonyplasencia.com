@@ -1,66 +1,44 @@
 ---
 title: "Conviction Without Adaptation Is Just Stubbornness"
 date: "2026-08-12"
-excerpt: "Building through a downturn changed how I think about leadership: a founder needs enough conviction to keep moving and enough humility to admit when reality has changed."
+excerpt: "We built an API at Underdog. At Griffain, we went after the customer who would never hire a developer."
 tags: ["leadership", "startups", "growth"]
 ---
 
-When I first became a founder, I thought conviction was one of the most important traits I could develop.
+My instinct was to push harder.
 
-Startups reward people who are willing to believe something before everyone else does. You have to recruit people before the company feels inevitable, sell customers before the product feels complete, and keep moving when there is much more evidence for why something might fail than why it might work.
+I was selling infrastructure at Underdog Protocol. A developer could use our API to create and distribute digital assets on Solana. We’d won a hackathon. People were paying us. I could point to people doing things with the product that had been a pain in the ass to do before we built it.
 
-So I learned to value conviction.
+Then the market cooled, standards changed and some of the things developers had needed us for got easier to do another way.
 
-Then I learned its failure mode.
+That last part was the one I had the most trouble with. I knew how to respond to a bad sales month. I’d spent years getting better at finding customers, talking to them and working out what was keeping them from signing up. Give me a slow month and I could fill a calendar.
 
-At Underdog, we built infrastructure for digital assets on Solana. We found real customers, generated revenue, won a major ecosystem hackathon, and had enough traction to believe we were onto something.
+What if I filled the calendar and learned the same thing on every call?
 
-Then the market changed.
+## The customer on the other side of the API
 
-Crypto entered a much colder period. Customer priorities shifted. Technologies that had seemed urgent became less urgent. New standards changed what developers needed. Things that had worked stopped working as well.
+Here’s a useful way to picture our business. Say you want to give every customer who walks into your coffee shop a digital membership card. With Underdog, a developer could build that experience without having to learn the details of issuing assets on Solana.
 
-My instinct was initially to push harder.
+I could sell the developer on how much time we saved. The coffee shop owner still had to find a developer.
 
-That instinct is useful sometimes. A difficult market can make a good idea look temporarily bad, and founders who change direction every time something gets uncomfortable never build anything durable.
+There’s a whole business to be built serving that developer. We had one. But the more I thought about the owner, the more interested I got in all the projects so small that nobody was ever going to hire an engineer to build them.
 
-But there is another possibility: reality is giving you new information.
+That’s an uncomfortable thought when your job is to sell an API. Every hour I could spend making the case for our product was also an hour I could spend finding out how much of the product a person really needed to see.
 
-The hard part is knowing which situation you're in.
+## A different kind of demo
 
-I don't think there is a framework that resolves that perfectly. What changed for me was learning to separate conviction in the **mission** from conviction in the **current implementation**.
+In 2024, my co-founder and I started experimenting with agents. Trading made the question unusually concrete. If someone asked to swap one asset for another on Solana, there was a very clear difference between an answer that explained the steps and a transaction that actually went through.
 
-I still believed software should make complicated financial and technical systems easier for people to use.
+We built Griffain around that difference.
 
-I became much less attached to the idea that our current product was the final expression of that mission.
+At Underdog, a good demo could end with a developer saying, “I can build with this.” At Griffain, I wanted the person watching the demo to be the one who could do the thing. There’s a lot of distance between those two reactions. We changed who we sold to, what we built and what we were responsible for when something went wrong.
 
-That distinction gave us room to experiment.
+It’s easy to praise adaptability when you’re talking about somebody else’s company. The question I have to ask myself is harder. Is the skill that earned me my seat at the table about to waste the next six months?
 
-We tried new products. Some went nowhere. We paid attention to what users were doing instead of what we wished they were doing. We watched changes in AI closely and started asking whether natural-language interfaces could remove even more complexity than the APIs we had spent years building.
+## The question I’d ask sooner
 
-Eventually that experimentation became Griffain.
+If your best salesperson had a perfect quarter, what would you know at the end of it?
 
-The company changed from developer infrastructure into an agentic consumer product. The technology changed. The user changed. The interface changed. Even the way I spent my time changed.
+Sometimes a great quarter buys you proof that demand is there. Sometimes it buys you three more months of contracts for something your customers are learning to do without you. Those can look identical in a board update.
 
-The underlying belief did not: powerful technology becomes more valuable when more people can actually use it.
-
-That period changed my definition of leadership.
-
-I used to think a leader's job was to have the answer and convince everyone else to follow it.
-
-Now I think the job is harder.
-
-A leader has to create enough clarity for a team to move even when the answer is incomplete. They have to distinguish temporary pain from structural change. They have to admit when a previous decision is no longer right without making the team feel that every decision is arbitrary. And they have to absorb uncertainty without pretending uncertainty doesn't exist.
-
-Most importantly, they have to change their mind without losing their direction.
-
-There is a version of conviction that is really ego: I said this would work, therefore I need it to work.
-
-There is a version of adaptation that is really fear: this is hard, therefore we should do something else.
-
-Good leadership lives somewhere between them.
-
-I still value conviction. Building anything new requires it.
-
-But I no longer see changing your mind as evidence that the original conviction was weak.
-
-Sometimes changing your mind is the most serious expression of conviction: caring enough about the outcome to stop defending the path that is no longer getting you there.
+I’d still bet on founders with conviction. I just want to know which part of the business they’re willing to be wrong about.

@@ -9,6 +9,8 @@ On the homepage of this site, you can fly a drone over Oakland. You can point th
 
 I gave you more control over that sky than I’d expect to have over the one outside my window.
 
+Oakland has some experience with this kind of politics. In 2018 the City Council approved a surveillance technology ordinance developed by its Privacy Advisory Commission. One part of the process I like is almost boring. Residents can read proposed use policies and weigh in on them. It gives a person standing in the street a place to ask a question of the person in the tower.
+
 When I studied political science at San Francisco State, I wrote about the Panopticon. Back then I was interested in what happens to a person who thinks somebody might be watching. After a few years building software, I want to change one detail in the thought experiment.
 
 Take the guard out of the tower. Leave the camera running. Give someone the ability to search the footage ten years from now.
@@ -60,8 +62,6 @@ I also understand the strongest argument for keeping a record. Suppose a family 
 So I’d ask vendors to price two things separately. What does it cost to give responders a current picture and preserve a record of how the city handled an incident? What additional value does the city expect from the ability to reconstruct the movements of everyone else on the block years later?
 
 I’d put the second purchase to a separate public vote. The people asking for it should name the purpose, say when the authority expires, and explain how a resident can challenge a misuse. If the city wants to expand that purpose later, it can come back and make the case again.
-
-Oakland has some experience with this kind of politics. In 2018 the City Council approved a surveillance technology ordinance developed by its Privacy Advisory Commission. One part of the process I like is almost boring. Residents can read proposed use policies and weigh in on them. It gives a person standing in the street a place to ask a question of the person in the tower.
 
 There’s a business here for a company willing to sell a more limited power. A founder could spend years making an aerial service cheaper, faster and more useful, only to lose a city over a secondary use the customer barely wanted. I’d love to see a company win that contract by taking the secondary use off the table.
 

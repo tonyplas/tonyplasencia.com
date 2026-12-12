@@ -1505,3 +1505,176 @@
     font-size: 10px;
   }
 }
+
+.founder {
+  font: 470 clamp(14px, 1.16vw, 20px) / 1.42 var(--sans);
+  margin-top: 4px;
+  color: #d8e6e4;
+}
+.shortcuts {
+  display: flex;
+  gap: 24px;
+  margin-top: 10px;
+  color: #ebfffa;
+  font: 550 14px/1.2 var(--mono);
+  text-shadow: 0 2px 6px #000;
+}
+.shortcuts button {
+  min-height: 36px;
+  pointer-events: auto;
+}
+.shortcuts button:hover {
+  color: var(--accent);
+}
+.shortcuts i {
+  font-style: normal;
+}
+.flight .lower:has(.shortcuts:only-child) .rail,
+.flight[data-opening="true"][data-free="false"][data-map="false"] .rail {
+  margin-top: 13px;
+}
+.sound {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  pointer-events: auto;
+  bottom: 0;
+  left: var(--gutter);
+  height: 24px;
+  font: 11px var(--mono);
+  color: #d6e8df;
+}
+.sound[aria-pressed="true"],
+.sound:hover {
+  color: var(--accent);
+}
+.flight .list b small {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+  color: #96afa9;
+}
+.flight .paper .dot {
+  width: 24px;
+  height: 24px;
+}
+.paper .dot strong {
+  display: grid;
+  place-items: center;
+  border: 1px solid #80c0b3;
+  background: #102e2aef;
+  color: white;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  font: 550 12px var(--mono);
+}
+.paper .dot[aria-pressed="true"] strong {
+  background: var(--ink);
+  color: #041718;
+}
+.flight .advice .firstTrip {
+  color: var(--accent);
+  min-height: 34px;
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .shortcuts {
+    gap: 21px;
+    font-size: 13px;
+    margin-top: 7px;
+  }
+  .flight .sound {
+    font-size: 10px;
+    height: 22px;
+  }
+  .intro {
+    max-width: 100%;
+  }
+  .flight[data-opening="true"][data-free="false"][data-map="false"] .row {
+    margin-top: 15px;
+  }
+  .flight[data-opening="true"][data-free="false"][data-map="false"] .rail {
+    margin-top: 6px;
+  }
+  .flight[data-opening="true"][data-free="false"][data-map="false"] .shade {
+    background: linear-gradient(
+      transparent 36%,
+      rgba(3, 10, 14, 0.12) 46%,
+      rgba(3, 10, 14, 0.85) 73%,
+      #030b0ef5
+    );
+  }
+  .flight[data-opening="true"][data-free="false"][data-map="false"][data-pov="false"]
+    .top
+    .locale {
+    display: inline;
+  }
+  .flight .list button {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .founder {
+    font-size: 12.5px;
+  }
+  .flight[data-opening="true"][data-free="false"][data-map="false"][data-pov="false"]
+    .top
+    .locale {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  .flight .sound {
+    height: 16px;
+    font-size: 9px;
+  }
+  .shortcuts {
+    margin-top: 0;
+    gap: 14px;
+    font-size: 12px;
+  }
+  .shortcuts button {
+    min-height: 28px;
+  }
+  .flight .list b small {
+    display: none;
+  }
+  .flight .intro .founder {
+    font-size: 13px;
+  }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .flight .intro p {
+    margin-top: 4px;
+  }
+  .flight .intro h2 {
+    font-size: 26px;
+  }
+  .flight .advice {
+    bottom: 63px;
+  }
+  .flight .shortcuts {
+    position: absolute;
+    right: 0;
+    bottom: 65px;
+    flex-direction: column;
+    gap: 3px;
+    background: #031312b5;
+    padding-inline: 8px;
+  }
+}
+
+.pivot {
+  display: inline-block;
+  margin-top: 10px;
+  pointer-events: auto;
+  color: #8bffcc;
+  font: 12px var(--mono);
+}
+@media (max-height: 480px) {
+  .pivot {
+    display: none;
+  }
+}
