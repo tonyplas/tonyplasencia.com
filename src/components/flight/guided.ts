@@ -36,7 +36,7 @@ export function guided(
       document.hidden
     ) {
       video.pause();
-    } else if (!state.stop) {
+    } else if (!state.stop && !state.miniature) {
       video.play().catch(() => {
         if (
           active &&
@@ -126,7 +126,8 @@ export function guided(
   video.addEventListener(
     "error",
     () => {
-      if (active && !state.stop && !state.manual) fly(1, true);
+      if (active && !state.miniature && !state.stop && !state.manual)
+        fly(1, true);
     },
     opts,
   );
@@ -167,6 +168,10 @@ export function guided(
       setMap(true);
     },
     switchView() {},
+    switchScene() {
+      state.miniature = !state.miniature;
+      sync();
+    },
     changeAltitude() {},
     dispose() {
       active = false;

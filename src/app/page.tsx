@@ -2,7 +2,28 @@ import { places } from "@/components/flight/places";
 import { getPost } from "@/lib/blog";
 import Flight from "@/components/flight/Flight";
 import { projects } from "@/lib/projects";
-export const metadata = { alternates: { canonical: "/" } };
+const title = "Tony Plasencia";
+const description =
+  "Explore Oakland in miniature or fly over the bay at dusk. Discover my projects, essays and the story of how I went from onboarding drivers at Uber to leading GTM at MoonPay Labs.";
+const images = [
+  {
+    url: "/town/preview.jpg",
+    width: 1200,
+    height: 630,
+    alt: "Tony Plasencia’s miniature Oakland, from the Bay Bridge to the Fox Theater",
+  },
+];
+export const metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { title, description, images, type: "website", url: "/" },
+  twitter: {
+    title,
+    description,
+    images,
+    card: "summary_large_image",
+    creator: "@tonyplasencia3",
+  },
+};
 export default function Home() {
   const listings = Object.fromEntries(
     places

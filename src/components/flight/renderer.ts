@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Frustum, Sphere, Vector3, Matrix4 } from "three";
+import { miniature } from "./miniature";
 import { localSigns, lightSigns } from "./signage";
 import { addGlyphs } from "./landmarks";
 import { tour, smooth, type Pose } from "./route";
@@ -182,6 +183,7 @@ export function renderer(
   let width = 1,
     height = 1;
   let pixels = 2200000;
+  let town: ReturnType<typeof miniature> | undefined;
   return {
     simplify() {
       if (pixels <= 480000 || canvas.width * canvas.height <= 480000) return;
@@ -263,7 +265,14 @@ export function renderer(
       gl.activeTexture(gl.TEXTURE0);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    paint({ pov, z: cursor, speed, turn, x, lift, time: t, free }: Pose) {
+    pick(x: number, y: number) {
+      return town?.hit(x, y);
+    },
+    paint(
+      { pov, z: cursor, speed, turn, x, lift, time: t, free }: Pose,
+      modelStop = -1,
+      snap = false,
+    ) {
       if (!width || !height) return;
       const aspect = width / height;
       const compact = 1 - smooth((aspect - 0.62) / 0.64);
@@ -276,6 +285,12 @@ export function renderer(
       const roll =
         (pov ? 0.119 : 0.06) * turn + speed * 0.036 * Math.sin(t * 0.76);
       const f = 0.867 - compact * 0.277;
+      if (modelStop >= 0) {
+        town ??= miniature(gl, repaint);
+        town.paint(t, modelStop, snap);
+        // Keep a corresponding real-world camera for switching to free flight.
+        return { cx, cy, z, yaw, pitch, roll, f, width, height };
+      }
       const haze = smooth((cx + 7600) / 7290);
       camera.aspect = aspect;
       camera.fov = (2 * Math.atan(0.5 / f) * 180) / Math.PI;
@@ -409,6 +424,7 @@ export function renderer(
       return { cx, cy, z, yaw, pitch, roll, f, width, height };
     },
     dispose() {
+      town?.dispose();
       stopLoading();
       buffers.forEach((b) => gl.deleteBuffer(b));
       gl.deleteFramebuffer(water);

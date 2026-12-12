@@ -1,4 +1,5 @@
 "use client";
+import { useRadio } from "@/components/MusicDock";
 import Ambient from "./Ambient";
 import Terminal from "@/components/Terminal";
 import CityScene from "@/components/CityScene";
@@ -9,7 +10,7 @@ import Link from "next/link";
 import { signs } from "./signage";
 import { Chart, ink } from "./Chart";
 import { places, type Listings } from "./places";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useEffectEvent } from "react";
 import { chapters } from "@/lib/chapters";
 import { route, last } from "./route";
 import { guided } from "./guided";
@@ -49,6 +50,8 @@ function Arrow({ back = false }: { back?: boolean }) {
 }
 export default function Flight({ listings }: { listings: Listings }) {
   const read = useReader();
+  const { open } = useRadio();
+  const radio = useEffectEvent(() => open());
   const [channel, filter] = useState<"All" | "Essay" | "Project">("All");
   function explore(kind: "All" | "Essay" | "Project") {
     filter(kind);
@@ -69,6 +72,9 @@ export default function Flight({ listings }: { listings: Listings }) {
     else pending.current = action;
   }
   const [state, update] = useState(atStart);
+  const changeView = useEffectEvent((mini: boolean) => {
+    if (state.miniature !== mini) controls.current?.switchScene();
+  });
   const [available, setAvailable] = useState(true);
   const { stop, auto, manual, paused, reduced, map, near, headingTo, visited } =
     state;
@@ -76,6 +82,7 @@ export default function Flight({ listings }: { listings: Listings }) {
   const print = series.findIndex((item) => item.slug === site?.id);
   const position = state.position;
   const opening = stop === 0;
+  const daytime = state.miniature && !manual;
   const chapter = route[stop];
   const scene = manual && site && !site.stop ? "roof" + near : String(stop);
   const pov = available && state.pov;
@@ -142,7 +149,9 @@ export default function Flight({ listings }: { listings: Listings }) {
       survey()
         .then((data) => {
           if (!active) return;
-          controls.current = pilot(canvas, strip, update, fallback, data);
+          controls.current = pilot(canvas, strip, update, fallback, data, () =>
+            radio(),
+          );
           if (controls.current) {
             drain();
             ready(true);
@@ -159,7 +168,9 @@ export default function Flight({ listings }: { listings: Listings }) {
 
   useEffect(() => {
     function legacy() {
-      if (location.hash === "#terminal")
+      if (location.hash === "#panopticon") changeView(false);
+      else if (location.hash === "#miniature") changeView(true);
+      else if (location.hash === "#terminal")
         document.getElementById("terminal")?.click();
       else if (location.hash === "#essays") location.replace("/blog");
       else if (location.hash === "#story") controls.current?.fly(1, true);
@@ -181,6 +192,7 @@ export default function Flight({ listings }: { listings: Listings }) {
         className={styles.flight}
         aria-label="Fly through Tony’s story"
         data-opening={opening || manual}
+        data-day={daytime}
         data-free={manual}
         data-map={map}
         data-pov={pov}
@@ -194,7 +206,7 @@ export default function Flight({ listings }: { listings: Listings }) {
           <div
             className={styles.poster}
             style={
-              site
+              site && !daytime
                 ? { backgroundImage: "url(/flight/" + scene + ".webp)" }
                 : undefined
             }
@@ -207,23 +219,35 @@ export default function Flight({ listings }: { listings: Listings }) {
           className={styles.sky}
           ref={air}
           tabIndex={reduced ? -1 : 0}
-          aria-label="A drone flying over Oakland at dusk"
+          aria-label={
+            daytime
+              ? "Miniature Oakland. Choose a building or a year to explore Tony’s story."
+              : "A drone flying over Oakland at dusk"
+          }
           aria-describedby="controls-help"
         />
         {!available && (
           <>
-            <picture className={styles.still} key={scene}>
+            <picture
+              className={styles.still}
+              key={(daytime ? "day" : "night") + scene}
+            >
               {!manual && (
                 <source
                   media="(max-aspect-ratio: 3/4)"
-                  srcSet={"/flight/phone" + stop + ".webp"}
+                  srcSet={
+                    (daytime ? "/town/phone" : "/flight/phone") + stop + ".webp"
+                  }
                 />
               )}
-              <img src={"/flight/" + scene + ".webp"} alt="" />
+              <img
+                src={(daytime ? "/town/" : "/flight/") + scene + ".webp"}
+                alt=""
+              />
             </picture>
             <video
               ref={film}
-              hidden={!opening || manual}
+              hidden={!opening || manual || daytime}
               muted
               playsInline
               className={styles.recording}
@@ -270,24 +294,69 @@ export default function Flight({ listings }: { listings: Listings }) {
           ))}
         </div>
         <div className={styles.top}>
-          <div className={styles.callsign}>
-            <i />
-            {map
-              ? "City map"
-              : manual
-                ? available
-                  ? "Free flight"
-                  : "Oakland"
-                : "Panopticon"}{" "}
-            <span className={styles.locale}>
-              <span>/</span>{" "}
-              {manual || map
-                ? visited.length + " of " + places.length
-                : "Oakland"}
-            </span>
-          </div>
+          {map || manual ? (
+            <div className={styles.callsign}>
+              <i />
+              {map ? "City map" : available ? "Free flight" : "Oakland"}{" "}
+              <span className={styles.locale}>
+                <span>/</span> {visited.length + " of " + places.length}
+              </span>
+            </div>
+          ) : (
+            <div
+              className={styles.views}
+              role="group"
+              aria-label="Oakland view"
+            >
+              <button
+                aria-label="Miniature Oakland"
+                title="Miniature Oakland"
+                aria-pressed={daytime}
+                onClick={() => {
+                  if (!daytime) command((api) => api.switchScene());
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4" />
+                </svg>
+                <span>Miniature</span>
+              </button>
+              <button
+                aria-label="Panopticon at dusk"
+                title="Panopticon at dusk"
+                aria-pressed={!daytime}
+                onClick={() => {
+                  if (daytime) command((api) => api.switchScene());
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20.9 14A9.2 9.2 0 0 1 10 3a9.15 9.15 0 1 0 10.9 11Z" />
+                </svg>
+                <span>Panopticon</span>
+              </button>
+            </div>
+          )}
           <div className={styles.utility}>
-            {available && !map && (manual || pov || !opening) && (
+            {available && !daytime && !map && (manual || pov || !opening) && (
               <button
                 className={styles.camera}
                 title="Drone camera (V)"
@@ -309,6 +378,7 @@ export default function Flight({ listings }: { listings: Listings }) {
             </button>
             {!reduced &&
               !map &&
+              (available || !daytime) &&
               (available
                 ? manual || opening || !auto || stop === last
                 : opening && !manual) && (
@@ -490,7 +560,16 @@ export default function Flight({ listings }: { listings: Listings }) {
                       aria-hidden="true"
                     />
                     {chapters[stop - 1].year} &nbsp;·&nbsp;{" "}
-                    {signs[stop - 1].district}
+                    {daytime
+                      ? [
+                          "Driver growth",
+                          "Merchant growth",
+                          "Home services",
+                          "Co-founder",
+                          "Co-founder",
+                          "Head of GTM",
+                        ][stop - 1]
+                      : signs[stop - 1].district}
                   </div>
                   <h2>{chapter.title}</h2>
                   <p>{chapter.text}</p>
@@ -599,7 +678,11 @@ export default function Flight({ listings }: { listings: Listings }) {
               </div>
               {available && !reduced && (
                 <div className={styles.hints}>
-                  <div className={styles.keys} aria-hidden="true">
+                  <div
+                    className={styles.keys}
+                    hidden={daytime}
+                    aria-hidden="true"
+                  >
                     <kbd>←</kbd>
                     <kbd>↑</kbd>
                     <kbd>↓</kbd>
@@ -612,7 +695,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                         ? "Manual flight"
                         : auto
                           ? "Autopilot"
-                          : "Drag up to fly"}
+                          : daytime
+                            ? "Pick a building or a year"
+                            : "Drag up to fly"}
                   </span>
                 </div>
               )}
@@ -625,8 +710,7 @@ export default function Flight({ listings }: { listings: Listings }) {
                 </button>
                 <button onClick={() => explore("Project")}>
                   <i style={{ color: "#ffb76e" }}>■</i>{" "}
-                  {places.filter((p) => p.kind === "Project").length} projects
-                  ↗
+                  {places.filter((p) => p.kind === "Project").length} projects ↗
                 </button>
               </div>
             )}
@@ -647,7 +731,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                 title={title}
                 aria-label={
                   i === 0
-                    ? "Return to the bridge"
+                    ? daytime
+                      ? "Return to miniature Oakland"
+                      : "Return to the bridge"
                     : "Fly to " + title + ", " + chapters[i - 1].year
                 }
               >

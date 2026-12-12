@@ -1678,3 +1678,181 @@
     display: none;
   }
 }
+.flight .top .views {
+  display: flex;
+  align-items: center;
+  background: #061917e6;
+  border-radius: 5px;
+  border: 1px solid #ffffff4a;
+  box-shadow: 0 2px 14px #13232324;
+}
+.flight .top .views button {
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  padding: 0 15px;
+  gap: 8px;
+  height: 42px;
+  color: #d3e2df;
+}
+.flight .top .views button[aria-pressed="true"] {
+  color: #062322;
+  background: var(--accent);
+}
+.flight .top .views button:hover {
+  color: white;
+  background: #176453;
+}
+.flight[data-day="true"] .poster {
+  background-image: url(/town/0.webp);
+}
+.flight[data-day="true"][data-map="false"] .shade {
+  background:
+    radial-gradient(
+      ellipse 63% 72% at -6% 101%,
+      #030e13 2%,
+      #021320c2 48%,
+      transparent 99%
+    ),
+    linear-gradient(0deg, #020e15fa, rgba(5, 18, 30, 0.6) 13%, transparent 39%);
+}
+.flight[data-day="true"] .lower {
+  pointer-events: none;
+}
+.flight[data-day="true"] .lower :is(a, button) {
+  pointer-events: auto;
+}
+.flight[data-day="true"] .hints span {
+  padding: 0.5rem 0.75rem;
+  background: #031412df;
+  border-radius: 3px;
+  color: #f1fff9;
+}
+.flight[data-day="true"] .keys {
+  display: none;
+}
+.flight[data-day="true"] .top .utility button {
+  background: #061917e6;
+}
+.flight[data-day="true"] .top .utility button:hover {
+  background: #145444;
+}
+@media (max-width: 800px) {
+  .flight .top .views button {
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 12px;
+    height: 38px;
+  }
+  .flight .top .views button[aria-pressed="false"] span {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .flight .top .views button {
+    width: 40px;
+    padding: 0;
+  }
+  .flight .top .views button span {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .flight[data-day="true"][data-map="false"] .shade {
+    background: linear-gradient(
+      0deg,
+      #020e14 0%,
+      #04131beb 20%,
+      #081720bf 33%,
+      transparent 51%
+    );
+  }
+  .flight[data-day="true"] .hints {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  .flight[data-day="true"] .poster {
+    background-image: url(/town/phone0.webp);
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .flight[data-day="true"][data-map="false"] .shade {
+    background:
+      linear-gradient(to right, #021923bc, transparent 67%),
+      linear-gradient(transparent 65%, #031319f5);
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 11/10) and (min-height: 660px) {
+  .flight[data-day="true"] .intro h2 span {
+    display: block;
+  }
+  .flight[data-day="true"] .intro h2 {
+    line-height: 0.95;
+    letter-spacing: -0.075em;
+    margin: 0 0 18px;
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .flight[data-day="true"][data-opening="false"][data-map="false"] .shade {
+    background:
+      radial-gradient(
+        ellipse 64% 87% at 0% 90%,
+        #030d13 5%,
+        #04111bdd 50%,
+        transparent 96%
+      ),
+      linear-gradient(0deg, #02121b 0%, #02111a8c 18%, transparent 38%);
+  }
+  .flight[data-day="true"][data-opening="true"][data-map="false"] .shade {
+    background:
+      radial-gradient(
+        ellipse 64% 79% at -7% 89%,
+        #020e15 1%,
+        #06151ed6 42%,
+        transparent 88%
+      ),
+      linear-gradient(0deg, #020e15fa, #03141d96 14%, transparent 32%);
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .flight[data-day="true"][data-opening="false"][data-map="false"] .shade {
+    background: linear-gradient(
+      0deg,
+      #020e14 0%,
+      #03141aeb 23%,
+      #081720d9 37%,
+      transparent 55%
+    );
+  }
+}
+@media (max-height: 580px) {
+  .flight .lower .station {
+    height: 44px;
+    gap: 7px;
+  }
+  .flight .lower {
+    bottom: 18px;
+  }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .flight[data-day="true"][data-map="false"] .shade {
+    background: linear-gradient(
+      0deg,
+      #031117 2%,
+      #031219ef 24%,
+      #04151ac9 39%,
+      transparent 56%
+    );
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .flight .top .views button {
+    padding-inline: 10px;
+    height: 36px;
+    font-size: 12px;
+  }
+  .flight[data-day="true"] .hints {
+    display: none;
+  }
+}

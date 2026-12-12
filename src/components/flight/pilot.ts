@@ -6,6 +6,7 @@ import { overlay, project } from "./hud";
 
 export const atStart = {
   stop: 0,
+  miniature: true,
   pov: false,
   auto: false,
   paused: false,
@@ -42,6 +43,7 @@ export function pilot(
   report: (s: typeof atStart) => void,
   fallback: () => void,
   map: Survey,
+  radio: () => void,
 ) {
   const gpu = renderer(canvas, display, map);
   if (!gpu) {
@@ -72,10 +74,8 @@ export function pilot(
     elapsed: number;
     duration: number;
   };
-  let opening = !state.reduced;
-  let trip: Trip | null = state.reduced
-    ? null
-    : { from: -65, to: route[1].at, elapsed: 0, duration: 9 };
+  let opening = false;
+  let trip: Trip | null = null;
   let arrival: Approach | null = null;
   let frame = 0,
     stamp = 0,
@@ -112,14 +112,35 @@ export function pilot(
     hud.stick(0, 0);
   }
   const telemetry = target.querySelector<HTMLElement>("[data-camera]")!;
+  function switchScene() {
+    canvas.style.cursor = "";
+    state.miniature = !state.miniature;
+    state.pov = false;
+    pose.pov = false;
+    if (!state.stop && !state.reduced) {
+      opening = !state.miniature;
+      trip = opening
+        ? { from: -65, to: route[1].at, elapsed: 0, duration: 9 }
+        : null;
+      pose.z = -65;
+    }
+    display();
+    publish();
+    queue();
+  }
   function switchView() {
+    if (!state.manual) state.miniature = false;
     state.pov = !state.pov;
     pose.pov = state.pov;
     display();
     publish();
   }
   function display() {
-    camera = gpu?.paint(pose);
+    camera = gpu?.paint(
+      pose,
+      state.miniature && !state.manual ? state.stop : -1,
+      state.reduced,
+    );
     if (camera && state.pov) {
       const heading = (360 + Math.round((camera.yaw * 180) / Math.PI)) % 360;
       const label =
@@ -163,6 +184,7 @@ export function pilot(
     state.stop = clamp(stop, 0, last);
     state.auto = state.stop > 0 && auto && !state.reduced;
     const fromFree = state.manual;
+    if (state.miniature) state.pov = pose.pov = false;
     Object.assign(state, {
       manual: false,
       map: false,
@@ -185,8 +207,9 @@ export function pilot(
       trip = {
         from: pose.z,
         to,
-        duration:
-          stop === 2 && Math.abs(pose.z - route[1].at) < 1
+        duration: state.miniature
+          ? 1.48
+          : stop === 2 && Math.abs(pose.z - route[1].at) < 1
             ? 8
             : clamp(length / 88, 1.22, 5.8),
         elapsed: 0,
@@ -208,6 +231,7 @@ export function pilot(
     else fly(state.stop + 1, true);
   }
   function takeControl() {
+    canvas.style.cursor = "";
     if (!state.manual || state.paused || arrival || state.map) {
       if (!pose.free && camera) {
         desiredHeight = camera.cy;
@@ -424,7 +448,7 @@ export function pilot(
     )
       return;
     const dt = clamp((ts - (stamp || ts)) / 1000, 0, 0.124);
-    if (stamp && dt < 0.016) {
+    if (stamp && dt < (state.miniature && !state.manual ? 0.03 : 0.016)) {
       queue();
       return;
     }
@@ -481,6 +505,14 @@ export function pilot(
     display();
     queue();
   }
+  function roof(e: MouseEvent) {
+    if (!state.miniature || state.map || state.manual) return;
+    const box = canvas.getBoundingClientRect();
+    return gpu?.pick(
+      (e.clientX - box.left) / box.width,
+      (e.clientY - box.top) / box.height,
+    );
+  }
   function onDown(e: PointerEvent) {
     if (e.button !== 0 || state.reduced || state.map || drag) return;
     const el = e.currentTarget as HTMLElement;
@@ -495,7 +527,12 @@ export function pilot(
     }
   }
   function onMove(e: PointerEvent) {
-    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag || drag.id !== e.pointerId) {
+      if (e.pointerType === "mouse")
+        canvas.style.cursor = roof(e) ? "pointer" : "";
+      return;
+    }
+    canvas.style.cursor = "";
     const x = e.clientX - drag.x,
       y = drag.y - e.clientY;
     if (Math.hypot(x, y) < 5 && !state.manual) return;
@@ -623,6 +660,16 @@ export function pilot(
     ] as const)
       el.addEventListener(type, release, opts);
   }
+  canvas.addEventListener(
+    "click",
+    (e) => {
+      const stop = roof(e);
+      if (stop === 7) radio();
+      else if (stop === 8) go(places.findIndex((p) => p.id === "dads-shop"));
+      else if (stop) fly(stop);
+    },
+    opts,
+  );
   canvas.addEventListener("webglcontextlost", fallback, opts);
   window.addEventListener("keydown", press, opts);
   window.addEventListener("keyup", up, opts);
@@ -649,6 +696,7 @@ export function pilot(
     go,
     assist,
     switchView,
+    switchScene,
     togglePause,
     takeControl,
     setMap,
