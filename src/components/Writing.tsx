@@ -27,7 +27,7 @@ export default function Writing({ posts }: { posts: Entry[] }) {
                 {p.date} &nbsp; / &nbsp; {p.readingTime} min read
               </div>
               <h2>
-                {p.title} <span className="arrow">↗</span>
+                {p.title} <span className="arrow" aria-hidden="true" />
               </h2>
               <p>{p.excerpt}</p>
             </Link>

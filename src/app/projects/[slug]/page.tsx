@@ -45,7 +45,7 @@ export default async function ProjectPage(props: Props) {
       )}
       {"repo" in p && (
         <a className="text-link" href={p.repo} target="_blank" rel="noreferrer">
-          View the code on GitHub ↗
+          View the code on GitHub <span className="arrow" aria-hidden="true" />
         </a>
       )}
       <div className="endlinks">

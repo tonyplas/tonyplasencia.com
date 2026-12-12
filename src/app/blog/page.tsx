@@ -28,7 +28,6 @@ export default function Blog() {
     }));
   return (
     <section className="wrap page narrow">
-      <div className="micro kicker">~/writing</div>
       <h1>Writing</h1>
       <p className="intro">
         How people get the tools to act, how products reach them, and who owns

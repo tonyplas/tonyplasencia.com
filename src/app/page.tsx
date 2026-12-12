@@ -9,6 +9,12 @@ import { getPost } from "@/lib/blog";
 export const metadata = { alternates: { canonical: "/" } };
 const work = [
   [
+    "MoonPay Labs",
+    "Head of GTM",
+    "moonpay",
+    "M20 16A9 9 0 1 1 10 3a9 9 0 0 0 10 13ZM17 3v6m-3-3h6",
+  ],
+  [
     "Underdog Protocol",
     "$1M peak ARR",
     "underdog",
@@ -20,12 +26,6 @@ const work = [
     "griffain",
     "M9 3H4v5M15 3h5v5M4 16v5h5M20 16v5h-5M8 10v4m8-4v4",
   ],
-  [
-    "MoonPay Labs",
-    "Go-to-market lead",
-    "moonpay",
-    "M20 16A9 9 0 1 1 10 3a9 9 0 0 0 10 13ZM17 3v6m-3-3h6",
-  ],
 ];
 
 export default function Home() {
@@ -35,23 +35,22 @@ export default function Home() {
         <div className="hello">
           <Oakland />
           <h1>
-            Tony Plasencia<span className="cursor">_</span>
+            Tony <em>Plasencia</em>
           </h1>
-          <p>
-            I’m a founder and operator. I lead go-to-market at{" "}
-            <Link href="/resume#moonpay">MoonPay Labs</Link>.
+          <p className="role">
+            Head of GTM at <Link href="/resume#moonpay">MoonPay Labs</Link>.
           </p>
           <p>
-            I got my start onboarding drivers at Uber, then co-founded Underdog
-            Protocol and Griffain. I’m interested in what one person can do with
-            better tools.
+            I co-founded Griffain and Underdog Protocol. Now I’m building an AI
+            assistant for{" "}
+            <Link href="/projects/dads-shop">my dad’s auto shop</Link>.
           </p>
           <div className="actions">
             <Link href="/projects" className="cta">
               Explore the Lab <span>→</span>
             </Link>
             <Link href="/about" className="plain">
-              More about me ↗
+              More about me <span className="arrow" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -76,13 +75,15 @@ export default function Home() {
                 <strong>{name}</strong>
                 <span>{metric}</span>
               </div>
-              <span className="arrow">↗</span>
+              <span className="arrow" aria-hidden="true" />
             </Link>
           ))}
         </nav>
         <section className="section">
           <div className="section-top">
-            <h2>From the Lab</h2>
+            <h2>
+              From the <em>Lab</em>
+            </h2>
             <Link href="/projects">All projects →</Link>
           </div>
           <div className="projects">
@@ -93,7 +94,9 @@ export default function Home() {
         </section>
         <section className="section">
           <div className="section-top">
-            <h2>Selected writing</h2>
+            <h2>
+              Selected <em>writing</em>
+            </h2>
             <Link href="/blog">All writing →</Link>
           </div>
           <div className="directory">
@@ -107,7 +110,7 @@ export default function Home() {
                 <Link key={slug} href={"/blog/" + slug} className="line-link">
                   <strong>{p.title}</strong>
                   <span>{p.readingTime} min</span>
-                  <span className="arrow">↗</span>
+                  <span className="arrow" aria-hidden="true" />
                 </Link>
               );
             })}
@@ -125,13 +128,15 @@ export default function Home() {
             <dt>Building</dt>
             <dd>
               <Link href="/projects/dads-shop">
-                An AI assistant for my dad’s auto shop ↗
+                An AI assistant for my dad’s auto shop{" "}
+                <span className="arrow" aria-hidden="true" />
               </Link>
             </dd>
             <dt>Reading</dt>
             <dd>
               <Link href="/about#bookshelf">
-                History, markets, and political philosophy ↗
+                History, markets, and political philosophy{" "}
+                <span className="arrow" aria-hidden="true" />
               </Link>
             </dd>
             <dt>Listening</dt>
@@ -143,13 +148,14 @@ export default function Home() {
             <dt>Thinking</dt>
             <dd>
               <Link href="/blog/the-agency-layer">
-                What should an AI be allowed to do on my behalf? ↗
+                What should an AI be allowed to do on my behalf?{" "}
+                <span className="arrow" aria-hidden="true" />
               </Link>
             </dd>
           </dl>
         </section>
         <p className="motto">
-          Always buildin’, always scrappin’, always learnin’<span>_</span>
+          Always buildin’, always scrappin’, always learnin’.
         </p>
       </div>
     </>

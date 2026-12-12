@@ -40,7 +40,6 @@ export default function About() {
     <div className="wrap page">
       <section className="bio">
         <div>
-          <div className="micro kicker">~/about</div>
           <h1>Hey, I’m Tony.</h1>
           <p>
             I live in Oakland, California. I’m an Arsenal fan, a Brazilian
@@ -100,7 +99,7 @@ export default function About() {
             >
               <strong>{name}</strong>
               <span> YouTube</span>
-              <span className="arrow">↗</span>
+              <span className="arrow" aria-hidden="true" />
             </a>
           ))}
         </div>
@@ -114,7 +113,7 @@ export default function About() {
           </a>{" "}
           or{" "}
           <Link className="text-link" href="/links">
-            send me a note ↗
+            send me a note <span className="arrow" aria-hidden="true" />
           </Link>
           .
         </p>

@@ -1,252 +1,402 @@
 import SkySwitch from "./SkySwitch";
-// A panorama of the East Bay. Keep the lights stable across server and client renders.
-function blocks(
-  start: number,
+
+// The middle 750 units are in frame even on a phone.
+const horizon = 185;
+function buildings(
+  x: number,
+  widths: number[],
   heights: number[],
-  width: number,
-  color: string,
+  far = false,
 ) {
-  return heights.map((h, i) => {
-    const x = start + i * width;
-    return (
-      <g key={x} transform={"translate(" + x + " " + (93 - h) + ")"}>
-        <path fill={color} d={"M0 0 h" + (width - 2) + " v" + h + " H0Z"} />
-        <path
-          stroke="#28735a"
-          strokeWidth="0.65"
-          d={"M0 " + h + "V0h" + (width - 2)}
-        />
-        {Array.from(
-          { length: Math.floor((h - 2) / 5) * Math.floor((width - 5) / 5) },
-          (_, n) => {
-            const cols = Math.floor((width - 5) / 5);
-            const light = (n * 53 + i * 19 + Math.floor(n / 3) * 5) % 17;
-            return light > 9 ? null : (
-              <rect
-                key={n}
-                className={light === 2 ? "window-lit" : undefined}
-                x={3 + (n % cols) * 5}
-                y={3 + Math.floor(n / cols) * 5}
-                width="2.5"
-                height="1.8"
-                fill={
-                  light === 2 ? "#a1efb1" : light < 5 ? "#53ae81" : "#235d4c"
-                }
-              />
+  let left = x;
+  return heights.map((height, i) => {
+    const w = widths[i % widths.length];
+    const start = left;
+    left += w;
+    const rows = Math.floor((height - 6) / 7),
+      cols = Math.floor((w - 4) / 6);
+    const windows = [[], [], []] as string[][];
+    if (!far) {
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const k = (col * 17 + row * 29 + i * 11 + row * col * 3) % 13;
+          if (k < 8)
+            windows[k < 2 ? 0 : k < 6 ? 1 : 2].push(
+              "M" + (3 + col * 6) + " " + (5 + row * 7) + "h3v3h-3z",
             );
-          },
+        }
+      }
+    }
+    return (
+      <g
+        transform={"translate(" + start + " " + (horizon - height) + ")"}
+        key={i}
+      >
+        <path
+          d={"M0 0h" + w + "v" + height + "H0Z"}
+          fill={i % 2 ? "var(--quay)" : "var(--facade)"}
+        />
+        <path
+          d={"M0 0h" + Math.round(0.21 * w) + "v" + height + "H0Z"}
+          fill="var(--glint)"
+          opacity=".3"
+        />
+        {i % 3 !== 1 && (
+          <path d={"M4 0v-4h" + Math.floor(w / 2) + "v4"} fill="var(--quay)" />
         )}
+        {windows.map((path, n) => (
+          <path
+            key={n}
+            d={path.join("")}
+            className={n === 0 ? "window-lit" : undefined}
+            fill={n === 1 ? "var(--wall)" : "var(--light)"}
+            opacity={n === 2 ? 0.4 : 0.78}
+          />
+        ))}
       </g>
     );
   });
 }
-
+function Bridge() {
+  return (
+    <g>
+      <g stroke="var(--steel)" strokeWidth="1.25">
+        <path
+          strokeWidth="3"
+          d="M-4 134Q74 115 126 40Q280 227 434 40Q501 133 638 156"
+        />
+        <path
+          opacity=".6"
+          d="M-4 128Q68 105 115 45Q269 220 423 45Q500 142 638 154"
+        />
+        {Array.from({ length: 63 }, (_, i) => {
+          const x = 6 + i * 10;
+          const y =
+            x < 126
+              ? 134 - 94 * (x / 126) ** 1.75
+              : x < 434
+                ? 133.5 - 93.5 * ((x - 280) / 154) ** 2
+                : 40 + 116 * (1 - ((638 - x) / 204) ** 2.16);
+          return (
+            <path
+              key={x}
+              opacity=".86"
+              d={"M" + x + " " + y + "V" + (143 + x * 0.022)}
+            />
+          );
+        })}
+      </g>
+      {[115, 423].map((x) => (
+        <g key={x} transform={"translate(" + x + " 0)"}>
+          <path
+            d="M-5 185 0 43H4L1 185M1 46 11 38M1 65 11 57M0 85l11-9M0 105l11-8M0 125l11-8M0 145l11-8M0 166l11-9"
+            fill="var(--facade)"
+            stroke="var(--facade)"
+            strokeWidth="2"
+          />
+          <path
+            d="M3 46 11 58 2 65 11 77 1 85 11 97 0 105 11 117 0 125 11 138 0 146 11 158 0 166 11 182"
+            stroke="var(--steel)"
+            strokeWidth="1.5"
+          />
+          <path
+            fill="var(--steel)"
+            d="M6 185 8 37h6l1 148ZM-11 177h32v9h-32zM-3 172h20v5H-3Z"
+          />
+          <path stroke="var(--glint)" d="M14 38l1 132M2 44v13" />
+          <path stroke="var(--steel)" d="M11 32v6M2 38v5" strokeWidth="1.7" />
+          <circle cx="11" cy="32" r="1.8" fill="#f46032" />
+        </g>
+      ))}
+      <g transform="matrix(1 .022 0 1 0 143)" stroke="var(--steel)">
+        <path d="M0 1H747" strokeWidth="4" />
+        <path d="M0 7H748" strokeWidth="2.5" />
+        <path
+          d={Array.from(
+            { length: 62 },
+            (_, i) => "M" + i * 12 + " 7l6-6 6 6",
+          ).join("")}
+          strokeWidth="1.6"
+        />
+        <path
+          d="M39 6v37M223 6v33M343 6v32M539 6v30M605 6v23M680 6v22"
+          strokeWidth="5"
+        />
+        <path
+          d="M5-2h6m59 0h3m85 0h6m78 0h3m72 0h5m65 0h6m38 0h5m63 0h4"
+          stroke="var(--light)"
+          strokeWidth="2"
+          className="traffic"
+        />
+      </g>
+    </g>
+  );
+}
+function Waterfront() {
+  return (
+    <>
+      <g opacity=".61">
+        {buildings(
+          780,
+          [21, 35, 16, 12, 30, 26, 18],
+          [
+            33, 53, 39, 63, 53, 82, 40, 52, 36, 58, 38, 59, 68, 45, 89, 65, 97,
+            102, 70, 52, 48, 38, 76, 33, 45, 69, 48, 32, 67, 45,
+          ],
+          true,
+        )}
+      </g>
+      {buildings(
+        885,
+        [18, 29, 31, 27, 34, 23, 39, 25],
+        [
+          42, 36, 70, 87, 50, 45, 87, 90, 42, 58, 83, 69, 88, 104, 76, 50, 62,
+          84, 64, 36, 18, 75,
+        ],
+      )}
+      <g fill="var(--steel)">
+        <path d="M1084 184V79h6V59h7V48h6l10-25 10 25h6v11h7v20h6v105Z" />
+        <path
+          d="M1113 12v18m-30 50h60m-51-20h42m-37-11h32"
+          stroke="var(--steel)"
+          strokeWidth="2"
+        />
+        <path
+          d="M1084 80h8v104h-8zM1090 59h7v21h-7zM1097 48h5v11h-5zM1103 48l10-25-4 25Z"
+          fill="var(--glint)"
+          opacity=".68"
+        />
+        <circle cx="1114" cy="69" r="6.5" fill="var(--light)" />
+        <path
+          d="M1114 65v4l3 2"
+          stroke="var(--steel)"
+          fill="none"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M1098 84v70m8-70v70m8-70v70m8-70v70m8-70v70"
+          stroke="var(--facade)"
+          strokeWidth="3"
+        />
+        <path
+          d="M1094 80h50m-43-21h34"
+          stroke="var(--light)"
+          strokeWidth="1.2"
+        />
+      </g>
+      <use href="#crane" x="765" />
+      <use href="#crane" x="849" />
+      <use href="#crane" transform="translate(915 37) scale(.80)" />
+      {buildings(
+        915,
+        [22, 28, 42, 23, 38, 22],
+        [
+          30, 36, 42, 32, 23, 38, 50, 29, 38, 42, 48, 62, 50, 21, 38, 50, 16,
+          25, 24,
+        ],
+      )}
+      <g transform="translate(1010 85)">
+        <path d="M-3 84V5l6-8h11l6 8v79Z" fill="var(--steel)" />
+        <rect
+          width="17"
+          height="82"
+          rx="6"
+          fill="#c54a2d"
+          stroke="#ffce95"
+          strokeWidth="1.1"
+        />
+        {"OAKLAND".split("").map((l, i) => (
+          <text
+            key={i}
+            fill="#fff0bc"
+            x="8.5"
+            y={12 + i * 10.6}
+            fontFamily="sans-serif"
+            textAnchor="middle"
+            fontSize="10"
+            fontWeight="700"
+          >
+            {l}
+          </text>
+        ))}
+      </g>
+      <path
+        fill="var(--steel)"
+        d="M0 186v-28l21-6 13 8v4l31 1 29 10 45 3 48 7zm666 0v-6h22v-9l17-4h37v-11h32v9h9v-6h36v4h10v-6h19v7h30v-11l19-7 14 6v9h29v-4h15v9h68v-8h11v-9h29v16h35v8h36v-13h28v6h49v-14h36v9h56v-5h72v-10h29v23h37v17Z"
+      />
+      <path
+        d="M710 173h23m65-7h16m55 7h15m13 0h23m125-8h13m113 6h12m95-2h15m18 0h36"
+        stroke="var(--light)"
+        strokeWidth="2"
+        strokeDasharray="4 3"
+      />
+    </>
+  );
+}
 export default function CityScene() {
   return (
     <SkySwitch>
       <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 120"
+        viewBox="0 0 1440 242"
         preserveAspectRatio="xMidYMax slice"
         fill="none"
+        aria-hidden="true"
       >
         <defs>
-          <linearGradient id="sunset" x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#29172d" stopOpacity="0" />
-            <stop offset=".35" stopColor="#884b56" stopOpacity=".7" />
-            <stop offset=".72" stopColor="#f18d52" />
-            <stop offset="1" stopColor="#f7ba60" />
+          <linearGradient id="sunset" x2="0" y2="1">
+            <stop stopColor="var(--background)" />
+            <stop stopColor="var(--mist)" offset=".52" />
+            <stop stopColor="var(--dusk)" offset="1" />
           </linearGradient>
-          <radialGradient id="sunlight">
-            <stop stopColor="#ffc873" stopOpacity=".95" />
-            <stop offset="1" stopColor="#ff6f43" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="haze" x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#309362" stopOpacity="0" />
-            <stop offset=".78" stopColor="#309362" stopOpacity=".2" />
-            <stop offset="1" stopColor="#309362" stopOpacity="0" />
+          <linearGradient id="water" x2="0" y2="1">
+            <stop stopColor="var(--waterline)" />
+            <stop stopColor="var(--depth)" offset="1" />
+          </linearGradient>
+          <linearGradient id="disc" x2="0" y2="1">
+            <stop stopColor="#ff8042" />
+            <stop offset="1" stopColor="#eda55b" />
           </linearGradient>
           <g
-            id="crane"
-            stroke="#409571"
+            id="bird"
+            stroke="var(--steel)"
             strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            <path d="M-9-3Q-2-4 0 1Q3-4 8-3" />
+          </g>
+          <g
+            id="crane"
+            stroke="var(--steel)"
+            strokeWidth="2.8"
             strokeLinejoin="round"
           >
-            <path d="M0 93 6 63h12l6 30M4 75h17M6 63l3-29 9 29 21-10M-12 56h59M8 35l-19 21M9 34l33 22M11 40l17 16M7 47l-9 9M36 57v11" />
-            <rect x="4" y="54" width="16" height="6" fill="#164736" />
-            <path d="M9 33v-3" stroke="#ffa479" />
-          </g>
-          <g id="pylon" fill="#174936" stroke="#65bc8d" strokeWidth="1.2">
-            <path d="M0 93 2 22h5L9 93H6L4 37 3 93Z" />
-            <path d="M4 22v-3" stroke="#ff9968" />
-          </g>
-          <g id="star" stroke="#90d8aa" strokeWidth=".9">
-            <path d="M-3 0h6M0 -3v6" />
+            <path d="M-21 185l10-51h22l10 51m-36-34h30m-26-17 7-53 15 53m-19-33 9 12-11 17m15 2-9-10-3 11M-52 121h88M-52 124h89M-52 122  -4 81l38 41M-33 121l29-40 23 40" />
+            <path d="M-4 75v8m-40 40v16m3-16v16" strokeWidth="1.4" />
+            <path d="M-21 125h35v10h-35zm46-11h14v14H25Z" fill="var(--steel)" />
+            <path d="M-19 129h9" stroke="var(--light)" strokeWidth="3" />
+            <circle cx="-4" cy="75" r="1.6" fill="#ed6032" stroke="none" />
           </g>
         </defs>
-        <path fill="url(#haze)" d="M0 10h1200v111H0z" />
+        <path fill="url(#sunset)" d="M0 0h1440v187H0z" />
         <g className="daylight">
-          <rect width="1200" height="94" fill="url(#sunset)" />
-          <ellipse
-            cx="1014"
-            cy="56"
-            rx="184"
-            ry="48"
-            fill="url(#sunlight)"
-            className="gold-disc"
-          />
           <circle
-            cx="1014"
-            cy="39"
-            r="22"
-            fill="#ffde97"
+            cx="623"
+            cy="118"
+            r="56"
+            fill="url(#disc)"
             className="gold-disc"
           />
           <path
-            d="M933 40h176m-214 6h87m-43-19h57m22 6h50"
-            stroke="#ffb566"
-            strokeWidth="1.6"
-            opacity=".6"
-            className="gold-disc"
+            d="M34 91h116m-65-11h50m42 4h47m20 27h141m93-24h89m-55 6h79m47-3h72m-50 10h218m-106-34h142m-71-7h34m142 14h68m119-9h208m-134 8h219M28 127h80m55-9h150"
+            stroke="#fffbeb"
+            strokeWidth="2.5"
+            opacity=".69"
           />
+          <path
+            d="M45 66q15-6 50-5t53 5zm433 58q24-4 39-3 29-12 72 0t48 3zM677 73q24-3 38-3 40-11 66-2l55 5zm489-20q67-10 88-9t109 9z"
+            fill="#fff7e5"
+          />
+          <use href="#bird" x="728" y="48" />
+          <use href="#bird" transform="translate(701 31) scale(.72)" />
+          <use href="#bird" transform="translate(759 36) scale(.58)" />
+          <use href="#bird" x="197" y="48" />
+          <use href="#bird" transform="translate(218 56) scale(.6)" />
         </g>
-        <path
-          fill="#0c221c"
-          className="far-hill"
-          d="M0 79 50 70 71 73 160 60 177 62 202 58 248 65 270 66 296 61 350 68 402 62 444 64 492 55 520 57 580 45 609 43 640 54 685 43 737 35 799 46 856 41 905 50 976 39 1041 61 1122 52 1200 40V94H0z"
-        />
-        <path
-          fill="#103226"
-          className="near-hill"
-          d="M0 81 88 74 213 70 314 77 411 70 438 71 496 66 578 61 610 66 662 55 765 60 808 54 860 65 914 50 943 48 989 54 1048 51 1145 66 1200 52V94H0z"
-        />
-        <g className="after-dark">
-          <g fill="#79b99a">
-            {Array.from({ length: 84 }, (_, i) => (
-              <rect
-                key={i}
-                x={(i * 71) % 1200}
-                y={1 + ((i * 47) % 63)}
-                width={i % 3 === 0 ? 1.7 : 1}
-                height="1"
-                opacity={0.2 + 0.14 * (i % 5)}
-              />
-            ))}
-          </g>
-          <use href="#star" x="194" y="25" />
-          <use href="#star" x="485" y="37" />
-          <use href="#star" x="838" y="15" />
-          <use href="#star" x="1125" y="31" />
+        <g className="after-dark" fill="#f8f2d2">
           <path
+            d="M616 42a34 34 0 1 0 37 44 34 34 0 0 1-37-44Z"
             className="moon"
-            d="M1009 10a12 12 0 1 0 13 16 13 13 0 0 1-13-16Z"
-            fill="#b2ecc2"
+          />
+          {Array.from({ length: 115 }, (_, i) => (
+            <circle
+              key={i}
+              cx={(i * 83) % 1440}
+              cy={((i * 53 + i * i * 13) % 113) + 3}
+              r={i % 7 === 0 ? 1.5 : 0.8}
+              opacity={0.35 + (i % 4) * 0.13}
+            />
+          ))}
+          <path
+            stroke="#fffdde"
+            d="M506 47h8m-4-4v8m217 14h9m-4-4v8m188-39h10m-5-5v10m358-3h10m-5-5v10"
           />
           <path
-            d="M260 6l22 6"
-            stroke="#baf9ce"
-            strokeWidth="1.25"
+            d="M680 14l32 8"
+            stroke="#fff3ca"
+            strokeWidth="1.4"
             className="meteor"
           />
         </g>
-        <g stroke="#62ae85" strokeWidth="1.2">
-          <path d="M0 62Q58 60 122 23Q249 95 376 23Q440 62 525 69" />
-          <path d="M0 67h400l143 5" strokeWidth="3" />
-          <path
-            d="M0 70h400l143 5M36 70v23M203 70v23M291 70v23M469 74v20"
-            stroke="#2b624d"
-            strokeWidth="2"
-          />
-          {Array.from({ length: 56 }, (_, i) => {
-            const x = 3 + i * 9;
-            const y =
-              x < 122
-                ? 62 - 39 * (x / 122) ** 2
-                : x > 376
-                  ? 23 + 46 * (1 - ((525 - x) / 149) ** 1.7)
-                  : 59 - 36 * ((x - 249) / 127) ** 2;
-            return (
-              <path
-                key={i}
-                d={
-                  "M" + x + " " + y + "V" + (67 + Math.max(0, x - 400) * 0.035)
-                }
-                strokeWidth=".7"
-                opacity=".76"
-              />
-            );
-          })}
-        </g>
-        <use href="#pylon" x="118" />
-        <use href="#pylon" x="372" />
-        <g stroke="#baf3ba" strokeWidth="1.7" className="traffic">
-          <path d="M58 65h4m59 0h2m51 0h5m43 0h2m74 0h3m70 0h6" />
-        </g>
-        <g opacity=".74">
-          {blocks(
-            540,
-            [
-              16, 11, 24, 27, 17, 34, 40, 33, 45, 29, 53, 31, 21, 39, 43, 48,
-              32, 28, 17, 24, 16, 20, 21, 24, 29, 20, 15, 11, 17, 12, 22, 24,
-              32, 18, 22, 21, 18,
-            ],
-            18,
-            "#123c30",
-          )}
-        </g>
-        <use href="#crane" x="457" y="0" />
-        <use href="#crane" x="517" y="0" />
-        <g transform="translate(592 18) scale(.8)">
-          <use href="#crane" />
-        </g>
-        <g fill="#143326" stroke="#48936b" strokeWidth="1.3">
-          <path d="M749 91V34h3v-9h3l6-13 6 13h3v9h3v57Z" />
-          <path d="M761 12V6m-11 28h23m-21-9h18m-20 25h22" />
-          <circle cx="761" cy="41" r="4.3" fill="#c2ecc9" />
-          <path d="M761 38v3h3M756 55v22m5-22v22m5-22v22" />
-        </g>
-        {blocks(
-          608,
-          [
-            13, 16, 22, 38, 32, 45, 32, 26, 18, 24, 22, 37, 24, 18, 34, 27, 31,
-            15, 14, 7,
-          ],
-          20,
-          "#0a251d",
-        )}
-        {blocks(1060, [12, 17, 16, 35, 22, 25, 42, 16], 19, "#0a221b")}
         <path
-          className="bay"
-          fill="#0b1715"
-          stroke="#29694d"
-          d="M0 94h1200v27H0z"
+          fill="var(--ridge)"
+          d="M0 117 49 113 61 116 141 97 189 109 243 103 302 118 373 119 393 114 440 126 496 117 572 144 593 141 625 150 675 137 695 138 775 100 810 105 855 89 899 93 924 81 953 86 981 71 1085 87 1165 54 1186 58 1243 39 1275 43 1286 38 1335 58 1440 35V187H0Z"
         />
-        {Array.from({ length: 185 }, (_, i) => (
-          <rect
+        <path
+          fill="var(--hills)"
+          d="M0 117 76 145 120 135 193 129 230 138 278 135 340 144 400 134 446 140 479 136 547 147 589 162 618 159 647 151 684 154 758 127 798 129 862 102 894 106 913 95 980 110 1042 84 1100 97 1177 89 1240 62 1290 73 1388 66 1440 82v105H0Z"
+        />
+        <path
+          fill="var(--wall)"
+          opacity=".8"
+          d="M0 137 52 148 116 146 163 158 290 153 427 161 543 166 600 170 649 167 761 151 822 155 920 147 1100 96 1244 109 1440 80v107H0Z"
+        />
+        <Bridge />
+        <Waterfront />
+        <path d="M0 185h1440v58H0z" fill="url(#water)" />
+        <path
+          d="M0 186h1440M38 194h138m78-4h156m251 3h356m147-3h230"
+          stroke="var(--steel)"
+          strokeWidth="2"
+          opacity=".65"
+        />
+        {Array.from({ length: 118 }, (_, i) => (
+          <path
             key={i}
-            x={(i * 137) % 1200}
-            y={95 + ((i * 17) % 23)}
-            width={2 + (i % 14)}
-            height="1"
-            className="ripple"
-            fill="#69da96"
-            opacity={0.08 + 0.09 * (i % 4)}
+            d={
+              "M" +
+              ((i * 187) % 1440) +
+              " " +
+              (187 + ((i * 19 + i * i * 7) % 53)) +
+              "h" +
+              (5 + ((i * 13) % 48))
+            }
+            stroke={i % 3 === 1 ? "var(--light)" : "var(--steel)"}
+            strokeWidth={(i % 2) + 1}
+            opacity={0.15 + 0.08 * (i % 4)}
           />
         ))}
+        <g stroke="var(--light)" className="glitter" opacity=".92">
+          {Array.from({ length: 23 }, (_, i) => (
+            <path
+              key={i}
+              strokeWidth={(i % 3) + 1}
+              d={
+                "M" +
+                (552 + ((i * 29) % 93)) +
+                " " +
+                (187 + ((i * 7 + (i % 3) * 4) % 52)) +
+                "h" +
+                (10 + ((i * 27) % 57))
+              }
+            />
+          ))}
+        </g>
         <g className="ferry">
           <path
-            d="M238 106h49m-27 3h28m-63 0h22"
-            stroke="#91cfa9"
-            opacity=".35"
-          />
-          <path d="M277 100h50l-6 6h-38z" fill="#398362" />
-          <path d="M284 99v-5h31v5m-23-6v-4h15v4" fill="#52976c" />
-          <path
-            d="M287 96h27"
-            stroke="#cef7b2"
+            d="M350 215h120m-83 4h80m-50-7h47m-85 10h10"
+            stroke="var(--light)"
             strokeWidth="2"
-            strokeDasharray="3 2"
           />
+          <path d="M421 202h75l-10 12h-55Z" fill="var(--steel)" />
+          <path d="M430 201v-10h50l5 10zm11-11 4-7h22l5 7Z" fill="#ffe8bb" />
+          <path
+            d="M435 196h45m-32-9h19"
+            stroke="#314659"
+            strokeWidth="4"
+            strokeDasharray="5 2"
+          />
+          <path d="M454 183v-9" stroke="var(--steel)" strokeWidth="2" />
+          <path d="M427 209h64" stroke="#ed6139" strokeWidth="3" />
         </g>
       </svg>
     </SkySwitch>

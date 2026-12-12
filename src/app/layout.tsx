@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Nav from "@/components/Nav";
-import BinaryRain from "@/components/BinaryRain";
+import { LightProvider } from "@/components/SkySwitch";
 import { RadioProvider } from "@/components/MusicDock";
 import { Socials } from "@/components/Socials";
 
+const display = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 const description =
-  "Founder and operator in Oakland. Co-founder of Underdog Protocol and Griffain. I lead go-to-market at MoonPay Labs and write about agency, distribution, and ownership.";
+  "Head of GTM at MoonPay Labs and co-founder of Griffain and Underdog Protocol. Based in Oakland, I write about agency, distribution, and ownership.";
 export const metadata: Metadata = {
   title: { default: "Tony Plasencia", template: "%s | Tony Plasencia" },
   description,
@@ -38,26 +44,36 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={mono.variable + " " + sans.variable}>
+    <html
+      lang="en"
+      className={[mono.variable, sans.variable, display.variable].join(" ")}
+    >
       <body>
-        <a href="#main" className="skip">
-          Skip to content
-        </a>
-        <BinaryRain />
-        <Nav />
-        <RadioProvider>
-          <main id="main">{children}</main>
-          <footer className="wrap">
-            <div className="foot">
-              <Link href="/" className="brand" aria-label="Tony Plasencia home">
-                TP<span>_</span>
-              </Link>
-              <span>© {new Date().getFullYear()} Tony Plasencia</span>
-              <Link href="/links">All links ↗</Link>
-              <Socials />
-            </div>
-          </footer>
-        </RadioProvider>
+        <LightProvider>
+          <a href="#main" className="skip">
+            Skip to content
+          </a>
+          <RadioProvider>
+            <Nav />
+            <main id="main">{children}</main>
+            <footer className="wrap">
+              <div className="foot">
+                <Link
+                  href="/"
+                  className="brand"
+                  aria-label="Tony Plasencia home"
+                >
+                  TP<span>.</span>
+                </Link>
+                <span>© {new Date().getFullYear()} Tony Plasencia</span>
+                <Link href="/links">
+                  All links <span className="arrow" aria-hidden="true" />
+                </Link>
+                <Socials />
+              </div>
+            </footer>
+          </RadioProvider>
+        </LightProvider>
       </body>
     </html>
   );

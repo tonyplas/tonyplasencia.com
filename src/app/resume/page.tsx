@@ -26,7 +26,7 @@ const experience: TimelineItem[] = [
     company: "MoonPay",
     url: "https://www.moonpay.com",
     description:
-      "I joined MoonPay with my cofounder after building Griffain. I lead go-to-market at MoonPay Labs across AI agents, developer tools, and consumer apps.",
+      "My cofounder and I joined MoonPay after building Griffain. At MoonPay Labs, I bring AI agents, developer tools, and consumer apps to market.",
     highlights: [
       {
         label: "PayBox",
@@ -130,7 +130,6 @@ const capabilities = [
 export default function Resume() {
   return (
     <div className="wrap page">
-      <div className="micro kicker">~/work</div>
       <h1>Work</h1>
       <p className="intro">
         A decade of building products and finding their first customers.
@@ -147,7 +146,7 @@ export default function Resume() {
               <h2>
                 {item.url ? (
                   <a href={item.url} rel="noreferrer" target="_blank">
-                    {item.company} <span className="arrow">↗</span>
+                    {item.company} <span className="arrow" aria-hidden="true" />
                   </a>
                 ) : (
                   item.company

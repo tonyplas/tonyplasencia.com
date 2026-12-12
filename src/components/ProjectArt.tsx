@@ -16,7 +16,7 @@ function Garage() {
   return (
     <g>
       <path
-        fill="#163c34"
+        fill="#915b5a"
         d="M0 167V94h28V60h15v32h12v-8h18V62h30v39h30v66zm320 0V92h23V72h15V45h29v40h13V67h16V40h24v35h40v92Z"
       />
       {Array.from({ length: 24 }, (_, i) => (
@@ -29,40 +29,40 @@ function Garage() {
             (98 - (i % 4) * 9) +
             "h4"
           }
-          stroke={i % 2 ? "#427f68" : "#c0c485"}
+          stroke={i % 2 ? "#b47e6f" : "#ffcf83"}
           strokeWidth="4"
         />
       ))}
-      <path fill="#0b211e" d="M0 141h480v49H0z" />
+      <path fill="#23354a" d="M0 141h480v49H0z" />
       <path
         d="M0 155h480M0 167h120m220 0h140M66 182h347"
-        stroke="#2a5549"
+        stroke="#637686"
         strokeWidth="2"
       />
       <path
-        fill="#22483d"
-        stroke="#73b698"
+        fill="#d48358"
+        stroke="#f6c07b"
         strokeWidth="2"
         d="M105 151V63h270v88Z"
       />
       <path
-        fill="#0d191b"
-        stroke="#639883"
+        fill="#304554"
+        stroke="#754842"
         strokeWidth="2"
         d="M99 79V55h282v24Z"
       />
-      <path d="M100 60h280M100 74h280" stroke="#9dc39f" strokeWidth="2" />
+      <path d="M100 60h280M100 74h280" stroke="#fa9a5b" strokeWidth="2" />
       <path
         d="M157 71V30h166v41z"
-        fill="#16453a"
-        stroke="#8fd9ad"
+        fill="#af3c26"
+        stroke="#ffeeae"
         strokeWidth="3"
       />
       <text
         x="240"
         y="58"
         textAnchor="middle"
-        fill="#f2e5ae"
+        fill="#fff3c9"
         fontFamily="monospace"
         fontWeight="bold"
         fontSize="21"
@@ -72,27 +72,27 @@ function Garage() {
       </text>
       {[121, 259].map((x) => (
         <g key={x} transform={"translate(" + x + " 88)"}>
-          <rect width="100" height="63" fill="#091814" />
+          <rect width="100" height="63" fill="#14293b" />
           <path
             d="M0 3h100M0 9h100M0 15h100"
-            stroke="#487266"
+            stroke="#8d7864"
             strokeWidth="4"
           />
           <path d="M9 21h82" stroke="#ffda8f" strokeWidth="3" />
           <path d="M9 23h82l9 39H0Z" fill="#f9c77b" opacity=".17" />
-          <path d="M6 63V39h13v24m56 0V30h12v33" fill="#366056" />
+          <path d="M6 63V39h13v24m56 0V30h12v33" fill="#854537" />
           <path
             d="M6 42h13M6 46h13M6 50h13M75 34h12M75 39h12"
-            stroke="#09201e"
+            stroke="#142537"
             strokeWidth="2"
           />
           <g className="shutter">
-            <rect width="100" height="42" fill="#25473f" />
+            <rect width="100" height="42" fill="#496078" />
             {[0, 7, 14, 21, 28, 35, 42].map((y) => (
               <path
                 key={y}
                 d={"M0 " + y + "h100"}
-                stroke="#142f29"
+                stroke="#23374a"
                 strokeWidth="2"
               />
             ))}
@@ -100,32 +100,32 @@ function Garage() {
         </g>
       ))}
       <path
-        fill="#12312d"
-        stroke="#477c65"
+        fill="#2e4a60"
+        stroke="#ffd299"
         strokeWidth="2"
         d="M226 151v-35h26v35z"
       />
-      <path d="M231 121h16v12h-16Z" fill="#a98e52" />
+      <path d="M231 121h16v12h-16Z" fill="#ffbc73" />
       <g className="car">
         <path className="beam" d="M260 143l75 12-74 3z" fill="#fbd891" />
         <path
-          fill="#80ba9b"
+          fill="#7bc2c6"
           d="M141 157v-15l7-6h13l14-13h43l19 13 21 3 5 7v11z"
         />
-        <path d="M168 136l11-10h16v10zm31 0v-10h16l15 10z" fill="#163632" />
-        <path d="M140 151h122" stroke="#285646" strokeWidth="3" />
+        <path d="M168 136l11-10h16v10zm31 0v-10h16l15 10z" fill="#172f46" />
+        <path d="M140 151h122" stroke="#31758b" strokeWidth="3" />
         <path d="M142 143h9" stroke="#fa8955" strokeWidth="5" />
         <path d="M251 144h10" stroke="#fff3c9" strokeWidth="5" />
         {[165, 239].map((x) => (
           <g key={x}>
             <circle cx={x} cy="155" r="10" fill="#050e0d" />
-            <circle cx={x} cy="155" r="5" fill="#749081" />
+            <circle cx={x} cy="155" r="5" fill="#c5bca2" />
           </g>
         ))}
       </g>
       <path
         d="M74 150V50h-9m346 100V17h-8m8 12h16m-16 13h23m-28-13h-9M0 40Q22 63 74 50M411 29Q440 44 480 37"
-        stroke="#071715"
+        stroke="#1a2b40"
         strokeWidth="3"
         fill="none"
       />
@@ -142,7 +142,12 @@ export function ProjectArt({ slug }: { slug: Project["slug"] }) {
       preserveAspectRatio="xMidYMid slice"
     >
       {sky}
-      {slug === "dads-shop" && <Garage />}
+      {slug === "dads-shop" && (
+        <>
+          <circle cx="395" cy="55" r="30" fill="#ffde94" />
+          <Garage />
+        </>
+      )}
       {slug === "vela" && (
         <g stroke="currentColor" transform="translate(240 95) rotate(-19)">
           {[0, 24, 48, 72, 96, 120, 144, 168].map((a) => (
@@ -264,7 +269,7 @@ export function ProjectCard({ project: p }: { project: Project }) {
       <ProjectArt slug={p.slug} />
       <div className="project-info">
         <h3>
-          {p.name} <span className="arrow">↗</span>
+          {p.name} <span className="arrow" aria-hidden="true" />
         </h3>
         <small>{p.status}</small>
       </div>
