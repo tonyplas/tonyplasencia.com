@@ -11,48 +11,48 @@
 }
 .stamps button {
   position: relative;
-  transform: rotate(1.7deg);
-  transition: transform 0.5s cubic-bezier(0.22, 0.85, 0.25, 1.12);
+  text-align: left;
+  align-self: start;
+  line-height: 1.3;
+  font: 500 clamp(12px, 1vw, 14px) var(--mono);
+  letter-spacing: -0.046em;
 }
-.stamps button:nth-child(3n) {
-  transform: rotate(-1.4deg);
+.frame {
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(125deg, #99ffd0, #41c791);
+  border: 1px solid var(--surface-border);
+  opacity: 0.63;
+  transition: opacity 0.3s;
 }
-.stamps button:nth-child(4n) {
-  transform: rotate(2.4deg);
-}
-.stamps button > svg {
-  filter: drop-shadow(0.5px 1px 1px #1e211e40)
-    drop-shadow(1px 3px 4px #3c321914);
-  transition: filter 0.45s;
+.frame svg {
   display: block;
   width: 100%;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.13);
+}
+.stamps button:is([aria-selected="true"], :hover) .frame {
+  border-color: var(--accent);
+  opacity: 1;
 }
 .stamps button[aria-selected="true"] {
-  transform: translateY(-6px) rotate(-4deg) scale(1.025);
+  color: var(--accent);
 }
-.stamps button[aria-selected="true"] > svg {
-  filter: drop-shadow(0 1px 1px #28241b30) drop-shadow(1px 8px 7px #2d201834);
+.employer,
+.year {
+  display: block;
 }
-.stamps button::after {
-  position: absolute;
-  content: "";
-  inset: auto 23% -13px;
-  height: 4px;
-  background: var(--orange);
-  border-radius: 98% 15% 90% 4%;
-  transform: rotate(3deg) scaleX(0);
-  transition: transform 0.35s;
+.employer {
+  margin-top: 8px;
 }
-.stamps button[aria-selected="true"]::after {
-  transform: rotate(3deg) scaleX(1);
+.year {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
 }
-@media (hover: hover) {
-  .stamps button[aria-selected="false"]:hover {
-    transform: translateY(-6px) rotate(0);
-  }
-}
-.stamps button:active {
-  transform: scale(0.96);
+.stamps button[aria-selected="true"] .year::before {
+  content: "> ";
+  color: var(--accent);
 }
 .panel {
   margin-top: 4px;
@@ -75,7 +75,7 @@
   place-items: center;
   height: 44px;
   width: 44px;
-  border-radius: 50%;
+  border-radius: 3px;
   border: 1px solid var(--surface-border);
   font: 500 20px/1 var(--sans);
 }
@@ -91,11 +91,11 @@
   animation: impression 0.37s ease-out;
 }
 .story h3 {
-  font: 400 clamp(35px, 3.42vw, 48px) / 1.07 var(--serif);
+  font: 550 clamp(26px, 2.5vw, 35px) / 1.16 var(--mono);
   letter-spacing: -0.023em;
 }
 .story p {
-  font-size: clamp(16px, 1.33vw, 18px);
+  font: 400 clamp(16px, 1.33vw, 18px) var(--sans);
   letter-spacing: -0.012em;
   line-height: 1.62;
   text-wrap: pretty;
@@ -118,20 +118,13 @@
 @media (max-width: 550px) {
   .stamps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 6%;
-    padding: 4px 4px 14px;
+    gap: 16px 5%;
+    padding: 4px 0 14px;
     max-width: 376px;
     margin-inline: auto;
   }
 }
 @media (max-width: 760px) {
-  .stamps button[aria-selected="true"] {
-    transform: translateY(-1px) rotate(-3deg) scale(1.02);
-  }
-  .stamps button::after {
-    bottom: -10px;
-    height: 3px;
-  }
   .step span {
     font-size: clamp(9px, 2.5vw, 12px);
     letter-spacing: 0.04em;
@@ -145,7 +138,7 @@
     margin-top: 7px;
   }
   .story h3 {
-    font-size: clamp(31px, 8vw, 39px);
+    font-size: clamp(23px, 6.2vw, 29px);
   }
   .story p {
     min-height: 0;

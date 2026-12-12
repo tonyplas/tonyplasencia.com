@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Belt from "@/components/Belt";
 import Nav from "@/components/Nav";
-import { LightProvider } from "@/components/SkySwitch";
+import "./panopticon.css";
 import { RadioProvider } from "@/components/MusicDock";
 import { Socials } from "@/components/Socials";
 
-const display = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-});
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
@@ -45,12 +39,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={[mono.variable, sans.variable, display.variable].join(" ")}
-    >
+    <html lang="en" className={[mono.variable, sans.variable].join(" ")}>
       <body>
-        <LightProvider>
+        <div className="site">
           <a href="#main" className="skip">
             Skip to content
           </a>
@@ -74,7 +65,7 @@ export default function RootLayout({
               </div>
             </footer>
           </RadioProvider>
-        </LightProvider>
+        </div>
       </body>
     </html>
   );

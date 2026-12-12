@@ -130,6 +130,7 @@ const capabilities = [
 export default function Resume() {
   return (
     <div className="wrap page">
+      <div className="micro kicker">tony@oakland ~ $ work</div>
       <h1>Work</h1>
       <p className="intro">
         A decade of building products and finding their first customers.

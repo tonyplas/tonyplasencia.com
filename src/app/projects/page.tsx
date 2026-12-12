@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function Lab() {
   return (
     <div className="wrap page">
+      <div className="micro kicker">tony@oakland ~ $ lab</div>
       <h1>Tony’s Lab</h1>
       <p className="intro">
         Personal experiments in software, markets, and everyday work. Pick a

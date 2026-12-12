@@ -40,6 +40,7 @@ export default function About() {
     <div className="wrap page">
       <section className="bio">
         <div>
+          <div className="micro kicker">tony@oakland ~ $ about</div>
           <h1>Hey, I’m Tony.</h1>
           <p>
             I live in Oakland, California. I’m an Arsenal fan, a Brazilian
@@ -66,6 +67,18 @@ export default function About() {
           width={400}
           height={400}
         />
+      </section>
+      <section className="section interest">
+        <h2>Why the drones?</h2>
+        <p className="intro">
+          I’m interested in defense technology. When I studied Foucault in
+          college, I kept coming back to the power of a watchtower that could be
+          empty. I put seven drones over Oakland on this site to ask the same
+          question about my own neighborhood.
+        </p>
+        <Link className="text-link" href="/blog/who-gets-to-search-yesterday">
+          Read the first Panopticon essay →
+        </Link>
       </section>
       <section className="section" id="bookshelf">
         <h2>Bookshelf</h2>

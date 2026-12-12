@@ -1,5 +1,7 @@
 "use client";
 
+import { series } from "@/lib/series";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +15,7 @@ const pages = new Map([
   ["writing", "/blog"],
   ["about", "/about"],
   ["contact", "/links"],
-  ["exit", "/"],
+  ["essays", "/#essays"],
 ]);
 
 const answers = {
@@ -23,8 +25,8 @@ const answers = {
         Head of GTM at <Link href="/resume#moonpay">MoonPay Labs</Link>.
       </p>
       <p>
-        I co-founded Underdog Protocol and Griffain. I’m interested in AI
-        agents, defense technology, and the politics of surveillance.
+        I co-founded Underdog Protocol and Griffain. Right now, I’m giving
+        agents access to the operating system for value movement.
       </p>
     </>
   ),
@@ -32,8 +34,9 @@ const answers = {
     <>
       <p className="position">Why the drones?</p>
       <p>
-        I wrote about Foucault’s Panopticon in college. If a drone hovered over
-        your block, would it matter whether the camera was on?
+        My interest in defense technology goes back to a question I studied in
+        college. What changes when you might be watched?{" "}
+        <Link href={"/blog/" + series[0].slug}>Read the essay ↗</Link>
       </p>
     </>
   ),
@@ -41,7 +44,9 @@ const answers = {
     <>
       <p className="position">Available commands</p>
       <p>
-        {["whoami", "defense", ...pages.keys(), "music", "clear"].join("  ·  ")}
+        {["whoami", "defense", ...pages.keys(), "music", "01–03", "clear"].join(
+          "  ·  ",
+        )}
       </p>
     </>
   ),
@@ -66,6 +71,8 @@ export default function Terminal() {
     setValue("");
     setHint("");
     if (cmd) setLast(cmd);
+    if (/^0?[1-3]$/.test(cmd))
+      return router.push("/blog/" + series[Number(cmd) - 1].slug);
     const destination = pages.get(cmd);
     if (destination) return router.push(destination);
     if (cmd === "music" || cmd === "tony.fm") return openRadio();
@@ -143,7 +150,7 @@ export default function Terminal() {
           >
             {answer === "whoami" ? "defense" : "whoami"}
           </button>
-          {["work", "lab", "writing", "contact"].map((command) => (
+          {["essays", "story", "lab", "contact"].map((command) => (
             <Link key={command} href={pages.get(command)!}>
               {command}
             </Link>

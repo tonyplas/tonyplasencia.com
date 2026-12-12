@@ -1,4 +1,6 @@
 import Link from "next/link";
+import EssayArt from "@/components/EssayArt";
+import { series } from "@/lib/series";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPost, getAllPosts } from "@/lib/blog";
@@ -17,6 +19,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return { title: "Not Found" };
+  const cover = series.find((item) => item.slug === slug)?.cover;
+  const images = cover
+    ? [{ url: cover, width: 1200, height: 630, alt: post.title }]
+    : ["/tony-plasencia-2026-11.jpg"];
   return {
     title: post.title,
     description: post.excerpt,
@@ -25,10 +31,18 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
+      authors: ["Tony Plasencia"],
+      images,
       publishedTime: post.date,
       url: `/blog/${post.slug}`,
     },
-    twitter: { card: "summary", title: post.title, description: post.excerpt },
+    twitter: {
+      card: cover ? "summary_large_image" : "summary",
+      title: post.title,
+      description: post.excerpt,
+      creator: "@tonyplasencia3",
+      images,
+    },
   };
 }
 
@@ -107,11 +121,19 @@ function renderMarkdown(content: string) {
 }
 
 function InlineText({ text }: { text: string }) {
-  // handle **bold** and *italic*
-  const parts = text.split(/(\*\*.*?\*\*|\*.*?\*)/g);
+  const parts = text.split(
+    /(\[[^\]]+\]\(https:\/\/[^)\s]+\)|\*\*.*?\*\*|\*.*?\*)/g,
+  );
   return (
     <>
       {parts.map((part, i) => {
+        const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+        if (link)
+          return (
+            <a key={i} href={link[2]} target="_blank" rel="noreferrer">
+              {link[1]}
+            </a>
+          );
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
             <strong key={i} className="text-foreground font-bold">
@@ -138,35 +160,36 @@ export default async function BlogPost({ params }: { params: Params }) {
   if (!post) notFound();
 
   const blocks = renderMarkdown(post.content);
+  const index = series.findIndex((item) => item.slug === slug);
+  const next =
+    index >= 0 ? getPost(series[(index + 1) % series.length].slug) : null;
 
   return (
     <article className="essay-shell wrap page narrow">
-      <header className="essay-header border-b border-surface-border pb-10 md:pb-14 mb-10 md:mb-16">
+      <header className="essay-header">
         <Link href="/blog" className="micro kicker">
-          ← Writing
+          ← Writing {index >= 0 && <span> / Panopticon 0{index + 1}</span>}
         </Link>
-        <h1 className="essay-title text-4xl sm:text-5xl md:text-7xl font-bold tracking-[-0.06em] leading-[0.98] mb-6">
-          {post.title}
-        </h1>
-        <p className="essay-dek text-lg md:text-xl leading-relaxed text-body max-w-2xl mb-8">
-          {post.excerpt}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-xs text-muted">{post.date}</span>
-          <span className="text-xs text-muted">
-            {post.readingTime} min read
-          </span>
+        <h1 className="essay-title">{post.title}</h1>
+        <p className="essay-dek">{post.excerpt}</p>
+        <div className="essay-meta">
+          <span>Tony Plasencia</span>
+          <span>{post.date}</span>
+          <span>{post.readingTime} min read</span>
           {post.tags.map((tag) => (
-            <span key={tag} className="text-xs text-muted">
-              #{tag}
-            </span>
+            <span key={tag}>#{tag}</span>
           ))}
         </div>
+        {index >= 0 && <EssayArt index={index} />}
       </header>
       <div className="essay-body">
         {blocks.map((block, i) => {
           if (block.type === "h2") {
-            return <h2 key={i}>{block.text}</h2>;
+            return (
+              <h2 id={block.text === "Notes" ? "notes" : undefined} key={i}>
+                {block.text}
+              </h2>
+            );
           }
           if (block.type === "h3") {
             return <h3 key={i}>{block.text}</h3>;
@@ -193,6 +216,20 @@ export default async function BlogPost({ params }: { params: Params }) {
           );
         })}
       </div>
+      {next && (
+        <div className="read-next">
+          <Link href={"/blog/" + next.slug}>
+            <span className="micro">
+              {index === series.length - 1
+                ? "Back to 01"
+                : "Next in Panopticon"}
+            </span>
+            <strong>
+              {next.title} <span className="arrow" aria-hidden="true" />
+            </strong>
+          </Link>
+        </div>
+      )}
       <div className="endlinks">
         <Link href="/blog">← All writing</Link>
         {slug === "the-agency-layer" && (

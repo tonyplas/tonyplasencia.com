@@ -7,63 +7,11 @@ const pictures = {
   moon: Orbit,
 };
 type Scene = keyof typeof pictures;
-const inks = {
-  car: "#a63e24",
-  cafe: "#8d372e",
-  house: "#28506d",
-  cards: "#155349",
-  terminal: "#433873",
-  moon: "#17385a",
-};
-const perforation =
-  "M0 0" +
-  [
-    "h3a3 3 0 0 0 6 0h3".repeat(24),
-    "v3a3 3 0 0 0 0 6v3".repeat(17),
-    "h-3a3 3 0 0 0 -6 0h-3".repeat(24),
-    "v-3a3 3 0 0 0 0 -6v-3".repeat(17),
-  ].join("") +
-  "Z";
-
-export default function Stamp({
-  scene,
-  year,
-  company,
-}: {
-  scene: Scene;
-  year: string;
-  company: string;
-}) {
-  const ink = inks[scene];
+export default function Stamp({ scene }: { scene: Scene }) {
   const Picture = pictures[scene];
   return (
-    <svg viewBox="0 0 288 204" aria-hidden="true">
-      <path fill="#fffdf4" d={perforation} />
-      <rect x="11" y="11" width="266" height="182" fill={ink} />
-      <svg
-        x="14"
-        y="14"
-        width="260"
-        height="142"
-        style={{ overflow: "hidden" }}
-        viewBox="0 0 260 142"
-      >
-        <Picture />
-      </svg>
-      <g fill="#fff8e2" fontWeight="590" letterSpacing=".4">
-        <text x="21" y="181" fontSize={scene === "cards" ? 18 : 21}>
-          {company}
-        </text>
-        <text
-          x="265"
-          y="181"
-          fontSize="18"
-          textAnchor="end"
-          fontVariant="tabular-nums"
-        >
-          {year}
-        </text>
-      </g>
+    <svg viewBox="0 0 260 142" aria-hidden="true">
+      <Picture />
     </svg>
   );
 }

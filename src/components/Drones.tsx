@@ -20,14 +20,7 @@ const compact = [
   [866, -17],
   [980, 10],
 ];
-const daylight = [
-  [285, 47, 0.57, 0, 66],
-  [545, 36, 0.62, 0, -63],
-  [905, 39, 0.75, 0, 61],
-  [1248, 28, 0.45, 0, -43],
-];
-
-export default function Drones({ terminal }: { terminal: boolean }) {
+export default function Drones() {
   return (
     <g className="airspace">
       <defs>
@@ -63,18 +56,16 @@ export default function Drones({ terminal }: { terminal: boolean }) {
           <circle cx="21" cy="-3" r="2.2" stroke="none" fill="var(--lamp)" />
         </g>
       </defs>
-      {(terminal ? flight : daylight).map(([x, y, size, height, drift], i) => (
+      {flight.map(([x, y, size, height, drift], i) => (
         <g
           key={x}
           className="drone"
           transform={`translate(${x} ${y})`}
           style={
-            terminal
-              ? ({
-                  "--compact-x": compact[i][0] + "px",
-                  "--compact-y": compact[i][1] + "px",
-                } as CSSProperties)
-              : undefined
+            {
+              "--compact-x": compact[i][0] + "px",
+              "--compact-y": compact[i][1] + "px",
+            } as CSSProperties
           }
         >
           <g
@@ -88,23 +79,21 @@ export default function Drones({ terminal }: { terminal: boolean }) {
             }
           >
             <g className="hovercraft">
-              {terminal && (
-                <g transform={`translate(0 ${size * 7})`}>
-                  <g className="shaft">
-                    <path
-                      d={`M-1 0H1L${height * 0.17} ${height}H${-height * 0.17}Z`}
-                      fill="url(#shaft)"
-                    />
-                    <ellipse
-                      cy={height}
-                      rx={height * 0.2}
-                      ry="6"
-                      fill="url(#pool)"
-                    />
-                  </g>
-                  <circle r={17 * size} fill="url(#pool)" />
+              <g transform={`translate(0 ${size * 7})`}>
+                <g className="shaft">
+                  <path
+                    d={`M-1 0H1L${height * 0.17} ${height}H${-height * 0.17}Z`}
+                    fill="url(#shaft)"
+                  />
+                  <ellipse
+                    cy={height}
+                    rx={height * 0.2}
+                    ry="6"
+                    fill="url(#pool)"
+                  />
                 </g>
-              )}
+                <circle r={17 * size} fill="url(#pool)" />
+              </g>
               <use href="#airframe" transform={`scale(${size})`} />
             </g>
           </g>

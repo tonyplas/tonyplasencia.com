@@ -7,6 +7,7 @@ export const metadata: Metadata = {
 export default function Links() {
   return (
     <section className="wrap page narrow">
+      <div className="micro kicker">tony@oakland ~ $ contact</div>
       <h1>Find me online</h1>
       <div className="directory">
         {contacts.map((c) => (

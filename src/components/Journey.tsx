@@ -89,9 +89,7 @@ export default function Journey() {
       }}
     >
       <div className="section-top">
-        <h2 id="story-title">
-          How I got <em>here</em>
-        </h2>
+        <h2 id="story-title">My story</h2>
         <Link href="/resume">
           Work history <span className="arrow" aria-hidden="true" />
         </Link>
@@ -128,7 +126,11 @@ export default function Journey() {
               tabs.current[target]?.focus({ preventScroll: true });
             }}
           >
-            <Stamp scene={c.scene} company={c.company} year={c.year} />
+            <span className={styles.frame}>
+              <Stamp scene={c.scene} />
+            </span>
+            <span className={styles.employer}>{c.company}</span>
+            <span className={styles.year}>{c.year}</span>
           </button>
         ))}
       </div>
