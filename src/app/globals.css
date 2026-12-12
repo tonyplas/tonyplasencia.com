@@ -139,43 +139,65 @@ nav,
   align-items: center;
   min-height: 44px;
 }
-.signature {
-  width: 127px;
+.belt {
+  --belt-edge: #132943;
+  display: block;
+  width: 87px;
   overflow: visible;
 }
-.mast .pen {
-  stroke-dasharray: 1;
-  animation: autograph 0.26s ease-out backwards;
+[data-night="true"] .belt {
+  --belt-edge: #081523;
+  filter: drop-shadow(0 0 1px #c2dcff);
 }
-.mast .stem-t {
-  animation-delay: 0.19s;
+.foot .belt {
+  width: 64px;
 }
-.mast .first-name {
-  animation-duration: 0.68s;
-  animation-delay: 0.4s;
-  animation-timing-function: linear;
+.belt-left,
+.belt-right,
+.belt-knot {
+  transform-origin: 70px 31px;
+  transition: transform 0.52s cubic-bezier(0.18, 1.65, 0.32, 1);
 }
-.mast .stem-p {
-  animation-delay: 1.04s;
+.brand:is(:hover, :focus-visible) .belt-left {
+  transform: rotate(10deg);
 }
-.mast .loop-p {
-  animation-delay: 1.23s;
-  animation-duration: 0.4s;
+.brand:is(:hover, :focus-visible) .belt-right {
+  transform: rotate(-10deg);
 }
-.mast .flourish {
-  animation-delay: 1.66s;
-  animation-duration: 0.36s;
+.brand:is(:hover, :focus-visible) .belt-knot {
+  transform: scale(0.89);
 }
-@keyframes autograph {
-  from {
-    stroke-dashoffset: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .mast .belt-left {
+    animation: tie-left 0.87s cubic-bezier(0.2, 1.55, 0.32, 1) 0.15s backwards;
   }
-  to {
-    stroke-dashoffset: 0;
+  .mast .belt-right {
+    animation: tie-right 0.87s cubic-bezier(0.2, 1.55, 0.32, 1) 0.2s backwards;
+  }
+  .mast .belt-knot {
+    animation: tighten 0.87s ease-out 0.15s backwards;
+  }
+  @keyframes tie-left {
+    from {
+      transform: rotate(-16deg);
+    }
+  }
+  @keyframes tie-right {
+    from {
+      transform: rotate(16deg);
+    }
+  }
+  @keyframes tighten {
+    from {
+      transform: scale(1.12);
+    }
+    50% {
+      transform: scale(0.89);
+    }
   }
 }
-.foot .signature {
-  width: 102px;
+.brand:active .belt {
+  transform: scale(0.96);
 }
 .tools,
 .light-switch,
@@ -1120,9 +1142,6 @@ button:hover .arrow {
   }
 }
 @media (min-width: 761px) and (max-width: 950px) {
-  .signature {
-    width: 100px;
-  }
   .bar nav {
     gap: 18px;
     font-size: 14px;
@@ -1172,11 +1191,11 @@ button:hover .arrow {
   .light-switch {
     margin-right: -7px;
   }
-  .signature {
-    width: clamp(79px, 24vw, 110px);
+  .belt {
+    width: 70px;
   }
-  .foot .signature {
-    width: 67px;
+  .foot .belt {
+    width: 58px;
   }
   #menu {
     display: grid;

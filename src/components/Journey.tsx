@@ -15,6 +15,22 @@ const chapters = [
       "At Uber, I helped more than a thousand people sign up to drive in San Francisco. I kept thinking about what had changed for each driver. They already had a car and a free afternoon. Now they could find the person who needed a ride.",
   },
   {
+    company: "Ritual.co",
+    year: "2018",
+    scene: "cafe",
+    title: "The lunch rush.",
+    story:
+      "At Ritual.co, I worked with restaurants in San Francisco and helped launch Oakland and San Jose. I learned to see the lunch rush from both sides of the counter. You want to skip the line. The cook still has to make every sandwich in it.",
+  },
+  {
+    company: "Setter",
+    year: "2020",
+    scene: "house",
+    title: "Before the roof leaks.",
+    story:
+      "At Setter, I sold home services. I started wondering who else had a reason to keep a roof from leaking. That led me to Nationwide and American Family. Could we offer homeowners maintenance through the people who insured their homes?",
+  },
+  {
     company: "Underdog Protocol",
     year: "2021",
     scene: "cards",
@@ -125,7 +141,9 @@ export default function Journey() {
       >
         <div className={styles.step}>
           <span className="micro">
-            0{index + 1} / 04 &nbsp; · &nbsp; {chapter.company}
+            {String(index + 1).padStart(2, "0")} /{" "}
+            {String(chapters.length).padStart(2, "0")} &nbsp; · &nbsp;{" "}
+            {chapter.company}
           </span>
           <div>
             <button

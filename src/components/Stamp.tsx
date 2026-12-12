@@ -1,6 +1,16 @@
-type Scene = "car" | "cards" | "terminal" | "moon";
+const pictures = {
+  car: Drive,
+  cafe: Lunch,
+  house: House,
+  cards: Assets,
+  terminal: Agent,
+  moon: Orbit,
+};
+type Scene = keyof typeof pictures;
 const inks = {
   car: "#a63e24",
+  cafe: "#8d372e",
+  house: "#28506d",
   cards: "#155349",
   terminal: "#433873",
   moon: "#17385a",
@@ -25,6 +35,7 @@ export default function Stamp({
   company: string;
 }) {
   const ink = inks[scene];
+  const Picture = pictures[scene];
   return (
     <svg viewBox="0 0 288 204" aria-hidden="true">
       <path fill="#fffdf4" d={perforation} />
@@ -37,18 +48,10 @@ export default function Stamp({
         style={{ overflow: "hidden" }}
         viewBox="0 0 260 142"
       >
-        {scene === "car" ? (
-          <Drive />
-        ) : scene === "cards" ? (
-          <Assets />
-        ) : scene === "terminal" ? (
-          <Agent />
-        ) : (
-          <Orbit />
-        )}
+        <Picture />
       </svg>
       <g fill="#fff8e2" fontWeight="590" letterSpacing=".4">
-        <text x="21" y="181" fontSize={scene === "cards" ? 17 : 19}>
+        <text x="21" y="181" fontSize={scene === "cards" ? 18 : 21}>
           {company}
         </text>
         <text
@@ -393,6 +396,190 @@ function Orbit() {
           />
         </g>
       ))}
+    </g>
+  );
+}
+
+function Lunch() {
+  return (
+    <g>
+      <rect width="260" height="142" fill="#22515b" />
+      <path d="M0 23h260v24L0 92Z" fill="#173846" />
+      <path d="M0 39h260v51L0 109Z" fill="#41827e" />
+      <path
+        d="M0 102 73 39h16l-78 68Zm10 4 85-67h6l-82 68ZM154 101l75-62h38l-84 68Z"
+        fill="#6aada0"
+      />
+      <path d="M18 24v85m195 0V22" stroke="#153949" strokeWidth="8" />
+      <path d="M0 107h260v35H0Z" fill="#ec9754" />
+      <path d="M0 108h260M3 131h45m167 5h36" stroke="#ffdb93" strokeWidth="4" />
+      <ellipse cx="119" cy="124" rx="94" ry="8" fill="#af5137" />
+      <path
+        d="M0 6h260v25Q247 50 234 32Q221 50 208 32Q195 50 182 32Q169 50 156 32Q143 50 130 32Q117 50 104 32Q91 50 78 32Q65 50 52 32Q39 50 26 32Q13 50 0 32Z"
+        fill="#102f41"
+        opacity=".6"
+      />
+      {Array.from({ length: 10 }, (_, i) => (
+        <g key={i} transform={"translate(" + i * 26 + " 0)"}>
+          <path
+            d="M0 0h26v25Q13 44 0 25Z"
+            fill={i % 2 ? "#f7cc89" : "#a83225"}
+          />
+          <path d="M0 0h26v19H0Z" fill={i % 2 ? "#fff1cc" : "#ef5a35"} />
+        </g>
+      ))}
+      <g fill="#ffe9b5">
+        <path d="m40 43 2 7 8 3-8 2-2 8-3-8-8-2 8-3ZM200 57l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
+      </g>
+      <path
+        d="M232 94Q208 87 217 69Q231 73 232 89Q222 48 244 46Q252 62 236 86Q246 67 262 74Q254 93 232 94Z"
+        fill="#183e43"
+      />
+      <path
+        d="M232 96Q215 96 209 80Q219 77 232 93Q229 72 241 63Q244 77 235 92Q245 80 257 84Q249 97 232 96Z"
+        fill="#8abe71"
+      />
+      <path d="M217 93h32l-4 22h-24Z" fill="#b14229" />
+      <path d="M217 93h21l-2 22h-15Z" fill="#ff7648" />
+      <path d="M215 93h36" stroke="#ffe7ae" strokeWidth="4" />
+      <g stroke="#542e27" strokeLinejoin="round" strokeWidth="2.7">
+        <path
+          d="M77 62V50c0-17 32-17 32 0v12"
+          fill="none"
+          stroke="#ffc67a"
+          strokeWidth="6"
+        />
+        <path d="M44 51h87l5 70H41Z" fill="#c97a3f" />
+        <path d="M44 51h72l2 70H41Z" fill="#ffda89" />
+        <path
+          d="m128 59 1 52-10 9"
+          fill="none"
+          stroke="#99502d"
+          strokeWidth="1.9"
+        />
+        <path
+          d="M61 60V49c0-21 36-21 36 0v11"
+          fill="none"
+          stroke="#ad552c"
+          strokeWidth="5"
+        />
+      </g>
+      <circle cx="79" cy="89" r="21" fill="#d4442c" />
+      <path
+        d="M79 101Q57 85 70 80Q75 79 79 85Q83 79 88 80Q101 85 79 101Z"
+        fill="#fff2c7"
+      />
+      <g stroke="#fff5ce" fill="none" strokeWidth="3.8" strokeLinecap="round">
+        <path data-motif="steam" d="M158 64c7-10-12-8-2-22" />
+        <path data-motif="steam" d="M174 62c5-7-9-10 0-18" />
+      </g>
+      <g stroke="#143845" strokeWidth="2.5" strokeLinejoin="round">
+        <path d="M141 78h48l-6 48h-36Z" fill="#ffedc6" />
+        <path d="M142 86h46l-3 29h-40Z" fill="#138274" />
+        <path d="M138 80v-6h4l2-6h42l2 6h4v6Z" fill="#fff4de" />
+      </g>
+      <path d="M157 104q1-13 15-12 1 14-15 15m1-1 13-13" fill="#ffe2a2" />
+    </g>
+  );
+}
+function House() {
+  return (
+    <g>
+      <rect width="260" height="142" fill="#86c0d3" />
+      <path d="M0 63h260v79H0Z" fill="#ffc080" />
+      <path d="M0 48h260v16H0Z" fill="#ffd096" />
+      <circle cx="208" cy="39" r="28" fill="#fff0b5" />
+      <path
+        d="M-5 21h75m-40 6h55m91 6h26m18 7h40"
+        stroke="#fff7d3"
+        strokeWidth="3"
+      />
+      <path d="m0 66 47-19 27 16 38-10 83 19 38-15 27-3v85H0Z" fill="#648b92" />
+      <path d="M0 75 26 67l40 16 74-36 50 31 70-12v76H0Z" fill="#38647a" />
+      <path d="M0 108h260v34H0Z" fill="#619065" />
+      {[19, 42, 237, 216].map((x, i) => (
+        <g
+          key={x}
+          transform={"translate(" + x + " " + [28, 51, 32, 55][i] + ")"}
+        >
+          <path d="M0 95V52" stroke="#533b38" strokeWidth="5" />
+          <path d="M0 0C-13 12-30 72 0 70C28 70 12 14 0 0Z" fill="#164852" />
+          <path d="M0 0Q-21 40 0 61L3 28 11 39Q7 12 0 0" fill="#36836c" />
+        </g>
+      ))}
+      <path d="M56 57h147v62H56Z" fill="#597d96" />
+      <path d="M163 21h17v32h-17Z" fill="#b54b32" />
+      <path d="M160 21h23" stroke="#803a29" strokeWidth="6" />
+      <path d="m49 60 32-29h103l29 29Z" fill="#2a4261" />
+      <path d="M52 60h157v6H52Z" fill="#fff3ca" />
+      <path d="M70 118V51l47-36 47 36v67" fill="#f5b867" />
+      <path d="m70 59 47-35 47 35v8l-47-33-47 33Z" fill="#d27b48" />
+      <path
+        d="m58 57 59-47 59 47"
+        stroke="#213c5b"
+        strokeWidth="12"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m57 61 60-47 60 47"
+        stroke="#ffefcb"
+        strokeWidth="6"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="117"
+        cy="46"
+        r="11"
+        stroke="#fff5d2"
+        strokeWidth="4"
+        fill="#2f5067"
+      />
+      <circle data-motif="light" cx="117" cy="46" r="6" fill="#ffcd73" />
+      <path d="M54 68h153v49H54Z" fill="#355d70" />
+      <path d="M67 74h98v43H67Z" fill="#b65336" />
+      <path d="M47 72 66 60h130l18 12Z" fill="#254261" />
+      <path
+        d="M50 72h163M63 73v45m102-45v45m34-45v45"
+        stroke="#ffefcb"
+        strokeWidth="5"
+      />
+      <path
+        d="M103 118V78h27v40"
+        stroke="#fff2cf"
+        strokeWidth="4"
+        fill="#ec6039"
+      />
+      <path d="M109 84h15v11h-15Z" fill="#263d58" />
+      <circle cx="124" cy="103" r="2" fill="#ffefbb" />
+      {[73, 136, 174].map((x) => (
+        <g key={x} transform={"translate(" + x + " 81)"}>
+          <path
+            data-motif="light"
+            d="M0 0h18v24H0Z"
+            fill="#ffcd73"
+            stroke="#fff0c8"
+            strokeWidth="3"
+          />
+          <path d="M9 0v24M0 9h18" stroke="#844335" strokeWidth="2" />
+        </g>
+      ))}
+      <path d="M50 117h158v9H50Z" fill="#18364b" />
+      <path
+        d="M0 108Q9 96 27 105Q46 92 56 108Q80 100 93 122H0Zm260 13H149Q155 102 174 110Q179 96 201 106Q224 94 232 107Q251 92 260 99Z"
+        fill="#1b5a56"
+      />
+      <path
+        d="M0 120q36-20 75 1l23 10H0Zm260-4q-28-17-48 1-26-9-76 14h124Z"
+        fill="#2b7764"
+      />
+      <path d="M96 117h41l22 25H74Z" fill="#ffce91" />
+      <path d="M95 119h43m-49 7h55m-63 8h70" stroke="#ab6651" strokeWidth="4" />
+      <path
+        d="M0 140q52-21 91-17l-22 19H0zm260 2h-95l-20-20q40 5 115-4Z"
+        fill="#264e55"
+      />
     </g>
   );
 }

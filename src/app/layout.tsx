@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
-import Signature from "@/components/Signature";
+import Belt from "@/components/Belt";
 import Nav from "@/components/Nav";
 import { LightProvider } from "@/components/SkySwitch";
 import { RadioProvider } from "@/components/MusicDock";
@@ -64,7 +64,7 @@ export default function RootLayout({
                   className="brand"
                   aria-label="Tony Plasencia home"
                 >
-                  <Signature />
+                  <Belt />
                 </Link>
                 <span>© {new Date().getFullYear()} Tony Plasencia</span>
                 <Link href="/links">

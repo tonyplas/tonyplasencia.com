@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Signature from "./Signature";
+import Belt from "./Belt";
 import { MusicDock } from "./MusicDock";
 import { LightSwitch } from "./SkySwitch";
 
@@ -42,7 +42,7 @@ export default function Nav() {
           className="brand"
           onClick={() => setOpen(false)}
         >
-          <Signature />
+          <Belt />
         </Link>
         <button
           id="menu"
