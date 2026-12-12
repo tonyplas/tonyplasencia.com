@@ -91,6 +91,13 @@ export default function Home() {
                 <span className="arrow" aria-hidden="true" />
               </Link>
             </dd>
+            <dt>Exploring</dt>
+            <dd>
+              <Link href="/panopticon">
+                Defense technology and the Panopticon{" "}
+                <span className="arrow" aria-hidden="true" />
+              </Link>
+            </dd>
             <dt>Reading</dt>
             <dd>
               <Link href="/about#bookshelf">

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import { Oakland } from "./Profile";
 
 const Light = createContext({ night: false, toggle: () => {} });
 
@@ -50,7 +51,13 @@ export function LightSwitch() {
   );
 }
 
-export default function SkySwitch({ children }: { children: React.ReactNode }) {
+export default function SkySwitch({
+  children,
+  terminal,
+}: {
+  children: React.ReactNode;
+  terminal: boolean;
+}) {
   const { night, toggle } = useContext(Light);
   const [still, setStill] = useState(false);
   const title = night
@@ -58,14 +65,30 @@ export default function SkySwitch({ children }: { children: React.ReactNode }) {
     : "Switch Oakland to night";
   return (
     <div className="panorama" data-still={still}>
-      <button
-        className="sky-switch"
-        aria-label={title}
-        title={title}
-        onClick={toggle}
-      >
-        {children}
-      </button>
+      {terminal ? (
+        <>
+          <div
+            className="panoptic-city"
+            role="img"
+            aria-label="Seven drones cast moving pools of light over an imagined Oakland waterfront."
+          >
+            {children}
+          </div>
+          <div className="wrap city-caption">
+            <span>Panopticon</span>
+            <Oakland />
+          </div>
+        </>
+      ) : (
+        <button
+          className="sky-switch"
+          aria-label={title}
+          title={title}
+          onClick={toggle}
+        >
+          {children}
+        </button>
+      )}
       <button
         className="pause-sky"
         title={still ? "Resume animation" : "Pause animation"}

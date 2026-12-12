@@ -1,3 +1,4 @@
+import Drones, { TerminalSky } from "./Drones";
 import SkySwitch from "./SkySwitch";
 
 // The middle 750 units are in frame even on a phone.
@@ -233,11 +234,15 @@ function Waterfront() {
     </>
   );
 }
-export default function CityScene() {
+export default function CityScene({
+  terminal = false,
+}: {
+  terminal?: boolean;
+}) {
   return (
-    <SkySwitch>
+    <SkySwitch terminal={terminal}>
       <svg
-        viewBox="0 0 1440 242"
+        viewBox={terminal ? "0 -86 1440 328" : "0 0 1440 242"}
         preserveAspectRatio="xMidYMax slice"
         fill="none"
         aria-hidden="true"
@@ -277,56 +282,65 @@ export default function CityScene() {
             <circle cx="-4" cy="75" r="1.6" fill="#ed6032" stroke="none" />
           </g>
         </defs>
-        <path fill="url(#sunset)" d="M0 0h1440v187H0z" />
-        <g className="daylight">
-          <circle
-            cx="623"
-            cy="118"
-            r="56"
-            fill="url(#disc)"
-            className="gold-disc"
-          />
-          <path
-            d="M34 91h116m-65-11h50m42 4h47m20 27h141m93-24h89m-55 6h79m47-3h72m-50 10h218m-106-34h142m-71-7h34m142 14h68m119-9h208m-134 8h219M28 127h80m55-9h150"
-            stroke="#fffbeb"
-            strokeWidth="2.5"
-            opacity=".69"
-          />
-          <path
-            d="M45 66q15-6 50-5t53 5zm433 58q24-4 39-3 29-12 72 0t48 3zM677 73q24-3 38-3 40-11 66-2l55 5zm489-20q67-10 88-9t109 9z"
-            fill="#fff7e5"
-          />
-          <use href="#bird" x="728" y="48" />
-          <use href="#bird" transform="translate(701 31) scale(.72)" />
-          <use href="#bird" transform="translate(759 36) scale(.58)" />
-          <use href="#bird" x="197" y="48" />
-          <use href="#bird" transform="translate(218 56) scale(.6)" />
-        </g>
-        <g className="after-dark" fill="#f8f2d2">
-          <path
-            d="M616 42a34 34 0 1 0 37 44 34 34 0 0 1-37-44Z"
-            className="moon"
-          />
-          {Array.from({ length: 115 }, (_, i) => (
-            <circle
-              key={i}
-              cx={(i * 83) % 1440}
-              cy={((i * 53 + i * i * 13) % 113) + 3}
-              r={i % 7 === 0 ? 1.5 : 0.8}
-              opacity={0.35 + (i % 4) * 0.13}
-            />
-          ))}
-          <path
-            stroke="#fffdde"
-            d="M506 47h8m-4-4v8m217 14h9m-4-4v8m188-39h10m-5-5v10m358-3h10m-5-5v10"
-          />
-          <path
-            d="M680 14l32 8"
-            stroke="#fff3ca"
-            strokeWidth="1.4"
-            className="meteor"
-          />
-        </g>
+        <path
+          fill="url(#sunset)"
+          d={terminal ? "M0-86h1440v273H0Z" : "M0 0h1440v187H0z"}
+        />
+        {terminal ? (
+          <TerminalSky />
+        ) : (
+          <>
+            <g className="daylight">
+              <circle
+                cx="623"
+                cy="118"
+                r="56"
+                fill="url(#disc)"
+                className="gold-disc"
+              />
+              <path
+                d="M34 91h116m-65-11h50m42 4h47m20 27h141m93-24h89m-55 6h79m47-3h72m-50 10h218m-106-34h142m-71-7h34m142 14h68m119-9h208m-134 8h219M28 127h80m55-9h150"
+                stroke="#fffbeb"
+                strokeWidth="2.5"
+                opacity=".69"
+              />
+              <path
+                d="M45 66q15-6 50-5t53 5zm433 58q24-4 39-3 29-12 72 0t48 3zM677 73q24-3 38-3 40-11 66-2l55 5zm489-20q67-10 88-9t109 9z"
+                fill="#fff7e5"
+              />
+              <use href="#bird" x="728" y="48" />
+              <use href="#bird" transform="translate(701 31) scale(.72)" />
+              <use href="#bird" transform="translate(759 36) scale(.58)" />
+              <use href="#bird" x="197" y="48" />
+              <use href="#bird" transform="translate(218 56) scale(.6)" />
+            </g>
+            <g className="after-dark" fill="#f8f2d2">
+              <path
+                d="M616 42a34 34 0 1 0 37 44 34 34 0 0 1-37-44Z"
+                className="moon"
+              />
+              {Array.from({ length: 115 }, (_, i) => (
+                <circle
+                  key={i}
+                  cx={(i * 83) % 1440}
+                  cy={((i * 53 + i * i * 13) % 113) + 3}
+                  r={i % 7 === 0 ? 1.5 : 0.8}
+                  opacity={0.35 + (i % 4) * 0.13}
+                />
+              ))}
+              <path
+                stroke="#fffdde"
+                d="M506 47h8m-4-4v8m217 14h9m-4-4v8m188-39h10m-5-5v10m358-3h10m-5-5v10"
+              />
+              <path
+                d="M680 14l32 8"
+                stroke="#fff3ca"
+                strokeWidth="1.4"
+                className="meteor"
+              />
+            </g>
+          </>
+        )}
         <path
           fill="var(--ridge)"
           d="M0 117 49 113 61 116 141 97 189 109 243 103 302 118 373 119 393 114 440 126 496 117 572 144 593 141 625 150 675 137 695 138 775 100 810 105 855 89 899 93 924 81 953 86 981 71 1085 87 1165 54 1186 58 1243 39 1275 43 1286 38 1335 58 1440 35V187H0Z"
@@ -340,8 +354,21 @@ export default function CityScene() {
           opacity=".8"
           d="M0 137 52 148 116 146 163 158 290 153 427 161 543 166 600 170 649 167 761 151 822 155 920 147 1100 96 1244 109 1440 80v107H0Z"
         />
-        <Bridge />
-        <Waterfront />
+        {terminal && (
+          <g opacity=".52">
+            {buildings(
+              5,
+              [25, 19, 43, 16, 20],
+              [66, 39, 52, 42, 32, 32, 47, 31, 23, 33, 21, 28, 19, 34, 15],
+            )}
+          </g>
+        )}
+        <g className="bay-bridge">
+          <Bridge />
+        </g>
+        <g className="waterfront">
+          <Waterfront />
+        </g>
         <path d="M0 185h1440v58H0z" fill="url(#water)" />
         <path
           d="M0 186h1440M38 194h138m78-4h156m251 3h356m147-3h230"
@@ -398,6 +425,7 @@ export default function CityScene() {
           <path d="M454 183v-9" stroke="var(--steel)" strokeWidth="2" />
           <path d="M427 209h64" stroke="#ed6139" strokeWidth="3" />
         </g>
+        <Drones terminal={terminal} />
       </svg>
     </SkySwitch>
   );

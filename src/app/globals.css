@@ -1735,3 +1735,118 @@ button:hover .arrow {
     transform: translateX(39px);
   }
 }
+
+.open-terminal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline: -5px -14px;
+}
+.open-terminal svg path:last-child {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .open-terminal:hover svg path:last-child,
+  .open-terminal:focus-visible svg path:last-child {
+    animation: caret 0.95s steps(2, end) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .bar {
+    column-gap: 25px;
+  }
+  .bar nav {
+    gap: clamp(14px, 2.2vw, 20px);
+    font-size: 14px;
+  }
+}
+@media (max-width: 950px) {
+  .open-terminal {
+    margin-inline: -3px -7px;
+  }
+}
+@media (max-width: 760px) {
+  .open-terminal {
+    margin-inline: 0 -7px;
+  }
+  .bar {
+    gap: 9px;
+  }
+}
+@media (max-width: 368px) {
+  .bar .belt {
+    width: 58px;
+  }
+  .dial::after {
+    display: none;
+  }
+  .dial {
+    gap: 6px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .open-terminal {
+    margin-right: -3px;
+  }
+}
+
+.airspace {
+  --hull: #203445;
+  --rotor: #233b4d;
+  --lamp: #ffc075;
+}
+[data-night="true"] .airspace {
+  --hull: #061524;
+  --rotor: #9eb6d0;
+  --lamp: #fff3ce;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    animation: patrol var(--pace) ease-in-out var(--phase) infinite alternate;
+  }
+  .hovercraft {
+    animation: hovercraft 4.7s ease-in-out var(--phase) infinite alternate;
+  }
+  .shaft {
+    animation: sweep 6.5s ease-in-out var(--phase) infinite alternate;
+  }
+  @keyframes patrol {
+    from {
+      transform: translateX(calc(var(--distance, var(--drift)) * -0.66));
+    }
+    to {
+      transform: translateX(var(--distance, var(--drift)));
+    }
+  }
+  @keyframes hovercraft {
+    from {
+      transform: translateY(-7px) rotate(-3deg);
+    }
+    to {
+      transform: translateY(6px) rotate(3deg);
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: rotate(-24deg);
+      opacity: 0.64;
+    }
+    47% {
+      opacity: 1;
+    }
+    to {
+      transform: rotate(27deg);
+      opacity: 0.82;
+    }
+  }
+}

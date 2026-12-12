@@ -30,12 +30,16 @@ const tracks = [
   },
 ];
 const TuneIn = createContext({ open: () => {}, dock: null as React.ReactNode });
+export function useRadio() {
+  return useContext(TuneIn);
+}
+
 export function MusicDock() {
-  return useContext(TuneIn).dock;
+  return useRadio().dock;
 }
 
 export function RadioLink() {
-  const { open } = useContext(TuneIn);
+  const { open } = useRadio();
   return (
     <button className="text-link" onClick={open}>
       {tracks[0].title} · {tracks[0].artist}{" "}
