@@ -1,3 +1,4 @@
+import SkySwitch from "./SkySwitch";
 // A panorama of the East Bay. Keep the lights stable across server and client renders.
 function blocks(
   start: number,
@@ -23,6 +24,7 @@ function blocks(
             return light > 9 ? null : (
               <rect
                 key={n}
+                className={light === 2 ? "window-lit" : undefined}
                 x={3 + (n % cols) * 5}
                 y={3 + Math.floor(n / cols) * 5}
                 width="2.5"
@@ -41,13 +43,24 @@ function blocks(
 
 export default function CityScene() {
   return (
-    <div className="panorama" aria-hidden="true">
+    <SkySwitch>
       <svg
+        aria-hidden="true"
         viewBox="0 0 1200 120"
         preserveAspectRatio="xMidYMax slice"
         fill="none"
       >
         <defs>
+          <linearGradient id="sunset" x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="#29172d" stopOpacity="0" />
+            <stop offset=".35" stopColor="#884b56" stopOpacity=".7" />
+            <stop offset=".72" stopColor="#f18d52" />
+            <stop offset="1" stopColor="#f7ba60" />
+          </linearGradient>
+          <radialGradient id="sunlight">
+            <stop stopColor="#ffc873" stopOpacity=".95" />
+            <stop offset="1" stopColor="#ff6f43" stopOpacity="0" />
+          </radialGradient>
           <linearGradient id="haze" x1="0" x2="0" y1="0" y2="1">
             <stop stopColor="#309362" stopOpacity="0" />
             <stop offset=".78" stopColor="#309362" stopOpacity=".2" />
@@ -72,34 +85,70 @@ export default function CityScene() {
           </g>
         </defs>
         <path fill="url(#haze)" d="M0 10h1200v111H0z" />
+        <g className="daylight">
+          <rect width="1200" height="94" fill="url(#sunset)" />
+          <ellipse
+            cx="1014"
+            cy="56"
+            rx="184"
+            ry="48"
+            fill="url(#sunlight)"
+            className="gold-disc"
+          />
+          <circle
+            cx="1014"
+            cy="39"
+            r="22"
+            fill="#ffde97"
+            className="gold-disc"
+          />
+          <path
+            d="M933 40h176m-214 6h87m-43-19h57m22 6h50"
+            stroke="#ffb566"
+            strokeWidth="1.6"
+            opacity=".6"
+            className="gold-disc"
+          />
+        </g>
         <path
           fill="#0c221c"
+          className="far-hill"
           d="M0 79 50 70 71 73 160 60 177 62 202 58 248 65 270 66 296 61 350 68 402 62 444 64 492 55 520 57 580 45 609 43 640 54 685 43 737 35 799 46 856 41 905 50 976 39 1041 61 1122 52 1200 40V94H0z"
         />
         <path
           fill="#103226"
+          className="near-hill"
           d="M0 81 88 74 213 70 314 77 411 70 438 71 496 66 578 61 610 66 662 55 765 60 808 54 860 65 914 50 943 48 989 54 1048 51 1145 66 1200 52V94H0z"
         />
-        <g fill="#79b99a">
-          {Array.from({ length: 84 }, (_, i) => (
-            <rect
-              key={i}
-              x={(i * 71) % 1200}
-              y={1 + ((i * 47) % 63)}
-              width={i % 3 === 0 ? 1.7 : 1}
-              height="1"
-              opacity={0.2 + 0.14 * (i % 5)}
-            />
-          ))}
+        <g className="after-dark">
+          <g fill="#79b99a">
+            {Array.from({ length: 84 }, (_, i) => (
+              <rect
+                key={i}
+                x={(i * 71) % 1200}
+                y={1 + ((i * 47) % 63)}
+                width={i % 3 === 0 ? 1.7 : 1}
+                height="1"
+                opacity={0.2 + 0.14 * (i % 5)}
+              />
+            ))}
+          </g>
+          <use href="#star" x="194" y="25" />
+          <use href="#star" x="485" y="37" />
+          <use href="#star" x="838" y="15" />
+          <use href="#star" x="1125" y="31" />
+          <path
+            className="moon"
+            d="M1009 10a12 12 0 1 0 13 16 13 13 0 0 1-13-16Z"
+            fill="#b2ecc2"
+          />
+          <path
+            d="M260 6l22 6"
+            stroke="#baf9ce"
+            strokeWidth="1.25"
+            className="meteor"
+          />
         </g>
-        <use href="#star" x="194" y="25" />
-        <use href="#star" x="485" y="37" />
-        <use href="#star" x="838" y="15" />
-        <use href="#star" x="1125" y="31" />
-        <path
-          d="M1009 10a12 12 0 1 0 13 16 13 13 0 0 1-13-16Z"
-          fill="#b2ecc2"
-        />
         <g stroke="#62ae85" strokeWidth="1.2">
           <path d="M0 62Q58 60 122 23Q249 95 376 23Q440 62 525 69" />
           <path d="M0 67h400l143 5" strokeWidth="3" />
@@ -166,7 +215,12 @@ export default function CityScene() {
           "#0a251d",
         )}
         {blocks(1060, [12, 17, 16, 35, 22, 25, 42, 16], 19, "#0a221b")}
-        <path fill="#0b1715" stroke="#29694d" d="M0 94h1200v27H0z" />
+        <path
+          className="bay"
+          fill="#0b1715"
+          stroke="#29694d"
+          d="M0 94h1200v27H0z"
+        />
         {Array.from({ length: 185 }, (_, i) => (
           <rect
             key={i}
@@ -174,11 +228,17 @@ export default function CityScene() {
             y={95 + ((i * 17) % 23)}
             width={2 + (i % 14)}
             height="1"
+            className="ripple"
             fill="#69da96"
             opacity={0.08 + 0.09 * (i % 4)}
           />
         ))}
         <g className="ferry">
+          <path
+            d="M238 106h49m-27 3h28m-63 0h22"
+            stroke="#91cfa9"
+            opacity=".35"
+          />
           <path d="M277 100h50l-6 6h-38z" fill="#398362" />
           <path d="M284 99v-5h31v5m-23-6v-4h15v4" fill="#52976c" />
           <path
@@ -189,6 +249,6 @@ export default function CityScene() {
           />
         </g>
       </svg>
-    </div>
+    </SkySwitch>
   );
 }

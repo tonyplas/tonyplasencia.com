@@ -351,8 +351,8 @@ p {
   margin: 24px 0 0;
   overflow: hidden;
 }
-.panorama svg {
-  height: clamp(100px, 9.1vw, 162px);
+.sky-switch > svg {
+  height: max(100px, 10vw);
   width: 100%;
   display: block;
 }
@@ -360,7 +360,7 @@ p {
   animation: travel 12s infinite linear alternate;
 }
 .ferry {
-  animation: travel 22s infinite ease-in-out alternate;
+  animation: cross-bay 66s linear infinite;
 }
 @keyframes travel {
   to {
@@ -1087,7 +1087,7 @@ a:hover .arrow {
   .panorama {
     margin-top: 15px;
   }
-  .panorama svg {
+  .sky-switch > svg {
     height: auto;
     aspect-ratio: 6.4/1.1;
   }
@@ -1320,5 +1320,302 @@ a:hover .arrow {
 @media (min-width: 761px) {
   .hello p {
     text-wrap: pretty;
+  }
+}
+
+.panorama {
+  position: relative;
+}
+.sky-switch {
+  width: 100%;
+  display: block;
+  cursor: pointer;
+}
+.sky-switch:focus-visible {
+  outline-offset: -3px;
+}
+.pause-sky {
+  position: absolute;
+  right: 1.6%;
+  bottom: 4%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #cfedde;
+}
+.pause-sky svg {
+  width: 26px;
+  height: 26px;
+  background: #0d1714bd;
+  border: 1px solid #7ea1926e;
+  border-radius: 50%;
+  padding: 6px;
+}
+.sky-hint {
+  position: absolute;
+  right: 3%;
+  top: 8%;
+  opacity: 0;
+  font: 11px var(--mono);
+  color: #e5eedc;
+  transition: opacity 0.3s;
+}
+.sky-switch:is(:hover, :focus-visible) .sky-hint {
+  opacity: 1;
+}
+.daylight,
+.after-dark,
+.gold-disc,
+.moon,
+.far-hill,
+.near-hill,
+.bay,
+.ripple,
+.window-lit {
+  transition: fill 1.25s, opacity 1.25s, transform 1.25s;
+}
+.daylight {
+  opacity: 0;
+}
+.gold-disc {
+  transform: translateY(35px);
+}
+.moon {
+  filter: drop-shadow(0 0 7px #a0ffaf88);
+}
+.window-lit:nth-child(3n) {
+  animation: light 8s infinite alternate;
+}
+.window-lit:nth-child(5n) {
+  animation: light 10s -5s infinite alternate;
+}
+.meteor {
+  animation: meteor 13s 1s infinite;
+  opacity: 0;
+}
+.ferry {
+  will-change: transform;
+}
+@keyframes light {
+  0%,
+  34% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0.15;
+  }
+}
+@keyframes meteor {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  2% {
+    opacity: 1;
+  }
+  7%,
+  100% {
+    opacity: 0;
+    transform: translate(145px, 36px);
+  }
+}
+@keyframes cross-bay {
+  0% {
+    transform: translateX(15px);
+  }
+  70% {
+    transform: translateX(939px);
+  }
+  70.01% {
+    transform: translateX(-381px);
+  }
+  100% {
+    transform: translateX(15px);
+  }
+}
+[data-golden="true"] .daylight {
+  opacity: 1;
+}
+[data-golden="true"] .after-dark {
+  opacity: 0;
+}
+[data-golden="true"] .moon {
+  transform: translateY(-37px);
+}
+[data-golden="true"] .gold-disc {
+  transform: translateY(0);
+}
+[data-golden="true"] .far-hill {
+  fill: #693f45;
+}
+[data-golden="true"] .near-hill {
+  fill: #362f36;
+}
+[data-golden="true"] .bay {
+  fill: #2b2526;
+}
+[data-golden="true"] .ripple {
+  fill: #ffb165;
+}
+[data-golden="true"] .window-lit {
+  fill: #f7b668;
+}
+[data-golden="true"] .sky-switch > svg {
+  filter: sepia(0.32);
+}
+.sky-switch > svg {
+  transition: filter 1s;
+}
+.panorama[data-still="true"] * {
+  animation-play-state: paused !important;
+  transition: none;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 1000px) {
+  .sky-hint {
+    display: none;
+  }
+  .pause-sky {
+    right: 0;
+    bottom: 0;
+  }
+  .moon,
+  .gold-disc {
+    translate: -169px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pause-sky {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cursor {
+    animation: cursor 1.3s steps(1) 4;
+  }
+  @keyframes cursor {
+    65% {
+      opacity: 0.15;
+    }
+  }
+  .car,
+  .shutter,
+  .beam,
+  .cascade g path,
+  .ad-video-pipeline g rect {
+    transition:
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.4s;
+  }
+  .beam {
+    opacity: 0;
+  }
+  .shutter {
+    transform: scaleY(0.86);
+  }
+  :is(.project:hover, .project:focus-visible, .experiment) .car {
+    transform: translateX(96px);
+    transition-delay: 0.25s;
+  }
+  :is(.project:hover, .project:focus-visible, .experiment) .shutter {
+    transform: scaleY(0.08);
+  }
+  :is(.project:hover, .project:focus-visible, .experiment) .beam {
+    opacity: 0.42;
+  }
+  :is(.project:hover, .project:focus-visible, .experiment) .orbits {
+    animation: satellites 6s linear infinite;
+  }
+  :is(.project:hover, .project:focus-visible, .experiment) .core {
+    animation: shine 2s ease-in-out infinite alternate;
+  }
+  @keyframes satellites {
+    from {
+      transform: scaleY(0.21) rotate(0) scaleY(4.762);
+    }
+    to {
+      transform: scaleY(0.21) rotate(360deg) scaleY(4.762);
+    }
+  }
+  :is(.project:hover, .project:focus-visible, .experiment) .orbits circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: satellites 6s linear infinite reverse;
+  }
+  @keyframes shine {
+    to {
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 4px #78e5fe);
+    }
+  }
+  :is(.project:hover, .project:focus-visible) .cascade g path {
+    transform: translateY(calc((var(--row) - 5) * 3px));
+  }
+  :is(.project:hover, .project:focus-visible) .call-your-clanker g path {
+    animation: voices 0.48s ease-in-out infinite alternate;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  @keyframes voices {
+    to {
+      transform: scaleY(0.25);
+    }
+  }
+  :is(.project:hover, .project:focus-visible)
+    .character-studio
+    g
+    g:nth-child(2) {
+    animation: hop 0.75s ease-in-out infinite alternate;
+  }
+  @keyframes hop {
+    to {
+      translate: 0 -17px;
+    }
+  }
+  :is(.project:hover, .project:focus-visible) .playbook path:last-child {
+    stroke-dasharray: 365;
+    animation: trace 1s ease-out;
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 365;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  :is(.project:hover, .project:focus-visible)
+    .ad-video-pipeline
+    rect:first-child {
+    transform: translateX(-40px);
+  }
+  :is(.project:hover, .project:focus-visible)
+    .ad-video-pipeline
+    rect:nth-child(2) {
+    transform: translateX(-20px);
+  }
+  .experiment .car {
+    animation: arrive 1.8s both;
+  }
+  .experiment .shutter {
+    animation: raise 0.7s both;
+  }
+  @keyframes arrive {
+    0%,
+    25% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(96px);
+    }
+  }
+  @keyframes raise {
+    from {
+      transform: scaleY(1);
+    }
+    to {
+      transform: scaleY(0.08);
+    }
   }
 }

@@ -86,6 +86,17 @@ function Garage() {
             stroke="#09201e"
             strokeWidth="2"
           />
+          <g className="shutter">
+            <rect width="100" height="42" fill="#25473f" />
+            {[0, 7, 14, 21, 28, 35, 42].map((y) => (
+              <path
+                key={y}
+                d={"M0 " + y + "h100"}
+                stroke="#142f29"
+                strokeWidth="2"
+              />
+            ))}
+          </g>
         </g>
       ))}
       <path
@@ -95,20 +106,23 @@ function Garage() {
         d="M226 151v-35h26v35z"
       />
       <path d="M231 121h16v12h-16Z" fill="#a98e52" />
-      <path
-        fill="#80ba9b"
-        d="M141 157v-15l7-6h13l14-13h43l19 13 21 3 5 7v11z"
-      />
-      <path d="M168 136l11-10h16v10zm31 0v-10h16l15 10z" fill="#163632" />
-      <path d="M140 151h122" stroke="#285646" strokeWidth="3" />
-      <path d="M142 143h9" stroke="#fa8955" strokeWidth="5" />
-      <path d="M251 144h10" stroke="#fff3c9" strokeWidth="5" />
-      {[165, 239].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy="155" r="10" fill="#050e0d" />
-          <circle cx={x} cy="155" r="5" fill="#749081" />
-        </g>
-      ))}
+      <g className="car">
+        <path className="beam" d="M260 143l75 12-74 3z" fill="#fbd891" />
+        <path
+          fill="#80ba9b"
+          d="M141 157v-15l7-6h13l14-13h43l19 13 21 3 5 7v11z"
+        />
+        <path d="M168 136l11-10h16v10zm31 0v-10h16l15 10z" fill="#163632" />
+        <path d="M140 151h122" stroke="#285646" strokeWidth="3" />
+        <path d="M142 143h9" stroke="#fa8955" strokeWidth="5" />
+        <path d="M251 144h10" stroke="#fff3c9" strokeWidth="5" />
+        {[165, 239].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="155" r="10" fill="#050e0d" />
+            <circle cx={x} cy="155" r="5" fill="#749081" />
+          </g>
+        ))}
+      </g>
       <path
         d="M74 150V50h-9m346 100V17h-8m8 12h16m-16 13h23m-28-13h-9M0 40Q22 63 74 50M411 29Q440 44 480 37"
         stroke="#071715"
@@ -142,9 +156,12 @@ export function ProjectArt({ slug }: { slug: Project["slug"] }) {
           ))}
           <ellipse rx="153" ry="28" opacity=".68" />
           <ellipse rx="179" ry="39" opacity=".3" />
-          <circle cx="124" cy="-16" r="5" fill="currentColor" />
-          <circle cx="-159" cy="18" r="2.5" fill="currentColor" />
+          <g className="orbits">
+            <circle cx="124" cy="-16" r="5" fill="currentColor" />
+            <circle cx="-159" cy="18" r="2.5" fill="currentColor" />
+          </g>
           <path
+            className="core"
             fill="currentColor"
             d="M0-39Q3-3 31 0 3 3 0 39-3 3-31 0-3-3 0-39Z"
           />
@@ -155,6 +172,7 @@ export function ProjectArt({ slug }: { slug: Project["slug"] }) {
           {Array.from({ length: 10 }, (_, i) => (
             <path
               key={i}
+              style={{ "--row": i } as React.CSSProperties}
               d={"M0 " + (i * 11 - 33) + "l92 33-92 33-92-33Z"}
               fill="#112429"
               opacity={1 - i * 0.066}
@@ -196,6 +214,7 @@ export function ProjectArt({ slug }: { slug: Project["slug"] }) {
             return (
               <path
                 key={i}
+                style={{ animationDelay: -(i % 9) * 0.12 + "s" }}
                 d={"M" + (i * 5 + 87) + " " + (95 - h / 2) + "v" + h}
               />
             );
