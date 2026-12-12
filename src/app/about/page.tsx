@@ -95,9 +95,7 @@ export default function About() {
         </p>
 
         <p>
-          Outside of work I&apos;m usually training, reading about history and markets, or
-          watching Bluey with my chihuahua <span className="text-accent">Zoey</span>.
-          She&apos;s the real one.
+          Outside of work, I&apos;m usually training or reading about history and markets.
         </p>
 
         <p>
