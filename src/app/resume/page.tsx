@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 
 interface Highlight {
   label: string;
-  detail: string;
+  detail: React.ReactNode;
 }
 
 interface TimelineItem {
@@ -25,11 +25,25 @@ const experience: TimelineItem[] = [
     company: "MoonPay",
     url: "https://www.moonpay.com",
     description:
-      "Joined MoonPay with my cofounder following a strategic transaction involving Griffain's team and technology. Lead GTM across MoonPay Labs initiatives spanning AI agents, developer products, consumer apps, and new financial infrastructure, including multiple 0-to-1 launches.",
+      "I joined MoonPay with my cofounder after building Griffain. I lead go-to-market at MoonPay Labs across AI agents, developer tools, and consumer apps.",
     highlights: [
-      { label: "Paybox", detail: "370K users · 11.4M X views · #1 Finance app on iOS" },
-      { label: "Moongate", detail: "300% revenue growth · $500K revenue" },
-      { label: "MoonAgents", detail: "40K installs · $1M+ transaction volume" },
+      {
+        label: "PayBox",
+        detail: (
+          <>
+            I worked with the PayBox team to bring payments to AI assistants like ChatGPT and Claude.{" "}
+            <a
+              href="https://x.com/moonpay/status/2124527657706492252"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline underline-offset-2"
+            >
+              MoonPay reported
+            </a>{" "}
+            that more than 575,000 people used PayBox in its first 100 days.
+          </>
+        ),
+      },
     ],
   },
   {
@@ -118,7 +132,7 @@ export default function Resume() {
               {item.highlights && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
                   {item.highlights.map((highlight) => (
-                    <div key={highlight.label} className="border border-surface-border bg-surface/30 p-4">
+                    <div key={highlight.label} className="border border-surface-border bg-surface/30 p-4 only:col-span-full">
                       <div className="text-xs text-accent font-mono mb-2">{highlight.label}</div>
                       <div className="text-xs text-body leading-relaxed">{highlight.detail}</div>
                     </div>
