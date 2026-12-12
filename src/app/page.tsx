@@ -1,33 +1,13 @@
 import Link from "next/link";
 import { Oakland, Portrait } from "@/components/Profile";
 import { RadioLink } from "@/components/MusicDock";
+import Journey from "@/components/Journey";
 import CityScene from "@/components/CityScene";
 import { ProjectCard } from "@/components/ProjectArt";
 import { projects } from "@/lib/projects";
 import { getPost } from "@/lib/blog";
 
 export const metadata = { alternates: { canonical: "/" } };
-const work = [
-  [
-    "MoonPay Labs",
-    "Head of GTM",
-    "moonpay",
-    "M20 16A9 9 0 1 1 10 3a9 9 0 0 0 10 13ZM17 3v6m-3-3h6",
-  ],
-  [
-    "Underdog Protocol",
-    "$1M peak ARR",
-    "underdog",
-    "M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
-  ],
-  [
-    "Griffain",
-    "80K signed-in users",
-    "griffain",
-    "M9 3H4v5M15 3h5v5M4 16v5h5M20 16v5h-5M8 10v4m8-4v4",
-  ],
-];
-
 export default function Home() {
   return (
     <>
@@ -41,16 +21,15 @@ export default function Home() {
             Head of GTM at <Link href="/resume#moonpay">MoonPay Labs</Link>.
           </p>
           <p>
-            I co-founded Griffain and Underdog Protocol. Now I’m building an AI
-            assistant for{" "}
-            <Link href="/projects/dads-shop">my dad’s auto shop</Link>.
+            I co-founded Griffain and Underdog Protocol. Right now, I’m giving
+            agents access to the operating system for value movement.
           </p>
           <div className="actions">
-            <Link href="/projects" className="cta">
-              Explore the Lab <span>→</span>
-            </Link>
-            <Link href="/about" className="plain">
-              More about me <span className="arrow" aria-hidden="true" />
+            <a href="#story" className="cta">
+              My story <span aria-hidden="true">↓</span>
+            </a>
+            <Link href="/projects" className="plain">
+              Explore the Lab <span className="arrow" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -58,27 +37,7 @@ export default function Home() {
       </section>
       <CityScene />
       <div className="wrap">
-        <nav aria-label="Selected work" className="achievements">
-          {work.map(([name, metric, id, d]) => (
-            <Link key={name} href={"/resume#" + id}>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.65"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d={d} />
-              </svg>
-              <div>
-                <strong>{name}</strong>
-                <span>{metric}</span>
-              </div>
-              <span className="arrow" aria-hidden="true" />
-            </Link>
-          ))}
-        </nav>
+        <Journey />
         <section className="section">
           <div className="section-top">
             <h2>
@@ -125,10 +84,10 @@ export default function Home() {
             </p>
           </div>
           <dl>
-            <dt>Building</dt>
+            <dt>Working on</dt>
             <dd>
-              <Link href="/projects/dads-shop">
-                An AI assistant for my dad’s auto shop{" "}
+              <Link href="/resume#moonpay">
+                Giving agents access to the operating system for value movement{" "}
                 <span className="arrow" aria-hidden="true" />
               </Link>
             </dd>

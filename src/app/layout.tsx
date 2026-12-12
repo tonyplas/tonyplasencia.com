@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+import Signature from "@/components/Signature";
 import Nav from "@/components/Nav";
 import { LightProvider } from "@/components/SkySwitch";
 import { RadioProvider } from "@/components/MusicDock";
@@ -17,7 +18,7 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 const description =
-  "Head of GTM at MoonPay Labs and co-founder of Griffain and Underdog Protocol. Based in Oakland, I write about agency, distribution, and ownership.";
+  "Head of GTM at MoonPay Labs, giving agents access to the operating system for value movement. Co-founder of Griffain and Underdog Protocol. Based in Oakland.";
 export const metadata: Metadata = {
   title: { default: "Tony Plasencia", template: "%s | Tony Plasencia" },
   description,
@@ -63,7 +64,7 @@ export default function RootLayout({
                   className="brand"
                   aria-label="Tony Plasencia home"
                 >
-                  TP<span>.</span>
+                  <Signature />
                 </Link>
                 <span>© {new Date().getFullYear()} Tony Plasencia</span>
                 <Link href="/links">

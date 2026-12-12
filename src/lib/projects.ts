@@ -2,9 +2,9 @@ export const projects = [
   {
     slug: "dads-shop",
     name: "Dad’s Shop",
-    status: "In progress",
+    status: "Concept",
     summary: "Can my dad book the next repair while he’s under a car?",
-    idea: "A missed call can mean a lost job. I’m exploring a way to follow up by text, collect the car details, and propose a time while the mechanic keeps working.",
+    idea: "What if a missed call at my dad’s shop could turn into a booking while he’s still under the car? This concept shows how a text exchange could collect the car details and find an open bay.",
     lesson:
       "A free hour on a calendar tells you very little about whether the right bay is open. The booking has to fit the shop.",
   },

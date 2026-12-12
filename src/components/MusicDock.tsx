@@ -4,6 +4,21 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const tracks = [
   {
+    title: "Isis",
+    artist: "Hot Natured feat. The Egyptian Lover",
+    slug: "isis-feat-the-egyptian-lover/924570848?i=924570882",
+  },
+  {
+    title: "Reckless (With Your Love)",
+    artist: "Azari & III",
+    slug: "reckless-with-your-love/1125557557?i=1125557652",
+  },
+  {
+    title: "Impulse",
+    artist: "Rooléh",
+    slug: "impulse/1822985611?i=1822985615",
+  },
+  {
     title: "Forward Motion",
     artist: "Hot Natured feat. Ali Love",
     slug: "forward-motion-feat-ali-love/1708557516?i=1708557524",
@@ -107,7 +122,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
             }
           />
         )}
-        <div className="station-label micro">Track history</div>
+        <div className="station-label micro">Tony’s picks</div>
         {tracks.map((t, n) => (
           <button
             key={t.slug}
@@ -115,12 +130,26 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
             onClick={() => setIdx(n)}
             aria-pressed={n === idx}
           >
+            <span className="rank" aria-hidden="true">
+              {String(n + 1).padStart(2, "0")}
+            </span>
             <span className="disc" aria-hidden="true" />
             <span>
               <strong>{t.title}</strong>
               <small>{t.artist}</small>
             </span>
-            <span aria-hidden="true">{n === idx ? "●" : "▷"}</span>
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeLinejoin="round"
+              strokeWidth="1.4"
+            >
+              <path d={n === idx ? "m2 8 4 4 8-9" : "M4 2l9 6-9 6z"} />
+            </svg>
           </button>
         ))}
         <a

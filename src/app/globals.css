@@ -134,13 +134,48 @@ nav,
   column-gap: clamp(25px, 4vw, 52px);
 }
 .brand {
-  font: italic 400 44px/1 var(--serif);
-  letter-spacing: -0.062em;
   justify-self: start;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
 }
-.brand span {
-  color: var(--orange);
-  margin-left: 0.025em;
+.signature {
+  width: 127px;
+  overflow: visible;
+}
+.mast .pen {
+  stroke-dasharray: 1;
+  animation: autograph 0.26s ease-out backwards;
+}
+.mast .stem-t {
+  animation-delay: 0.19s;
+}
+.mast .first-name {
+  animation-duration: 0.68s;
+  animation-delay: 0.4s;
+  animation-timing-function: linear;
+}
+.mast .stem-p {
+  animation-delay: 1.04s;
+}
+.mast .loop-p {
+  animation-delay: 1.23s;
+  animation-duration: 0.4s;
+}
+.mast .flourish {
+  animation-delay: 1.66s;
+  animation-duration: 0.36s;
+}
+@keyframes autograph {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.foot .signature {
+  width: 102px;
 }
 .tools,
 .light-switch,
@@ -286,6 +321,9 @@ p {
 .location span + span {
   margin-left: 0.12em;
 }
+#story {
+  scroll-margin-top: 12px;
+}
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 32%;
@@ -308,7 +346,7 @@ p {
 .hello p {
   font-size: clamp(17px, 1.41vw, 19px);
   line-height: 1.6;
-  max-width: 41ch;
+  max-width: 50ch;
   letter-spacing: -0.017em;
 }
 .hello .role {
@@ -321,12 +359,6 @@ p {
 }
 .hello .role a {
   color: var(--accent);
-}
-.hello p:not(.role) a {
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: color-mix(in srgb, currentColor 33%, transparent);
 }
 .hello p a:hover,
 .section-top a:hover,
@@ -458,44 +490,6 @@ p {
   }
 }
 
-.achievements {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 30px 0;
-  border-bottom: 1px solid var(--surface-border);
-}
-.achievements a {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  padding: 4px 8%;
-  border-left: 1px solid var(--surface-border);
-}
-.achievements a:first-child {
-  padding-left: 0;
-  border: 0;
-}
-.achievements a:last-child {
-  padding-right: 0;
-}
-.achievements a div {
-  display: grid;
-  gap: 4px;
-}
-.achievements a > svg {
-  width: 27px;
-  flex-shrink: 0;
-  color: var(--foreground);
-}
-.achievements strong {
-  font: 570 17px var(--sans);
-  letter-spacing: -0.035em;
-}
-.achievements a div span {
-  color: var(--muted);
-  font-size: 15px;
-}
-.achievements .arrow,
 .line-link .arrow {
   margin-left: auto;
   font: 18px var(--mono);
@@ -964,8 +958,13 @@ button:hover .arrow {
 .song:focus-visible {
   outline-offset: -3px;
 }
-.song span:last-child {
+.song svg {
   margin-left: auto;
+  flex: none;
+}
+.song .rank {
+  font: 11px var(--mono);
+  color: var(--muted);
 }
 .eq {
   display: flex;
@@ -1004,7 +1003,8 @@ button:hover .arrow {
   font-size: 11px;
 }
 .song {
-  padding: 8px 16px;
+  gap: 11px;
+  padding: 9px 16px;
   font-size: 14px;
 }
 .song small {
@@ -1014,6 +1014,22 @@ button:hover .arrow {
 }
 .song[aria-pressed="true"] {
   color: var(--accent);
+  background: color-mix(in srgb, var(--orange) 7%, transparent);
+}
+.song[aria-pressed="true"] .rank {
+  color: inherit;
+}
+.song:nth-of-type(1) {
+  --label: #ff8a4e;
+}
+.song:nth-of-type(2) {
+  --label: #f5c679;
+}
+.song:nth-of-type(3) {
+  --label: #b09adc;
+}
+.song:nth-of-type(4) {
+  --label: #84cdca;
 }
 .disc {
   width: 35px;
@@ -1022,7 +1038,7 @@ button:hover .arrow {
   background: radial-gradient(
     circle,
     #08110e 5%,
-    #97d6ac 6% 28%,
+    var(--label, #97d6ac) 6% 28%,
     #030605 29% 35%,
     #3e5248 36% 40%,
     #010503 41% 55%,
@@ -1104,6 +1120,9 @@ button:hover .arrow {
   }
 }
 @media (min-width: 761px) and (max-width: 950px) {
+  .signature {
+    width: 100px;
+  }
   .bar nav {
     gap: 18px;
     font-size: 14px;
@@ -1113,16 +1132,6 @@ button:hover .arrow {
   }
 }
 @media (max-width: 930px) {
-  .achievements a {
-    padding: 0 5%;
-    gap: 10px;
-  }
-  .achievements strong {
-    font-size: 14px;
-  }
-  .achievements a > svg {
-    width: 22px;
-  }
   .shelf {
     gap: 25px;
   }
@@ -1138,6 +1147,9 @@ button:hover .arrow {
   }
 }
 @media (max-width: 760px) {
+  html {
+    scroll-padding-top: 80px;
+  }
   .wrap {
     width: 89%;
   }
@@ -1160,8 +1172,11 @@ button:hover .arrow {
   .light-switch {
     margin-right: -7px;
   }
-  .brand {
-    font-size: 37px;
+  .signature {
+    width: clamp(79px, 24vw, 110px);
+  }
+  .foot .signature {
+    width: 67px;
   }
   #menu {
     display: grid;
@@ -1248,29 +1263,6 @@ button:hover .arrow {
   }
   .actions span {
     font-size: 17px;
-  }
-  .achievements {
-    grid-template-columns: 1fr;
-    padding: 0;
-  }
-  .achievements a,
-  .achievements a:first-child {
-    padding: 17px 0;
-    gap: 13px;
-    border: 0;
-  }
-  .achievements a + a {
-    border-top: 1px solid var(--surface-border);
-  }
-  .achievements a div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex: 1;
-    flex-wrap: wrap;
-  }
-  .achievements a div span {
-    font-size: 13px;
   }
   .section {
     margin: 48px auto;
@@ -1396,16 +1388,6 @@ button:hover .arrow {
   .cta {
     gap: 6px;
     padding: 12px;
-  }
-  .achievements a div span {
-    font-size: 12px;
-  }
-  .achievements strong {
-    font-size: 13px;
-  }
-  .achievements a,
-  .achievements a:first-child {
-    gap: 9px;
   }
   .socials {
     gap: 2px;
