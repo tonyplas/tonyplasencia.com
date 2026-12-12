@@ -52,9 +52,9 @@ export default function About() {
             us have.
           </p>
           <p>
-            At Uber, I helped people sign up to drive. All of a sudden, I could
-            see how a piece of software changed what somebody could do with
-            their car and a free afternoon.
+            At Uber, I built sales playbooks to onboard drivers across the West
+            Coast. All of a sudden, I could see how a piece of software changed
+            what somebody could do with their car and a free afternoon.
           </p>
           <Link href="/blog/agency" className="text-link">
             How that question followed me into AI →
@@ -73,8 +73,8 @@ export default function About() {
         <p className="intro">
           I’m interested in defense technology. When I studied Foucault in
           college, I kept coming back to the power of a watchtower that could be
-          empty. I put seven drones over Oakland on this site to ask the same
-          question about my own neighborhood.
+          empty. Flying over Oakland on this site puts you in that tower. What
+          changes for the people on the street below?
         </p>
         <Link className="text-link" href="/blog/who-gets-to-search-yesterday">
           Read the first Panopticon essay →

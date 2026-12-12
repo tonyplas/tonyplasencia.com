@@ -3,48 +3,48 @@ export const chapters = [
     company: "Uber",
     year: "2016",
     scene: "car",
-    title: "A car and a free afternoon.",
+    title: "The West Coast playbook.",
     story:
-      "At Uber, I helped more than a thousand people sign up to drive in San Francisco. I kept thinking about what had changed for each driver. They already had a car and a free afternoon. Now they could find the person who needed a ride.",
+      "I built the sales playbooks our teams used to onboard drivers across the West Coast.",
   },
   {
     company: "Ritual.co",
     year: "2018",
     scene: "cafe",
-    title: "The lunch rush.",
+    title: "More people through the door.",
     story:
-      "At Ritual.co, I worked with restaurants in San Francisco and helped launch Oakland and San Jose. I learned to see the lunch rush from both sides of the counter. You want to skip the line. The cook still has to make every sandwich in it.",
+      "I helped San Francisco restaurants grow their in-store traffic and helped launch Ritual in Oakland and San Jose.",
   },
   {
     company: "Setter",
     year: "2020",
     scene: "house",
-    title: "Before the roof leaks.",
+    title: "The future of homeownership.",
     story:
-      "At Setter, I sold home services. I started wondering who else had a reason to keep a roof from leaking. That led me to Nationwide and American Family. Could we offer homeowners maintenance through the people who insured their homes?",
+      "I helped homeowners manage repairs and maintenance. I also explored a different model for homeownership. Could insurers help prevent damage before a homeowner ever filed a claim?",
   },
   {
     company: "Underdog Protocol",
     year: "2021",
     scene: "cards",
-    title: "One API call.",
+    title: "Digital assets for developers.",
     story:
-      "My cofounder and I built Underdog Protocol so developers could create and send digital assets on Solana with an API call. At our peak, we reached $1M in annual recurring revenue. There was still a catch. You had to know how to code.",
+      "I co-founded Underdog Protocol. We built an API so developers could create and send digital assets on Solana, and I brought it to market.",
   },
   {
     company: "Griffain",
     year: "2024",
     scene: "terminal",
-    title: "What if you could just ask?",
+    title: "Trading in plain English.",
     story:
-      "At Griffain, we wanted anyone to be able to type “Swap my SOL for USDC” and have an agent make the trade. We grew to 80,000 signed-in users. Once people could ask software to move their money, I started thinking about when it should say, “Are you sure?”",
+      "I co-founded Griffain. We made it possible to tell an AI agent what trade you wanted in plain English and have it execute on Solana.",
   },
   {
     company: "MoonPay Labs",
     year: "Now",
     scene: "moon",
-    title: "Who gets to say yes?",
+    title: "Giving agents access.",
     story:
-      "My cofounder and I joined MoonPay, where I’ve worked with the PayBox team to bring payments to AI assistants. I think about the difference between “Find me a flight” and “Book it.” I want an agent that knows exactly which one I asked for.",
+      "I’m Head of GTM at MoonPay Labs. I’m giving agents access to the operating system for value movement.",
   },
 ] as const;

@@ -1,6 +1,6 @@
 import { atStart, type pilot, visitKey, resumeKey } from "./pilot";
-import { places } from "./places";
-import { route, last, avenue } from "./route";
+import { places, nearestChapter } from "./places";
+import { route, last, tour } from "./route";
 
 // Browsers without a GPU get a recording of the same flight. All the
 // years, destinations, discovery links and reading transitions still work.
@@ -10,7 +10,15 @@ export function guided(
   report: (s: typeof atStart) => void,
 ): NonNullable<ReturnType<typeof pilot>> {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const state = { ...atStart, reduced: motion.matches };
+  const position = (at: number) => {
+    const p = tour(at);
+    return { x: p.cx, z: p.z, yaw: p.yaw };
+  };
+  const state = {
+    ...atStart,
+    position: position(-65),
+    reduced: motion.matches,
+  };
   const controller = new AbortController();
   const opts = { signal: controller.signal };
   let timer = 0;
@@ -68,7 +76,7 @@ export function guided(
       map: false,
       paused: false,
       auto: auto && stop < last && !state.reduced,
-      position: { x: avenue(z), z, yaw: 0 },
+      position: position(z),
     });
     if (!stop) video.currentTime = 0;
     visit(stop - 1);
@@ -85,11 +93,7 @@ export function guided(
       fly(p.stop);
       return;
     }
-    const stop = route.reduce(
-      (nearest, r, n) =>
-        Math.abs(p.z - r.at) < Math.abs(p.z - route[nearest].at) ? n : nearest,
-      0,
-    );
+    const stop = nearestChapter(p.x, p.z);
     Object.assign(state, {
       manual: true,
       map: false,

@@ -25,6 +25,7 @@ export const backdropFragment = `
 precision highp float;
 uniform vec4 lens; // aspect, focal length, yaw, pitch
 uniform vec3 eye;
+uniform sampler2D skyline;
 uniform vec4 clock; // time, roll, haze, free flight
 varying vec2 screen;
 ${noise}
@@ -38,6 +39,7 @@ attribute vec3 detail;
 uniform vec3 eye;
 uniform vec4 lens;
 uniform vec4 clock;
+uniform mat4 transform;
 uniform vec4 model;
 uniform vec4 shift;
 uniform float scale;
@@ -66,8 +68,8 @@ void main(){
     gl_PointSize=detail.x*scale;
   } else {
     if (detail.z==7.) {
-      float velocity=sign(p.x)*abs(detail.x);
-      p.z+=mod(clock.x*velocity+detail.y,510.);
+      float travel=mod(clock.x*detail.x+detail.y,555.);
+      p+=vec3(.81,-.0105,.586)*travel;
     }
     if (detail.z==8.) {
       p.xz=vec2(detail.x,detail.y)+rot(clock.x*.38)*(p.xz-vec2(detail.x,detail.y));
@@ -76,18 +78,14 @@ void main(){
     if(detail.z==12.) p.x+=mod(clock.x*detail.x+detail.y,795.)-398.;
     world=p;
     if(plane>=0.)p.y=plane*2.-p.y;
-    p -= eye;
-    p.xz = rot(lens.z)*p.xz;
     if(detail.z>8.9 && detail.z<10.) {
-      if(clock.w<.5 || plane>=0.)p.z=-500.;
-      p.x+=detail.x;
+      if(clock.w<.5 || plane>=0.){gl_Position=vec4(3.,3.,3.,1.);distanceZ=0.;return;}
+      p.xz+=vec2(cos(lens.z),-sin(lens.z))*detail.x;
       info=vec3(detail.z-9.+.125+detail.x/88.,detail.y,5.);
     }
-    p.yz = rot(-lens.w)*p.yz;
-    p.xy = rot(clock.y)*p.xy;
-    distanceZ = p.z;
-    gl_Position = vec4(p.x/lens.x*2.*lens.y, p.y*2.*lens.y, p.z*1.00152-1.,p.z);
-    gl_PointSize=clamp(abs(detail.x)*scale*100./max(5.,p.z),2.,scale*100.);
+    gl_Position=transform*vec4(p.x,p.y,-p.z,1.);
+    distanceZ=gl_Position.w;
+    gl_PointSize=clamp(abs(detail.x)*scale*134./max(5.,distanceZ),2.,scale*100.);
   }
 }`;
 export const fragment = `
@@ -101,6 +99,15 @@ varying float distanceZ;
 uniform vec4 clock;
 uniform vec3 eye;
 uniform sampler2D signs;
+uniform sampler2D ground;
+uniform sampler2D streets;
+uniform sampler2D downtown;
+vec3 aerial(vec2 uv){
+  vec2 detail=vec2((world.x+1300.)/3300.,(1550.-world.z)/2450.);
+  float edge=max(abs(detail.x-.5),abs(detail.y-.5));
+  if(edge>=.5)return texture2D(ground,uv).rgb;
+  return mix(texture2D(downtown,detail).rgb,texture2D(ground,uv).rgb,smoothstep(.46,.5,edge));
+}
 uniform float lights;
 ${noise}
 ${dusk}
@@ -109,7 +116,7 @@ ${buildings}
 void main(){
   if(lights>0.){
     float r=length(gl_PointCoord-.5)*2.;
-    float alpha=(max(0.,1.-r)*max(0.,1.-r)*.76+exp(-r*14.))*exp(-distanceZ*.003);
+    float alpha=(max(0.,1.-r)*max(0.,1.-r)*.76+exp(-r*14.))*exp(-distanceZ*.00056);
     gl_FragColor=vec4(ink*alpha,1.);
     return;
   }
@@ -121,7 +128,7 @@ void main(){
   }
   if(plane>=0.&&world.y<plane+.01)discard;
   vec3 dir=normalize(world-eye);
-  float fog=1.-exp(-.00186*distanceZ);
+  float fog=1.-exp(-.000149*distanceZ);
   if(info.z>10.5&&info.z<11.5){
     if(plane>=0.)discard;
     color=surface(world.xz,normalize(dir.xz),abs(dir.y),clock.x);
@@ -138,23 +145,36 @@ void main(){
     color=label.rgb*(.92+.08*smoothstep(0.,.75,fract(info.y*16.)));
   }else if(info.z>3.5 && info.z<4.5){
     color=roadway(world);
+  }else if(info.z>13.5){
+    vec2 uv=vec2((world.x+9500.)/14336.,(4608.-world.z)/9216.);
+    vec3 photo=aerial(uv);
+    color=ink*.34+photo*vec3(.33,.315,.396);
+    color*=.83+.2*value(world.xz*.43)+.07*hash(floor(world.xz*9.));
   }else if(info.z>12.5){
-    vec2 city=world.xz;
-    vec2 block=abs(fract(city/vec2(43.,40.))-.5);
-    float rim=max(block.x,block.y);
-    float lamp=pow(max(0.,cos(city.x*.195)*cos(city.y*.157)),9.);
-    color=vec3(.114,.136,.153)+vec3(.04,.012,.006)*value(city*.43);
-    color*=.71+.37*smoothstep(.22,.43,rim);
-    color+=vec3(.191,.1,.041)*lamp;
-    if(rim>.428)color*=.58;
-    color+=vec3(.16,.155,.136)*(1.-smoothstep(0.,.012,abs(.43-rim)));
+    vec2 uv=vec2((world.x+9500.)/14336.,(4608.-world.z)/9216.);
+    vec3 layer=texture2D(streets,uv).rgb;
+    if(layer.r>.49){
+      color=surface(world.xz,normalize(dir.xz),abs(dir.y),clock.x);
+    }else{
+      vec3 ortho=aerial(uv);
+      vec3 albedo=max(ortho-vec3(.193,.208,.216),vec3(.0));
+      color=pow(albedo,vec3(1.04)) * vec3(.61,.638,.765) + vec3(.018,.035,.055);
+      color*=1.-layer.b*.21;
+      float glowing=pow(max(.0,cos(world.x*.12)*cos(world.z*.129)),4.);
+      vec3 street=vec3(.092,.108,.145)+vec3(.86,.448,.146)*(.11+glowing*.66);
+      float traffic=pow(max(.0,sin(world.x*.142+world.z*.092)),5.);
+      color=mix(color,street,.29*smoothstep(.14,.85,layer.g));
+      color*=.89+.125*value(world.xz*.62)+.08*hash(floor(world.xz*8.));
+      color+=vec3(1.,.48,.185)*traffic*.087*layer.g;
+      color+=vec3(1.,.636,.32)*step(.916,hash(floor(world.xz*.38)))*layer.b*.49;
+    }
   }else{
     float lum=dot(ink,vec3(.28,.56,.16));
     vec3 grade=vec3(.037,.052,.086)+mix(ink,vec3(lum),.42)*vec3(.844,.776,.822);
     color=mix(grade,ink,smoothstep(.31,.7,lum));
     color*=.77+.23*smoothstep(.2,14.,world.y);
   }
-  vec3 air=mix(vec3(.228,.298,.414),horizon(normalize(dir.xz)),.21+.22*smoothstep(.03,.46,dir.y));
+  vec3 air=mix(vec3(.215,.269,.354),horizon(normalize(dir.xz)),.10+.19*smoothstep(.03,.46,dir.y));
   color=mix(color,air,clamp(fog*.94,0.,1.));
   gl_FragColor=vec4(color,1.);
 }`;

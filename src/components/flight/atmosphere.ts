@@ -1,7 +1,7 @@
 // Shared lighting for the sky, the glass on the towers and both bodies of water.
 export const dusk = `
 vec3 horizon(vec2 dir) {
-  float warm=pow(max(0.,dot(dir,vec2(.294,.956))),5.);
+  float warm=.23+.77*pow(abs(dot(dir,vec2(-.982,-.189))),5.);
   return mix(vec3(.43,.515,.612), vec3(1.,.631,.415),warm);
 }
 vec3 twilight(vec2 dir,float h) {
@@ -24,7 +24,7 @@ vec3 surface(vec2 world,vec2 dir,float slope,float t){
   vec4 nearBank=texture2D(reflection,uv+warp);
   vec4 farBank=texture2D(reflection,uv+warp*.69+vec2(.001,.006));
   vec4 mirrored=mix(nearBank,farBank,.33);
-  float glint=pow(max(0.,dot(dir,vec2(.294,.956))),47.);
+  float glint=pow(max(0.,dot(dir,vec2(-.982,-.189))),47.);
   vec3 sea=mix(vec3(.023,.076,.123),twilight(dir,slope*.7),.46);
   sea+=vec3(.9,.462,.24)*glint*(.14+.72*smoothstep(.46,.94,spec));
   vec3 glass=mirrored.rgb*vec3(.83,.895,.96);
@@ -46,8 +46,8 @@ void main(){
   float h=ray.y/length(ray.xz);
   vec3 col=twilight(dir,abs(h));
   if(h>0.){
-    float d=length(vec2(az-.30,h-.15));
-    col+=vec3(.55,.295,.128)*exp(-d*7.);
+    float d=length(vec2(az+1.76,h-.135));
+    col+=vec3(.55,.295,.128)*exp(-d*7.)+vec3(.33,.158,.093)*exp(-length(vec2(az-1.86,h-.064))*4.);
     float star=hash(floor(vec2(az,h)*246.));
     col+=vec3(.52,.6,.73)*step(.997,star)*smoothstep(.14,.75,h);
     vec2 sky=vec2(az,h);
@@ -55,21 +55,13 @@ void main(){
     float cirrus=value(cp)*.56+value(cp*2.41)*.29+value(cp*6.1)*.15;
     float mist=smoothstep(.41,.86,cirrus)*smoothstep(.036,.16,h);
     col=mix(col,mix(vec3(1.,.68,.5),vec3(.09,.149,.266),smoothstep(.088,.33,h+cirrus*.069)),mist*.74);
-    float moon=length(vec2(az+.369,h-.285));
+    float moon=length(vec2(az-1.72,h-.238));
     col+=vec3(.48,.58,.68)*(.16*exp(-moon*24.)+.95*(1.-smoothstep(.018,.020,moon)))*(1.-.72*mist);
-    for(int i=0;i<3;i++){
-      float k=float(i);
-      float v=az+eye.x*.00018+k*9.;
-      float ridge=.102-.024*k+.048*(value(vec2(v*5.,k))-.5)+.025*(value(vec2(v*17.,1.))-.5)+.012*value(vec2(v*72.,k));
-      if(h<ridge){
-        col=mix(vec3(.086,.145,.236),horizon(dir),.38-.123*k);
-        float l=hash(floor(sky*vec2(820.,910.)));
-        if(l>.964 && ridge>h+.009)col+=vec3(.97,.69,.34)*(.51+.22*value(sky*131.));
-      }
-    }
-    float skyline=hash(vec2(floor(az*148.),7.))*.031+.004;
-    if(h<skyline){
-      col=vec3(.125,.174,.252)+vec3(.9,.55,.29)*.61*step(.894,hash(floor(sky*vec2(790.,825.))));
+    float ridge=texture2D(skyline,vec2(fract(az/6.2831853+1.),.25+.5*clock.z)).r*.153;
+    ridge=max(.002,ridge-eye.y/13300.);
+    if(h<ridge){
+       col=mix(vec3(.076,.137,.222),horizon(dir),.19+.14*h/ridge);
+       if(hash(floor(sky*vec2(1100.,900.)))>.969)col+=vec3(.68,.46,.25)*smoothstep(.002,.026,ridge-h);
     }
   }else{
     float depth=eye.y/max(-h,.0001);

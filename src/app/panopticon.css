@@ -426,25 +426,40 @@
   gap: clamp(16px, 2vw, 28px);
 }
 .essay-art {
+  position: relative;
   display: block;
   width: 100%;
-  color: #6cebb0;
-  background:
-    linear-gradient(to right, #82ffc809 1px, transparent 1px) center / 8.33%
-      100%,
-    linear-gradient(to bottom, #82ffc809 1px, transparent 1px) center/100% 20%,
-    radial-gradient(ellipse at 50% 45%, #124334 0%, #0a211b 50%, #061412);
-  border: 1px solid #27483c;
-  transition:
-    border-color 0.25s,
-    color 0.25s;
+  aspect-ratio: 3.04;
+  overflow: hidden;
+  background: #171412;
+  isolation: isolate;
 }
-.essay-art .phosphor {
-  filter: drop-shadow(0 0 6px #42ffae);
+.essay-art img {
+  position: absolute;
+  left: 50%;
+  width: max(100%, 305cqh);
+  height: auto;
+  max-width: none;
+  top: 50%;
+  translate: -50% var(--panel);
+  transition: scale 0.42s;
 }
-a:hover .essay-art {
-  border-color: var(--accent);
-  color: #a7ffdb;
+.essay-art {
+  container-type: size;
+}
+.essay-art[data-print="0"] {
+  --panel: -16.66667%;
+}
+.essay-art[data-print="1"] {
+  --panel: -50%;
+}
+.essay-art[data-print="2"] {
+  --panel: -83.33333%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .featured-row:hover .essay-art img {
+    scale: 1.012;
+  }
 }
 .feature .micro {
   display: flex;

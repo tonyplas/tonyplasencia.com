@@ -5,7 +5,7 @@ excerpt: "A city can buy a better view of a fire without buying a permanent memo
 tags: ["power", "cities", "surveillance"]
 ---
 
-On the homepage of this site, seven drones fly over Oakland. They’ve been up there for as long as you’ve had the tab open. You can pause them if they bother you.
+On the homepage of this site, you can fly a drone over Oakland. You can point the camera at City Hall, cross the lake, or pause the flight if it bothers you.
 
 I gave you more control over that sky than I’d expect to have over the one outside my window.
 

@@ -15,8 +15,8 @@ export default function Skyline({ children }: { children: React.ReactNode }) {
         {children}
       </div>
       <div className="wrap city-caption">
-        <ReadingLink className="to-essays" href="#essays">
-          Panopticon <span aria-hidden="true">↓</span>
+        <ReadingLink className="to-essays" href="/blog">
+          Panopticon <span aria-hidden="true">↗</span>
         </ReadingLink>
         <Oakland />
       </div>

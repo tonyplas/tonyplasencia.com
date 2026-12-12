@@ -1,6 +1,8 @@
+import { PerspectiveCamera, Frustum, Sphere, Vector3, Matrix4 } from "three";
 import { localSigns, lightSigns } from "./signage";
 import { addGlyphs } from "./landmarks";
-import { altitude, avenue, smooth, type Pose } from "./route";
+import { tour, smooth, type Pose } from "./route";
+import { elevation, type Survey } from "./avenues";
 import { city } from "./city";
 import { airframe } from "./drone";
 import { atlas, type Mesh } from "./geometry";
@@ -32,6 +34,7 @@ function program(gl: GL, vs: string, fs: string) {
   const location = (name: string) => gl.getUniformLocation(p, name);
   return {
     p,
+    transform: location("transform"),
     eye: location("eye"),
     lens: location("lens"),
     clock: location("clock"),
@@ -41,11 +44,19 @@ function program(gl: GL, vs: string, fs: string) {
     resolution: location("resolution"),
     reflection: location("reflection"),
     scale: location("scale"),
+    ground: location("ground"),
+    streets: location("streets"),
+    skyline: location("skyline"),
+    downtown: location("downtown"),
     lights: location("lights"),
   };
 }
 
-export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
+export function renderer(
+  canvas: HTMLCanvasElement,
+  repaint: () => void,
+  map: Survey,
+) {
   const gl = canvas.getContext("webgl", {
     alpha: false,
     antialias: true,
@@ -67,12 +78,60 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
     tris: upload(m.tris),
     lights: upload(m.lights),
   });
-  const blocks = city().map(({ mesh, z }) => ({
+  const terrain = elevation(map.data);
+  const blocks = city(map.data, terrain).map(({ mesh, x, z, radius }) => ({
+    x,
+    radius,
     ...batch(mesh),
+    volume: new Sphere(new Vector3(x, 42, -z), 570),
     z,
     roofs: mesh.roofs,
   }));
-  const craft = batch(airframe());
+  const surfaces = [map.ground, map.streets, null, map.downtown].map(
+    (image, i) => {
+      const texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2 + i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      if (image)
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          image,
+        );
+      else {
+        const horizon = Uint8Array.from(
+          map.data.subarray(113 * 73, 113 * 73 + 1536),
+          (v) => Math.min(255, Math.round(v / 6)),
+        );
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.LUMINANCE,
+          768,
+          2,
+          0,
+          gl.LUMINANCE,
+          gl.UNSIGNED_BYTE,
+          horizon,
+        );
+      }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return texture;
+    },
+  );
+  gl.activeTexture(gl.TEXTURE0);
+  const craft = batch(airframe(map.airframe));
+  // Three.js camera and frustum drive the city, mirrored scene and visibility.
+  // Local map north corresponds to negative Z in Three.
+  const camera = new PerspectiveCamera(65, 1, 1.5, 19200);
+  const transform = new Matrix4(),
+    frustum = new Frustum();
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   const texture = atlas();
@@ -119,11 +178,25 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
     rh = 1;
   let width = 1,
     height = 1;
+  let pixels = 2200000;
   return {
+    simplify() {
+      if (pixels <= 480000 || canvas.width * canvas.height <= 480000) return;
+      pixels = Math.max(
+        480000,
+        Math.round(canvas.width * canvas.height * 0.54),
+      );
+      this.resize();
+    },
     clearance(x: number, z: number) {
-      let floor = 24;
+      let floor = Math.max(24, terrain(x, z) + 22);
       for (const block of blocks) {
-        if (block.z !== -1 && (block.z > z + 76 || block.z + 276 < z)) continue;
+        if (
+          block.radius < 12000 &&
+          block.x !== -7010 &&
+          (Math.abs(x - block.x) > 550 || Math.abs(z - block.z) > 550)
+        )
+          continue;
         for (const b of block.roofs) {
           const dx = Math.max(0, Math.abs(x - b.x) - b.w);
           if (dx > 48) continue;
@@ -141,11 +214,14 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       const scale = Math.min(
         window.devicePixelRatio || 1,
         2,
-        Math.sqrt(2200000 / (width * height)),
+        Math.sqrt(pixels / (width * height)),
       );
       canvas.width = Math.max(1, Math.round(width * scale));
       canvas.height = Math.max(1, Math.round(height * scale));
-      const ratio = Math.min(0.53, 640 / Math.max(width, height));
+      const ratio = Math.min(
+        pixels < 1000000 ? 0.32 : 0.53,
+        640 / Math.max(width, height),
+      );
       rw = Math.max(1, Math.round(width * ratio));
       rh = Math.max(1, Math.round(height * ratio));
       gl.activeTexture(gl.TEXTURE1);
@@ -184,95 +260,72 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       gl.activeTexture(gl.TEXTURE0);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    paint({ pov, z, speed, turn, x, lift, time: t, free }: Pose) {
+    paint({ pov, z: cursor, speed, turn, x, lift, time: t, free }: Pose) {
       if (!width || !height) return;
       const aspect = width / height;
       const compact = 1 - smooth((aspect - 0.62) / 0.64);
-      // Pull back on tall screens to keep the Fox and Tribune in the same shot as the signs.
-      const wide = !free
-        ? Math.max(
-            Math.exp(-(((z - 550) / 75) ** 2)),
-            Math.exp(-(((z - 1460) / 85) ** 2)),
-          )
-        : 0;
-      const f =
-        0.804 -
-        compact *
-          (0.208 +
-            0.21 * wide +
-            (0.09 + Math.max(0, 0.53 - aspect) * 0.55) *
-              Math.exp(-(((z - 550) / 55) ** 2)));
-      const pitch =
-        free?.pitch ??
-        0.138 +
-          0.05 * compact +
-          (-0.041 + 0.187 * compact) * Math.exp(-(((z - 550) / 54) ** 2)) +
-          lift * 0.025 +
-          0.033 * Math.sin(z * 0.009) +
-          0.355 * Math.exp(-(((z - 850) / 58) ** 2)) +
-          0.43 * Math.exp(-(((z - 1680) / 102) ** 2)) +
-          0.072 * Math.exp(-(((z + 65) / 75) ** 2)) -
-          0.075 * Math.exp(-(((z - 240) / 64) ** 2)) +
-          speed * 0.024;
-      const yaw =
-        free?.yaw ??
-        Math.atan((avenue(z + 108) - avenue(z)) / 108) * 0.77 +
-          0.018 * Math.sin(t * 0.29) -
-          0.61 * Math.exp(-(((z - 1683) / 59) ** 2)) +
-          -0.242 * Math.exp(-(((z + 65) / 137) ** 2)) +
-          turn * 0.045 +
-          (0.084 - 0.039 * compact) * Math.exp(-(((z - 550) / 69) ** 2)) +
-          -0.53 * Math.exp(-(((z - 850) / 58) ** 2)) +
-          0.192 * compact * Math.exp(-(((z - 1150) / 71) ** 2)) -
-          (0.096 + 0.009 * compact) * Math.exp(-(((z - 1460) / 82) ** 2));
+      const onboard = tour(cursor);
+      const cx = free?.x ?? onboard.cx + Math.sin(0.35 * t) * 1.3;
+      const z = free ? cursor : onboard.z;
+      const cy = (free?.y ?? onboard.cy) + Math.cos(t * 0.6) * 0.46;
+      const pitch = free?.pitch ?? onboard.pitch + 0.014 * compact;
+      const yaw = free?.yaw ?? onboard.yaw + 0.009 * Math.sin(t * 0.28);
       const roll =
-        (pov ? 0.11 : 0.045) * turn + speed * 0.053 * Math.sin(z * 0.018);
-      const cx =
-          free?.x ??
-          avenue(z) +
-            x * 9 +
-            Math.sin(t * 0.52) * 0.94 +
-            47 * Math.exp(-(((z + 65) / 113) ** 2)) +
-            9.8 * Math.exp(-(((z - 130) / 82) ** 2)),
-        cy =
-          (free?.y ??
-            altitude(z) +
-              14 * Math.exp(-(((z - 334) / 39) ** 2)) +
-              10 * Math.exp(-(((z - 1247) / 50) ** 2)) +
-              lift * 6 +
-              17 * Math.exp(-(((z - 1770) / 84) ** 2)) +
-              33 * Math.exp(-(((z + 66) / 72) ** 2))) +
-          Math.cos(t * 0.7) * 0.56;
-      const haze =
-        smooth((z - 390) / 610) * 0.35 + smooth((z - 1380) / 400) * 0.49;
+        (pov ? 0.119 : 0.06) * turn + speed * 0.036 * Math.sin(t * 0.76);
+      const f = 0.867 - compact * 0.277;
+      const haze = smooth((cx + 7600) / 7290);
+      camera.aspect = aspect;
+      camera.fov = (2 * Math.atan(0.5 / f) * 180) / Math.PI;
+      camera.position.set(cx, cy, -z);
+      camera.rotation.set(-pitch, -yaw, -roll, "YXZ");
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      transform.multiplyMatrices(
+        camera.projectionMatrix,
+        camera.matrixWorldInverse,
+      );
+      frustum.setFromProjectionMatrix(transform);
       const setCamera = (s: typeof sky) => {
         gl.useProgram(s.p);
         gl.uniform4f(s.lens, aspect, f, yaw, pitch);
+        gl.uniformMatrix4fv(s.transform, false, transform.elements);
         gl.uniform3f(s.eye, cx, cy, z);
         gl.uniform2f(s.resolution, canvas.width, canvas.height);
         gl.uniform1i(s.reflection, 1);
+        gl.uniform1i(s.ground, 2);
+        gl.uniform1i(s.streets, 3);
+        gl.uniform1i(s.skyline, 4);
+        gl.uniform1i(s.downtown, 5);
         gl.uniform1f(s.plane, -1);
         gl.uniform4f(s.clock, t, roll, haze, free ? 1 : 0);
       };
-      const inView = blocks.filter(
-        (b) => b.z === -1 || (b.z < z + 797 && b.z + (free ? 990 : 238) >= z),
-      );
+      const inView = blocks.filter((b) => {
+        if (b.radius > 12000) return true;
+        const x = b.x - cx,
+          d = b.z - z;
+        if (Math.hypot(x, d) > b.radius + cy) return false;
+        return b.x === -7010 || frustum.intersectsSphere(b.volume);
+      });
       gl.bindFramebuffer(gl.FRAMEBUFFER, water);
       gl.viewport(0, 0, rw, rh);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (z < 430 || z > 1490 || free) {
+      if (cx < -2500 || cx > -300 || z < 300 || free) {
         setCamera(world);
         gl.enable(gl.DEPTH_TEST);
         gl.enableVertexAttribArray(1);
         gl.enableVertexAttribArray(2);
         gl.disable(gl.BLEND);
         gl.uniform1i(world.reflection, 0);
-        gl.uniform1f(world.plane, z > 1470 && z < 1935 ? 5.45 : 0);
+        gl.uniform1f(world.plane, 0);
         gl.uniform4f(world.model, 0, 0, 0, 0);
         gl.uniform1f(world.lights, 0);
         gl.uniform1f(world.scale, rh / 760);
-        const shores = inView.filter((b) => b.z < 0 || Math.abs(b.z - z) < 460);
+        const shores = inView.filter(
+          (b) =>
+            b.radius < 30000 &&
+            (b.radius > 10000 || Math.hypot(b.x - cx, b.z - z) < 1090),
+        );
         for (const m of shores) draw(m.tris, false);
         gl.enable(gl.BLEND);
         gl.depthMask(false);
@@ -347,6 +400,7 @@ export function renderer(canvas: HTMLCanvasElement, repaint: () => void) {
       gl.deleteFramebuffer(water);
       gl.deleteRenderbuffer(depth);
       gl.deleteTexture(reflection);
+      surfaces.forEach((v) => gl.deleteTexture(v));
       gl.deleteTexture(tex);
       gl.deleteProgram(world.p);
       gl.deleteProgram(sky.p);

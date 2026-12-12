@@ -11,13 +11,13 @@ import { useRadio } from "@/components/MusicDock";
 
 const pages = new Map([
   ["work", "/resume"],
-  ["story", "/#story"],
+  ["story", "/resume"],
   ["fly", "/#flight"],
   ["lab", "/projects"],
   ["writing", "/blog"],
   ["about", "/about"],
   ["contact", "/links"],
-  ["essays", "/#essays"],
+  ["essays", "/blog"],
 ]);
 
 const answers = {
@@ -57,7 +57,7 @@ const answers = {
 };
 
 type Answer = keyof typeof answers;
-export default function Terminal() {
+export default function Terminal({ resume }: { resume?: () => void }) {
   const router = useRouter();
   const read = useReader();
   const { open: openRadio } = useRadio();
@@ -79,12 +79,13 @@ export default function Terminal() {
     if (/^0?[1-3]$/.test(cmd))
       return read("/blog/" + series[Number(cmd) - 1].slug);
     const destination = pages.get(cmd);
+    if (cmd === "fly" && resume) return resume();
     if (cmd === "fly" && !document.getElementById("flight"))
       return setHint(
         "3D flight is unavailable here. Try story for all six chapters.",
       );
     if (destination)
-      return ["/#essays", "/blog"].includes(destination)
+      return destination === "/blog"
         ? read(destination)
         : router.push(destination);
     if (cmd === "music" || cmd === "tony.fm") return openRadio();

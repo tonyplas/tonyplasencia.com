@@ -212,7 +212,7 @@ article.essay-shell.wrap {
   display: none;
 }
 .essay-shell .essay-header .essay-art {
-  height: clamp(138px, 25svh, 254px);
+  height: auto;
   margin: 8px 0 26px;
   border-radius: 2px;
 }
@@ -240,6 +240,7 @@ article.essay-shell.wrap {
 }
 @media (max-width: 760px) {
   .essay-shell .essay-header .essay-art {
+    aspect-ratio: 2.23;
     margin: 0 0 20px;
   }
   .essay-shell:has(.flight-return) .reading-mark {

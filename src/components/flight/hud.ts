@@ -61,8 +61,8 @@ export function drawRadar(ctx: CanvasRenderingContext2D, c: Camera) {
   ctx.textAlign = "center";
   ctx.fillText("N", 0, -79);
   for (const p of places) {
-    const x = (p.x - cx) * 0.236,
-      y = (z - p.z) * 0.236;
+    const x = (p.x - cx) * 0.046,
+      y = (z - p.z) * 0.046;
     if (Math.hypot(x, y) > 101) continue;
     ctx.save();
     ctx.translate(x, y);
@@ -123,7 +123,7 @@ export function overlay(root: HTMLElement) {
           i === active ||
           (active >= 0 &&
             Math.abs(pt.x - c.width / 2) < Math.min(158, c.width * 0.32)) ||
-          d > (active === -1 ? 510 : 355) ||
+          d > (active === -1 ? 2650 : 550) ||
           pt.range < 22 ||
           Math.abs(offset) > 1.3 ||
           pt.x < 15 ||

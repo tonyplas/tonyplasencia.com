@@ -1256,3 +1256,252 @@
     font-size: 10px;
   }
 }
+
+.poster {
+  position: absolute;
+  inset: 0;
+  background: center/cover url("/flight/0.webp");
+}
+.credits {
+  position: absolute;
+  bottom: 3px;
+  right: var(--gutter);
+  font-size: 10px;
+  line-height: 14px;
+  color: #aabdbd;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: auto;
+}
+.flight .lower {
+  bottom: clamp(22px, 3.6dvh, 40px);
+}
+.credits:hover {
+  text-decoration: underline;
+  color: #fff;
+}
+.consolePane {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  overflow: auto;
+  padding: 0;
+  max-width: none;
+  width: min(1070px, 96vw);
+  background: #071010;
+  color: var(--foreground);
+  border: 1px solid #3b6456;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+}
+.consolePane::backdrop {
+  background: #031111be;
+  backdrop-filter: blur(12px);
+}
+.consolePane :global(.terminal) {
+  min-height: min(680px, 88dvh);
+}
+.consolePane :global(.wrap) {
+  width: 90%;
+}
+.escape {
+  width: fit-content;
+  margin: 18px 5% 0;
+  color: var(--accent);
+  font: 500 14px var(--mono);
+  padding: 9px 0;
+}
+@media (max-aspect-ratio: 3/4) {
+  .poster {
+    background-image: url("/flight/phone0.webp");
+  }
+}
+@media (max-width: 760px) {
+  .credits {
+    font-size: 9px;
+  }
+  .flight .lower {
+    bottom: 21px;
+  }
+  .flight .top .skip span {
+    display: none;
+  }
+}
+@media (max-height: 580px) {
+  .flight .lower {
+    bottom: 16px;
+  }
+  .flight .row {
+    margin-top: 6px !important;
+  }
+  .flight .words p {
+    max-height: 22dvh;
+    overflow: auto;
+  }
+  .flight .rail {
+    margin-top: 10px;
+  }
+  .flight .top {
+    top: 6px;
+  }
+  .flight .credits {
+    bottom: 0;
+    font-size: 8px;
+  }
+}
+
+.paper {
+  overflow: hidden;
+}
+.paper .dot[hidden] {
+  display: none;
+}
+.paper .dot {
+  width: 17px;
+  height: 17px;
+}
+.paper .dot b {
+  width: 8px;
+  height: 8px;
+}
+.paper .zoom {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  background: #051917de;
+  color: #b7f5e3;
+  border: 1px solid #669989;
+  font: 20px/1 monospace;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  z-index: 2;
+}
+@media (max-width: 720px) {
+  .paper .dot b {
+    width: 6px;
+    height: 6px;
+  }
+  .paper .dot {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.arrival .kind {
+  padding-right: 20px;
+  line-height: 1.4;
+}
+.arrival :global(.essay-art) {
+  display: none;
+}
+@media (min-width: 901px) and (min-height: 805px) and (min-aspect-ratio: 1/1) {
+  .arrival :global(.essay-art) {
+    display: block;
+    margin: 13px 0;
+    aspect-ratio: 3.7;
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1.35/1) {
+  .flight .top .callsign {
+    visibility: hidden;
+  }
+  .flight .words {
+    max-width: 48vw;
+    width: 430px;
+  }
+  .flight .chapter p {
+    line-height: 1.32;
+    margin-top: 5px;
+    font-size: 13px;
+  }
+  .flight .chapter .meta {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+  .flight .chapter h2 {
+    font-size: 20px;
+  }
+  .flight .rail,
+  .flight[data-opening="false"] .rail,
+  .flight[data-free="true"] .rail {
+    margin-top: 6px;
+    height: 44px;
+  }
+  .flight .actions button,
+  .flight .actions a,
+  .flight .utility button {
+    height: 36px;
+    min-height: 36px;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .flight .chart {
+    inset: 50px var(--gutter) 70px;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+  .flight .paper {
+    grid-area: 1 / 1 / 4;
+    max-width: min(100%, calc(235dvh - 466px));
+    justify-self: center;
+  }
+  .flight .legend button {
+    padding: 4px 1px;
+    min-height: 28px;
+    font-size: 11px;
+  }
+  .flight .selected strong,
+  .flight .selected small {
+    font-size: 11px;
+  }
+  .flight .selected button {
+    min-height: 35px;
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+  .flight .arrival {
+    width: min(390px, 48vw);
+    padding: 9px 12px 2px;
+    max-height: calc(100dvh - 155px);
+    overflow: auto;
+  }
+  .flight .arrival h2 {
+    font-size: 16px;
+    margin: 4px 0;
+  }
+  .flight .arrival p {
+    line-height: 1.28;
+    font-size: 12px;
+  }
+  .flight .enter {
+    min-height: 32px;
+    margin-top: 0;
+  }
+  .flight .scope {
+    display: none;
+  }
+  .flight .controls {
+    position: absolute;
+    right: 0;
+    bottom: 58px;
+    width: 43vw;
+  }
+  .flight .keyGuide {
+    display: none;
+  }
+  .flight .advice {
+    left: 0;
+    transform: none;
+    bottom: 80px;
+    max-width: 49%;
+    text-align: left;
+  }
+  .flight .advice span {
+    font-size: 11px;
+  }
+  .flight .arrival .kind {
+    font-size: 10px;
+  }
+}

@@ -4,17 +4,6 @@ const gold = 0xffb046,
   cream = 0xffecaf,
   bronze = 0x925739,
   copper = 0xff7041;
-// Compress Oakland into a few blocks, reserving sight lines for the tour.
-export function reserved(x: number, z: number) {
-  return (
-    (z >= 460 && z < 705 && x > -80 && x < 19) ||
-    (z >= 500 && z < 615 && x > 35 && x < 100) ||
-    (z > 930 && z < 1055 && x > -5 && x < 75) ||
-    (z > 1300 && z < 1720 && x > -40 && x < 75) ||
-    (z >= 1650 && z < 1960 && x > -213 && x < 0) ||
-    (z >= 1680 && z < 1940 && x > 40 && x < 160)
-  );
-}
 function fox(m: Mesh, x: number, z: number) {
   const russet = 0x663935;
   m.box(x, 5, z, 48, 26, 34, russet, 2);
@@ -133,93 +122,38 @@ function tribune(m: Mesh, x: number, z: number) {
   m.box(x, 139, z, 0.75, 17, 0.75, 0xffd797);
   m.light(x, 156, z, red, 28);
 }
-function lake(m: Mesh) {
-  // Necklace of Lights, banded water reflections and the lakeside pergola.
-  const shore = (i: number, offset = 0): Point => {
-    const a = (i * Math.PI) / 60;
-    const r = 1 + 0.105 * Math.sin(3 * a) + 0.074 * Math.sin(5 * a);
-    return [
-      -99 + Math.sin(a) * (77 * r + offset),
-      5.45,
-      1809 + Math.cos(a) * (114 * r + offset),
-    ];
-  };
-  for (let i = 0; i < 120; i++) {
-    const a = shore(i),
-      b = shore(i + 1);
-    m.tri(
-      [-99, 5.45, 1809],
-      a,
-      b,
-      0x10444e,
-      [-99, 1809, 11],
-      [a[0], a[2], 11],
-      [b[0], b[2], 11],
-    );
-    m.quad(a, b, shore(i + 1, 7), shore(i, 7), 0x466353);
-    m.beam(a, b, 0.67, 0xdeb98a);
-    const [x, , z] = a;
-    if (i % 4 === 0) m.box(x, 5.45, z, 0.42, 5.3, 0.42, 0x384d41);
-    const w = i % 4 === 0 ? 1 : 0.67;
-    m.box(x, 10 + Math.cos((i * Math.PI) / 2) * 0.6, z, w, w, w, cream);
-    m.light(x, 10.5, z, gold, 19);
-  }
-  const x = -50,
-    z = 1885;
-  m.box(x, 5.6, z, 41, 1.2, 11, 0xb7b492);
-  for (let i = -4; i <= 4; i++)
-    for (const d of [-1, 1]) {
-      m.tube(x + i * 4.7, 6.8, z + d * 4, 0.77, 8.2, 0xecdab5);
-      m.light(x + i * 4.7, 7, z + d * 4.6, gold, 17);
+
+// Place local models at the mapped lot centroids and align their fronts to
+// Telegraph and 13th. The sign and clock details are illustrative.
+export function oakland(mesh: Mesh) {
+  function model(
+    make: typeof fox,
+    x: number,
+    z: number,
+    angle: number,
+    w: number,
+    h: number,
+  ) {
+    const m = new Mesh();
+    make(m, 0, 0);
+    for (const [values, out] of [
+      [m.tris, mesh.tris],
+      [m.lights, mesh.lights],
+    ]) {
+      for (let j = 0; j < values.length; j += 9) {
+        const u = values[j] * w,
+          v = values[j + 2] * w;
+        out.push(
+          x + u * Math.cos(angle) + v * Math.sin(angle),
+          (values[j + 1] - 5) * h,
+          z + v * Math.cos(angle) - u * Math.sin(angle),
+          ...values.slice(j + 3, j + 9),
+        );
+      }
     }
-  for (const d of [-1, 1]) m.box(x, 15, z + d * 4, 41, 1.4, 2, cream);
-  for (let i = -11; i <= 11; i++)
-    m.box(x + i * 1.84, 16.4, z, 0.75, 0.66, 13, 0xffd990);
-  m.sign(x, 17, z - 4, 38, 6.6, 28);
-  for (const [x, z, h] of [
-    [-105, 1795, 15],
-    [-75, 1840, 11],
-    [-137, 1822, 9],
-  ]) {
-    m.box(x, 5.51, z, 8, 1.4, 3, 0xd9925c);
-    m.tri([x - 3, 7, z], [x + 0.6, 7, z], [x + 0.6, 7 + h, z], cream);
-    m.tri([x + 1, 7, z], [x + 3.6, 7, z], [x + 1, 6 + h, z], 0x81c3bd);
-    m.light(x, 7 + h, z, white, 12);
   }
-}
-function train(m: Mesh, z: number) {
-  for (let i = -400; i <= 400; i += 40) m.box(i, 4, z, 2, 14, 4, 0x325153);
-  m.box(0, 18, z, 880, 2, 8, 0x4b7170);
-  m.box(0, 19, z - 4, 880, 0.31, 0.38, 0xa7d4bc);
-  const ride: Point = [0, 0, 10];
-  for (let i = 0; i < 6; i++) {
-    const x = i * 23 - 58;
-    m.box(x, 20, z, 22, 4.6, 5.5, 0xd9e3dc, 0, ride);
-    m.box(x, 20.7, z, 22, 0.64, 5.65, 0x2789d5, 0, ride);
-    for (let j = -4; j <= 4; j++)
-      m.box(
-        x + j * 2.3,
-        21.8,
-        z,
-        1.86,
-        1.65,
-        5.73,
-        j % 3 === 0 ? 0xffd187 : 0x12383b,
-        0,
-        ride,
-      );
-    m.box(x, 24.6, z, 12, 0.55, 4, 0x648989, 0, ride);
-  }
-}
-export function oakland(m: Mesh) {
-  fox(m, -37, 670);
-  tribune(m, 13, 1660);
-  lake(m);
-  train(m, 488);
-  m.box(29, 5, 1012, 56, 20, 27, 0x6c453b, 2);
-  m.box(29, 25, 1012, 58, 1.2, 29, 0x886644);
-  m.sign(29, 26, 999, 52, 8, 27);
-  m.sign(2, 19, 1200, 48, 8, 29);
-  for (const dir of [-1, 1])
-    m.box(2 + dir * 21, 5, 1201, 0.65, 18, 0.72, 0x446464);
+  model(fox, -26, 892, -1.48, 0.87, 0.453);
+  model(tribune, -76.7, 350.2, 0.36, 0.65, 0.682);
+  mesh.roofs.push({ x: -76.7, z: 350.2, w: 11, l: 10, top: 103 });
+  mesh.roofs.push({ x: -23, z: 892, w: 18, l: 15, top: 28 });
 }

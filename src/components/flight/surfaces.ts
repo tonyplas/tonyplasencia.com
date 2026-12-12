@@ -19,7 +19,7 @@ vec3 facade(vec3 base,vec3 pos,vec3 view){
  reflectance*=mix(.52,1.,smoothstep(.015,.45,lower));
  reflectance+=vec3(.86,.53,.31)*max(0.,1.-abs(view.y-.05)*6.)*.105;
  float blinds=step(v.y,.78+.13*unit);
- float rooms=step(.59,.56*suite+.35*unit+.09*vertical);
+ float rooms=step(.64,.56*suite+.35*unit+.09*vertical);
  vec3 bulb=mix(vec3(1.,.647,.334),vec3(1.,.856,.622),unit);
  bulb=mix(bulb,vec3(.62,.78,.9),step(.907,suite));
  float brightness=(.28+.68*unit)*(.63+.37*v.y)*(.48+blinds*.52);

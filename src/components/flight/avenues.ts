@@ -1,147 +1,178 @@
-import { Mesh, type Point, amber, red, white, tint } from "./geometry";
-import { avenue } from "./route";
+import { Mesh, type Point, amber, red } from "./geometry";
+export type Survey = {
+  ground: HTMLImageElement;
+  streets: HTMLImageElement;
+  downtown: HTMLImageElement;
+  airframe: ArrayBuffer;
+  data: Int16Array;
+};
+// Share simultaneous downloads. The browser may reclaim decoded imagery while reading.
+let cached: WeakRef<Survey> | undefined;
+let request: Promise<Survey> | undefined;
+export function survey(): Promise<Survey> {
+  const hit = cached?.deref();
+  if (hit) return Promise.resolve(hit);
+  return (request ??= loadSurvey()
+    .then((map) => {
+      if (typeof WeakRef !== "undefined") cached = new WeakRef(map);
+      return map;
+    })
+    .finally(() => {
+      request = undefined;
+    }));
+}
+async function loadSurvey(): Promise<Survey> {
+  async function surface(name: string) {
+    const image = new Image();
+    image.src = "/oak/" + name + ".webp";
+    await image.decode();
+    return image;
+  }
+  const [ground, streets, downtown, airframe, buffer] = await Promise.all([
+    surface("ground"),
+    surface("streets"),
+    surface("downtown"),
+    fetch("/oak/airframe.bin").then((r) => {
+      if (!r.ok) throw new Error("Missing model");
+      return r.arrayBuffer();
+    }),
+    fetch("/oak/city.bin").then((r) => {
+      if (!r.ok) throw new Error("Map unavailable");
+      return r.arrayBuffer();
+    }),
+  ]);
+  return { ground, streets, downtown, airframe, data: new Int16Array(buffer) };
+}
 
-// Faceted clusters keep the tree line readable from the air without sprites.
-function oak(m: Mesh, x: number, z: number, size: number) {
-  m.beam([x, 5, z], [x, 8 + size, z], 0.54, 0x413832);
-  for (let j = 0; j < 3; j++) {
-    const k = j * 2.1 + x,
-      dx = x + Math.sin(k) * size * 0.44,
-      dz = z + Math.cos(k) * size * 0.49;
-    const y = 9 + size + Math.sin(9 * k) * 1.1;
-    const color = [0x374934, 0x214135, 0x2a4335][j];
-    const edge = (i: number): Point => {
-      const a = i * Math.PI * 0.4,
-        r = size * (0.79 + 0.13 * Math.sin(3 * a + x));
-      return [
-        dx + r * Math.cos(a),
-        y + Math.sin(a * 2) * 0.73,
-        dz + r * Math.sin(a),
-      ];
-    };
-    for (let i = 0; i < 5; i++) {
-      m.tri(
-        edge(i),
-        edge(i + 1),
-        [dx, y + size * 0.91, dz],
-        tint(color, 1.28 + Math.cos(i) * 0.56),
+// One local tangent scale for all scene data. Origin 37.8 N, 122.27 W.
+// Samples are ordered west to east in rows starting at the southern edge.
+export function elevation(raw: Int16Array) {
+  const value = (i: number, j: number) => {
+    const h = raw[j * 113 + i],
+      x = i * 128 - 9500,
+      z = j * 128 - 4608;
+    if (x < -4000 && x > -8100) return 0;
+    if (x < 1100 && x > -4100 && z < 1860) return 0;
+    return Math.max(0, h - 14);
+  };
+  return (x: number, z: number) => {
+    const u = Math.max(0, Math.min(111.999, (x + 9500) / 128)),
+      v = Math.max(0, Math.min(71.999, (z + 4608) / 128));
+    const a = Math.floor(u),
+      b = Math.floor(v),
+      dx = u - a,
+      dz = v - b;
+    return (
+      (1 - dz) * ((1 - dx) * value(a, b) + dx * value(a + 1, b)) +
+      dz * ((1 - dx) * value(a, b + 1) + dx * value(a + 1, b + 1))
+    );
+  };
+}
+export function terrain(ground: (x: number, z: number) => number) {
+  const m = new Mesh();
+  const point = (i: number, k: number): Point => {
+    const x = i * 128 - 9500,
+      z = k * 128 - 4608;
+    return [x, ground(x, z), z];
+  };
+  for (let j = 0; j < 72; j++)
+    for (let i = 0; i < 112; i++)
+      m.quad(
+        point(i, j),
+        point(i + 1, j),
+        point(i + 1, j + 1),
+        point(i, j + 1),
+        0x354148,
+        [0, 0, 13],
       );
-      m.tri(edge(i + 1), edge(i), [dx, y - size * 0.73, dz], tint(color, 0.57));
-    }
-  }
+  return m;
 }
-export function avenueDetails(m: Mesh, z: number) {
-  const a = avenue(z),
-    b = avenue(z + 10);
-  for (const d of [-1, 1]) {
-    // Paved shoulders lead onto the sidewalks, with recessed service lanes.
-    const at = (dx: number, h: number, far: boolean): Point => [
-      (far ? b : a) + dx * d,
-      h,
-      z + (far ? 10 : 0),
-    ];
-    m.quad(
-      at(14, 7, false),
-      at(14, 7, true),
-      at(18, 7, true),
-      at(18, 7, false),
-      0x515360,
-    );
-    m.quad(
-      at(18, 7, false),
-      at(18, 7, true),
-      at(19, 5, true),
-      at(19, 5, false),
-      0x454453,
-    );
-    if (z >= 1050 && z <= 1310) continue;
-    if (z % 120 === 50) {
-      m.box(a + d * 63, 5.08, z, 90, 0.18, 10.7, 0x303341);
-      for (let j = 0; j < 9; j++)
-        m.box(a + d * (23 + j * 9), 5.28, z, 3, 0.09, 0.19, 0xdab792);
-    } else if (z % 20 === 0 && z < 1750 && !(z >= 570 && z < 650 && d === 1)) {
-      oak(m, a + 21 * d, z, 3 + 1.28 * (Math.sin(z * d) + 1));
-    }
-    if ((z % 40 === 10 && d === -1) || (z % 50 === 0 && d === 1)) {
-      const x = a + d * 11.3;
-      const heading = d === 1 ? red : white;
-      m.box(
-        x,
-        7.04,
-        z,
-        2.24,
-        0.95,
-        4.5,
-        [0x868c96, 0x464f62, 0x9e553a, 0x425f72][(z / 10 + 1 + d) % 4],
-      );
-      m.box(x, 8, z, 1.84, 0.6, 2.62, 0x243746);
-      for (const s of [-1, 1]) {
-        m.box(x + s * 0.79, 7.47, z - 2.24, 0.52, 0.26, 0.14, heading);
-        m.light(x + s * 0.79, 7.6, z - 2.32, heading, 9);
-      }
-    }
-  }
-}
-export function plaza(m: Mesh, x: number, z: number) {
-  // Ground floor shops along the otherwise open corner lots.
-  m.box(x, 5, z, 33, 8, 22, 0x785b49, 2);
-  m.box(x, 13, z, 34, 0.65, 23, 0x605350);
-  m.box(x, 13.7, z, 16, 2, 9, 0x46505e);
-  m.box(x, 10.1, z - 12, 32, 1.23, 3.2, 0x4e4443);
-  for (let j = -3; j <= 3; j++) {
-    m.box(
-      x + 4.45 * j,
-      5.2,
-      z - 11.23,
-      4.05,
-      4.91,
-      0.47,
-      j % 3 === 0 ? 0x654839 : 0xb6804d,
-    );
-    m.light(x + 4.45 * j, 9.97, z - 13, amber, 12);
-  }
-  for (const d of [-1, 1]) oak(m, x + 14 * d, z - 15, 3.6);
-}
-export function cafe(m: Mesh, c: number) {
-  m.box(c, 5, 627, 32, 20, 32, 0x734a3e, 2);
-  m.box(c, 25, 627, 34, 0.84, 34, 0xaa8364);
-  m.box(c, 25.85, 627, 30, 0.37, 30, 0x384256);
-  m.box(c, 26.23, 630, 16, 3.6, 11, 0x565967);
-  m.box(c, 25.8, 611, 31, 8.35, 1.3, 0x272f39);
-  m.sign(c, 26.16, 610.22, 30.3, 7.6, 1);
-  m.box(c, 5.1, 606, 35, 0.27, 11, 0x80786a);
-  for (let j = -3; j <= 3; j++) {
-    const x = c + j * 4.4;
-    m.box(
+type Batch = (x: number, z: number, far?: boolean) => Mesh;
+// Each record is a simplified OSM polygon, roof triangulation, and height interval.
+// Missing heights use the OpenMapTiles defaults. Never infer height from a company's identity.
+export function footprints(
+  raw: Int16Array,
+  block: Batch,
+  ground: (x: number, z: number) => number,
+) {
+  let p = 113 * 73 + 768 * 2;
+  const n = raw[p++];
+  for (let k = 0; k < n; k++) {
+    const x = raw[p++],
+      z = raw[p++],
+      v = raw[p++],
+      y = ground(x, z) + 5;
+    block(x, z).light(
       x,
-      5.5,
-      610.8,
-      4.18,
-      7.5,
-      0.46,
-      j === 0 ? 0x443632 : j % 2 ? 0xb3855e : 0x885843,
+      y,
+      z,
+      k % 11 === 0 ? 0xffede1 : amber,
+      v > 210 ? 15 : 9,
     );
-    m.box(x, 5.8, 610.48, 3.82, 4.7, 0.18, j % 2 ? 0x654336 : 0x91634a);
-    m.box(x, 5.5, 610.33, 0.16, 7.43, 0.24, 0x4e3430);
-    m.box(x, 10.4, 610.22, 4.15, 0.18, 0.27, 0x3c2923);
-    m.box(x, 12.5, 610.2, 4.15, 0.24, 0.3, 0xf7d999);
-    m.light(x, 12.13, 609.88, amber, 13);
   }
-  for (let j = 0; j < 16; j++) {
-    const x = c - 15 + j * 2,
-      color = j % 2 ? 0xf8d895 : 0x9b4439;
-    m.quad(
-      [x - 1, 14.6, 611],
-      [x + 1, 14.6, 611],
-      [x + 1, 13.4, 607.25],
-      [x - 1, 13.4, 607.25],
-      color,
-    );
-    m.box(x, 12.8, 607.25, 2, 0.61, 0.19, color);
-  }
-  m.sign(c, 8.25, 609.91, 8, 3.4, 2);
-  for (const j of [-2, -1, 1, 2]) {
-    m.tube(c + j * 5.5, 5.4, 604, 0.18, 1.7, 0x4d4239, 6);
-    m.tube(c + j * 5.5, 7.1, 604, 1.18, 0.15, 0xb9956b, 8);
+  while (p < raw.length) {
+    const count = raw[p++],
+      indices = raw[p++],
+      h = raw[p++],
+      base = raw[p++];
+    const pts: Point[] = [];
+    let x0 = Infinity,
+      x1 = -Infinity,
+      z0 = Infinity,
+      z1 = -Infinity;
+    for (let i = 0; i < count; i++) {
+      const x = raw[p++] / 2,
+        z = raw[p++] / 2;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      z0 = Math.min(z0, z);
+      z1 = Math.max(z1, z);
+      pts.push([x, 0, z]);
+    }
+    const x = (x1 + x0) / 2,
+      z = (z1 + z0) / 2;
+    const y = ground(x, z);
+    const top = y + h,
+      bottom = base ? y + base : y - 1.5;
+    const mesh = block(x, z, h >= 39);
+    const seq = Math.abs(Math.round(x * 179 + z * 13));
+    const style = h > 29 && seq % 5 !== 2 ? 1 : 2;
+    const wall = [
+      0x514944, 0x57606a, 0x44535b, 0x494649, 0x8d7969, 0x36414b, 0x665750,
+    ][seq % 7];
+    const roof = [0x484952, 0x555256, 0x343f4c, 0x55595f, 0x383941][seq % 5];
+    for (const pt of pts) pt[1] = top;
+    for (let i = 0; i < indices; i += 3)
+      mesh.tri(pts[raw[p++]], pts[raw[p++]], pts[raw[p++]], roof, [0, 0, 14]);
+    if (h > 12)
+      mesh.roofs.push({ x, z, top, w: (x1 - x0) / 2, l: (z1 - z0) / 2 });
+    for (let i = 0; i < count; i++) {
+      const a = pts[i],
+        b = pts[(i + 1) % count],
+        dx = b[0] - a[0],
+        dz = b[2] - a[2],
+        span = Math.hypot(dx, dz);
+      const left: Point = [a[0], bottom, a[2]],
+        right: Point = [b[0], bottom, b[2]];
+      const u = (seq % 147) + i * 5,
+        v = Math.max(1, Math.round((top - bottom) / 3.54)),
+        s = u + Math.max(1, Math.round(span / (style === 1 ? 2.74 : 3.44)));
+      if (h <= 4 || span < 1.4) mesh.quad(left, right, b, a, wall);
+      else
+        mesh.quad(
+          left,
+          right,
+          b,
+          a,
+          wall,
+          [u, 0, style],
+          [s, 0, style],
+          [s, v, style],
+          [u, v, style],
+        );
+      if (h > 44 && span > 8) mesh.beam(a, b, 0.5, 0x9f9590);
+    }
+    if (h > 55 && seq % 3 === 0)
+      mesh.light(pts[0][0], top + 0.7, pts[0][2], red, 18);
   }
 }

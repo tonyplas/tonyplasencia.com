@@ -1392,3 +1392,31 @@ g:nth-child(2n) .window-lit {
     gap: 6px;
   }
 }
+
+/* The home page occupies one viewport. Routes for articles keep native scrolling. */
+html:has(#flight),
+body:has(#flight) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.site:has(#flight) {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.site:has(#flight) .mast {
+  flex-shrink: 0;
+}
+.site:has(#flight) main {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+}
+.site:has(#flight) > footer {
+  display: none;
+}
+#flight {
+  height: 100%;
+  min-height: 0;
+}

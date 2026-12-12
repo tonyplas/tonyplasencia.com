@@ -1,14 +1,22 @@
 import { useState, type CSSProperties } from "react";
-import { avenue } from "./route";
-import { colors, places, distance, type Kind, type Listings } from "./places";
+import { clamp } from "./route";
+import {
+  landmarks,
+  colors,
+  places,
+  distance,
+  type Kind,
+  type Listings,
+} from "./places";
 import styles from "./Flight.module.css";
 
-const sx = (z: number) => 26 + (z + 100) * 0.309,
-  sy = (x: number) => 148 + x * 0.31;
-const line = Array.from(
-  { length: 97 },
-  (_, i) => sx(i * 20) + "," + sy(avenue(i * 20)),
-).join(" ");
+// Match the local metre bounds of the north-up Oakland street raster.
+const sx = (x: number) => ((x + 8600) * 700) / 12260;
+const sy = (z: number) => ((3080 - z) * 292) / 5114;
+const line = places
+  .slice(0, 6)
+  .map((p) => sx(p.x) + "," + sy(p.z))
+  .join(" ");
 export function ink(kind: Kind) {
   return { "--ink": colors[kind] } as CSSProperties;
 }
@@ -35,6 +43,12 @@ export function Chart({
     .sort((a, b) => a.d - b.d);
   const [choice, choose] = useState(nearby[0].i);
   const current = places[choice];
+  const [zoom, setZoom] = useState(false);
+  const scale = zoom ? 3.6 : 1;
+  const tx = clamp(350 - sx(current.x) * scale, 700 * (1 - scale), 0);
+  const ty = clamp(146 - sy(current.z) * scale, 292 * (1 - scale), 0);
+  const mx = (x: number) => sx(x) * scale + tx;
+  const my = (z: number) => sy(z) * scale + ty;
   const visible = nearby.filter(
     ({ p }) => filter === "All" || p.kind === filter,
   );
@@ -43,62 +57,58 @@ export function Chart({
       <div className={styles.paper}>
         <svg
           viewBox="0 0 700 292"
-          aria-label="Waterfront, central avenue and rooftops"
+          aria-label="Oakland from the Bay Bridge to Lake Merritt, north up"
           role="img"
         >
-          <defs>
-            <pattern
-              id="blocks"
-              width="13"
-              height="15"
-              patternUnits="userSpaceOnUse"
-            >
-              <rect width="10" height="12" fill="#19443e" rx=".7" />
-            </pattern>
-          </defs>
-          <path
-            d="M38 80H120V97H179V69H45ZM40 219H121V202H179V238H40ZM179 23H380V50H398V94H450V54H470V23H644V270H470V228H452V202H395V246H380V270H179Z"
-            fill="url(#blocks)"
-            stroke="#36736a"
-          />
-          <path
-            d="M583 113Q569 78 602 77Q621 54 651 92L640 124Q630 128 618 114T583 113"
-            fill="#0e3438"
-            stroke="#f4bd70"
-            strokeDasharray="1 3"
-            strokeWidth="2.2"
-          />
-          <g stroke="#346359" fill="none" strokeWidth="2">
-            <path d="M48 139H180M48 157H180M91 130V164M151 130V164" />
-            <polyline points={line} strokeWidth="9" stroke="#081c19" />
-            <polyline points={line} stroke="#58877a" strokeDasharray="4 4" />
+          <g transform={`translate(${tx} ${ty}) scale(${scale})`}>
+            <image
+              href="/oak/index.webp"
+              width="700"
+              height="292"
+              preserveAspectRatio="none"
+            />
+            {(filter === "All" || filter === "Story") && (
+              <polyline
+                points={line}
+                fill="none"
+                stroke="#9bffde"
+                strokeOpacity=".65"
+                strokeDasharray="4 4"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
           </g>
-          <g fontSize="15" fill="#86bcb1" letterSpacing="2">
-            <text x="60" y="36">
-              BAY BRIDGE
-            </text>
-            <text x="212" y="63">
-              UPTOWN
-            </text>
-            <text x="487" y="245">
-              DOWNTOWN
-            </text>
-            <text x="517" y="53">
-              LAKE MERRITT
-            </text>
-            <text x="395" y="33">
-              PORT
-            </text>
-            <text x="668" y="155">
+          <g fontSize="13" fill="#abdad2" letterSpacing="2">
+            {!zoom && (
+              <>
+                <text x="36" y="37">
+                  BAY BRIDGE
+                </text>
+                <text x="205" y="162">
+                  PORT OF OAKLAND
+                </text>
+                <text x="270" y="257">
+                  ALAMEDA
+                </text>
+                <text x="582" y="123">
+                  MERRITT
+                </text>
+              </>
+            )}
+            <text x="666" y="44">
               N
             </text>
-            <path d="M659 132h26l-9-7" stroke="#83b3a4" fill="none" />
+            <path
+              d="M671 27V9l-5 10m5-10 5 10"
+              stroke="currentColor"
+              fill="none"
+            />
           </g>
           <g
-            transform={`translate(${sx(z)} ${sy(x)}) rotate(${(yaw * 180) / Math.PI})`}
+            transform={`translate(${mx(x)} ${my(z)}) rotate(${(yaw * 180) / Math.PI})`}
           >
             <circle r="19" fill="#defbed23" />
-            <path d="M14 0L-10 10L-6 0L-10-10Z" fill="white" />
+            <path d="M0 -12 7 9 0 5 -7 9Z" fill="white" stroke="#061010" />
           </g>
         </svg>
         {places.map(
@@ -106,10 +116,13 @@ export function Chart({
             (filter === "All" || p.kind === filter) && (
               <button
                 key={p.id}
+                hidden={
+                  mx(p.x) < 0 || mx(p.x) > 700 || my(p.z) < 0 || my(p.z) > 292
+                }
                 style={{
                   ...ink(p.kind),
-                  left: sx(p.z) / 7 + "%",
-                  top: sy(p.x) / 2.92 + "%",
+                  left: mx(p.x) / 7 + "%",
+                  top: my(p.z) / 2.92 + "%",
                 }}
                 className={styles.dot}
                 data-kind={p.kind}
@@ -121,6 +134,13 @@ export function Chart({
               </button>
             ),
         )}
+        <button
+          className={styles.zoom}
+          aria-label={zoom ? "Show all of Oakland" : "Zoom to selection"}
+          onClick={() => setZoom(!zoom)}
+        >
+          {zoom ? "−" : "+"}
+        </button>
       </div>
       <div className={styles.legend}>
         {(["All", "Story", "Essay", "Project"] as const).map((k) => (
@@ -156,14 +176,16 @@ export function Chart({
                     : "■"}
             </span>
             <b>{listings[p.id]?.title ?? p.title}</b>
-            <small>{d} m</small>
+            <small>
+              {d >= 1000 ? (d / 1000).toFixed(1) + " km" : d + " m"}
+            </small>
           </button>
         ))}
       </div>
       <div className={styles.selected} style={ink(current.kind)}>
         <div>
           <small>
-            {current.kind} · {visited.length} / {places.length} found
+            {current.kind} · {landmarks[choice]}
           </small>
           <strong>{listings[current.id]?.title ?? current.title}</strong>
         </div>

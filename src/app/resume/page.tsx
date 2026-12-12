@@ -1,3 +1,4 @@
+import { chapters } from "@/lib/chapters";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ const experience: TimelineItem[] = [
     company: "MoonPay",
     url: "https://www.moonpay.com",
     description:
-      "My cofounder and I joined MoonPay after building Griffain. At MoonPay Labs, I bring AI agents, developer tools, and consumer apps to market.",
+      "After Griffain, my cofounder and I joined MoonPay. I lead go-to-market at MoonPay Labs, giving agents access to the operating system for value movement.",
     highlights: [
       {
         label: "PayBox",
@@ -54,51 +55,41 @@ const experience: TimelineItem[] = [
     company: "Edith Labs (Griffain + Underdog Protocol)",
     url: "https://griffain.com",
     description:
-      "Built and operated two million-dollar software businesses across Solana infrastructure and AI agents. Led business development, partnerships, go-to-market, and product strategy. Raised outside capital, built a profitable business, and navigated the company from developer infrastructure into consumer AI agents before joining MoonPay.",
+      "I co-founded both companies with the same partner. I led go-to-market, partnerships, and product strategy as we moved from selling infrastructure to developers to building software anyone could use.",
     highlights: [
-      { label: "Griffain", detail: "80K signed-in users · 3,388 paid users" },
-      { label: "Underdog", detail: "$1M ARR peak · ~350 active customers" },
-      { label: "Capital", detail: "$500K pre-seed raised" },
+      {
+        label: "Griffain",
+        detail:
+          "We built AI agents that could take a trading request in plain English and execute it on Solana.",
+      },
+      {
+        label: "Underdog Protocol",
+        detail:
+          "Our API let developers create and distribute digital assets on Solana without building the infrastructure themselves.",
+      },
     ],
   },
   {
     period: "Jan 2020 - Jun 2021",
     role: "BD, Partnerships & Growth",
-    company: "Thumbtack (Setter)",
+    company: "Setter (acquired by Thumbtack)",
     description:
-      "Joined Setter, a Sequoia- and NFX-backed home management company, before its acquisition by Thumbtack. Managed a 15-person BDR team, surpassed quota, and opened strategic partnership discussions with American Family Insurance and Nationwide, helping move the business upstream toward institutional distribution during the period that culminated in Thumbtack's acquisition.",
-    highlights: [
-      { label: "Leadership", detail: "15-person BDR team" },
-      { label: "Commercial", detail: "$250K home-services value" },
-      { label: "Enterprise", detail: "American Family · Nationwide" },
-    ],
+      chapters[2].story +
+      " I led the business development team and opened partnership discussions with Nationwide and American Family Insurance.",
   },
   {
     period: "Aug 2018 - Jan 2020",
     role: "Growth, Merchants",
     company: "Ritual.co",
-    description:
-      "Worked across merchant acquisition, performance, customer experience, and retention for a Sequoia- and Greylock-backed marketplace. Grew San Francisco and helped launch Oakland and San Jose.",
-    highlights: [
-      { label: "Merchants", detail: "200+ SMBs onboarded" },
-      {
-        label: "Growth",
-        detail: "33% order increase across managed merchants",
-      },
-      { label: "Expansion", detail: "SF · Oakland · San Jose" },
-    ],
+    description: chapters[1].story,
   },
   {
     period: "Aug 2016 - Aug 2018",
     role: "Growth, Special Projects",
     company: "Uber",
     description:
-      "Started on the front lines of driver acquisition and retention. Improved the onboarding experience and helped launch an in-person acquisition model that expanded nationally.",
-    highlights: [
-      { label: "Acquisition", detail: "1,000+ drivers onboarded" },
-      { label: "Expansion", detail: "Kiosk model scaled to 5 markets" },
-      { label: "Experience", detail: "CSAT improved 79% → 88%" },
-    ],
+      chapters[0].story +
+      " I also helped launch an in-person sign-up model that expanded nationally.",
   },
 ];
 

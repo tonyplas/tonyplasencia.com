@@ -1,6 +1,7 @@
+import type { Survey } from "./avenues";
 import { route, clamp, smooth, last, type Pose } from "./route";
 import { renderer } from "./renderer";
-import { places, bearing, bounds, distance } from "./places";
+import { places, nearestChapter, bearing, bounds, distance } from "./places";
 import { overlay, project } from "./hud";
 
 export const atStart = {
@@ -40,8 +41,9 @@ export function pilot(
   rail: HTMLElement,
   report: (s: typeof atStart) => void,
   fallback: () => void,
+  map: Survey,
 ) {
-  const gpu = renderer(canvas, display);
+  const gpu = renderer(canvas, display, map);
   if (!gpu) {
     fallback();
     return;
@@ -130,7 +132,7 @@ export function pilot(
     }
     if (camera && state.manual)
       hud.paint(camera, state.near, state.reduced ? 0 : pose.time);
-    const z = Math.max(0, pose.z);
+    const z = state.manual ? route[state.stop].at : pose.z;
     let segment = 0;
     while (segment < last - 1 && route[segment + 1].at < z) segment++;
     const progress =
@@ -206,6 +208,7 @@ export function pilot(
     if (!state.manual || state.paused || arrival || state.map) {
       if (!pose.free && camera) {
         desiredHeight = camera.cy;
+        pose.z = camera.z;
         pose.free = {
           x: camera.cx,
           y: camera.cy,
@@ -231,7 +234,7 @@ export function pilot(
   function setMap(value: boolean) {
     clearControls();
     if (value && camera)
-      state.position = { x: camera.cx, z: pose.z, yaw: camera.yaw };
+      state.position = { x: camera.cx, z: camera.z, yaw: camera.yaw };
     state.map = value;
     publish();
     stamp = performance.now();
@@ -256,11 +259,9 @@ export function pilot(
         closest = i;
       }
     }
-    if (closest === -1 && state.near >= 0 && dist(state.near) < 120)
+    if (state.near >= 0 && dist(state.near) < (closest < 0 ? 120 : 85))
       closest = state.near;
-    let stop = 0;
-    while (stop < last && pose.z > (route[stop].at + route[stop + 1].at) * 0.5)
-      stop++;
+    let stop = nearestChapter(point.x, pose.z);
     if (closest >= 0 && places[closest].stop) stop = places[closest].stop;
     if (state.near !== closest || state.stop !== stop) {
       state.near = closest;
@@ -271,7 +272,7 @@ export function pilot(
   }
   function landingHeight(index: number) {
     const p = places[index];
-    return p.stop ? Math.max(30, p.roof - 8) : p.roof + 24;
+    return Math.max(p.roof + 37, gpu!.clearance(p.x, p.z - 78));
   }
   function dock(index: number) {
     const site = places[index];
@@ -284,12 +285,18 @@ export function pilot(
     desiredHeight = pose.free.y;
     arrival = null;
     state.headingTo = -1;
-    locate();
+    state.near = index;
+    state.stop = nearestChapter(site.x, site.z);
+    visit(index);
     publish();
     display();
   }
   function go(index: number) {
     if (!places[index]) return;
+    if (places[index].stop) {
+      fly(places[index].stop);
+      return;
+    }
     clearControls();
     takeControl();
     muted = -1;
@@ -357,7 +364,7 @@ export function pilot(
     strafe += (side - strafe) * ease;
     pose.lift += (clamp(climb, -1, 1) - pose.lift) * ease;
     c.yaw = bearing(c.yaw + pose.turn * dt * 1.48);
-    const forward = pose.speed * 100,
+    const forward = pose.speed * (c.y > 200 ? 229 : 126),
       right = strafe * 75;
     c.x = clamp(
       c.x + dt * (Math.sin(c.yaw) * forward + Math.cos(c.yaw) * right),
@@ -369,7 +376,7 @@ export function pilot(
       bounds.south,
       bounds.north,
     );
-    desiredHeight = clamp(desiredHeight + dt * 60 * pose.lift, 30, 245);
+    desiredHeight = clamp(desiredHeight + dt * 78 * pose.lift, 30, 420);
     const safe = gpu!.clearance(c.x, pose.z);
     const lead = gpu!.clearance(
       c.x + Math.sin(c.yaw) * forward * 0.34 + Math.cos(c.yaw) * right * 0.34,
@@ -401,6 +408,7 @@ export function pilot(
     pose.x += (0.34 * pose.turn + strafe * 0.28 - pose.x) * ease;
     locate();
   }
+  let slowFrames = 0;
   function tick(ts: number) {
     frame = 0;
     if (
@@ -418,6 +426,12 @@ export function pilot(
       return;
     }
     stamp = ts;
+    // Preserve the controls and slow the pixel fill rate on constrained devices.
+    slowFrames = dt > 0.049 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    if (slowFrames >= 12) {
+      gpu!.simplify();
+      slowFrames = 0;
+    }
     pose.time += dt;
     const ease = 1 - Math.exp(-dt * 6.6);
     const key = (a: string, b: string) => Number(held.has(a) || held.has(b));
@@ -502,7 +516,14 @@ export function pilot(
     }
   }
   function press(e: KeyboardEvent) {
-    if (!visible || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (
+      document.querySelector("dialog[open]") ||
+      !visible ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey
+    )
+      return;
     const here = e.target === document.body || e.target === canvas;
     if (!here && !target.contains(e.target as Node)) return;
     if (target.getBoundingClientRect().bottom < window.innerHeight * 0.52)
@@ -530,7 +551,7 @@ export function pilot(
         e.preventDefault();
         togglePause();
       }
-      if (k === "Escape") document.getElementById("terminal")?.scrollIntoView();
+      if (k === "Escape") document.getElementById("terminal")?.click();
     }
   }
   function up(e: KeyboardEvent) {
