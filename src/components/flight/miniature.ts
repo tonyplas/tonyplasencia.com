@@ -20,7 +20,27 @@ void main(){
  vehicle=k;
  uv=plate.xy;
  shade=tint;
- if(k>0.5 && k<6.5) {
+ if(k>=30.){
+   // Street scenes share this renderer and have their own cast of moving props.
+   if(k==30.)p.x+=mod(t*3.1+25.,62.)-31.;
+   if(k==31.)p.x-=mod(t*4.8+19.,68.)-34.;
+   if(k==32.)p+=vec3(7.*sin(t*.68),.6*cos(t*2.07),4.*cos(t*.68));
+   if(k==33.)p+=vec3(3.*sin(t*.52),.36*cos(t*1.3),0.);
+   if(k==34.)p+=vec3(2.8*sin(t*.32),.07*cos(t*1.55),0.);
+   if(k==35.)p.y+=.6+sin(t*2.)*.6;
+   if(k==36.)p.y+=.12+sin(t*5.)*.12;
+   if(k==37.)p.x+=mod(t*1.45+4.2,9.)-4.5;
+   if(k==38.)p+=vec3(5.*sin(t*.47),.67*sin(t*.94),-1.2*cos(t*.47));
+   if(k>=40. && k<52.) {
+     float f=fract(t*.24+(k-40.)/12.);
+     p+=vec3(3.*f*f+.34*sin(k),f*3.,.2*cos(k));
+     shade=mix(shade,vec3(1.,.87,.67),f*.43);
+   }
+   if(k==52.)p.x+=sin(t*.42)*1.4;
+   if(k==53.)p.y+=.35*sin(t*3.);
+   if(k==54.)p.y+=.19*sin(t*2.+p.x*1.6);
+   if(k==55.)p.y+=sin(t*1.1)*.45;
+ } else if(k>0.5 && k<6.5) {
   float way=k<3.5?1.:-1.;
   float road=k<3.5?k:k-3.;
   float start=floor((p.x+22.+(way>0.?0.:3.))/6.1)*6.1;
@@ -42,6 +62,7 @@ void main(){
   p.x+=mod(u+(k==16.?4.8:-4.5)*t,60.5)-u;
  }
  else if(k>20.)p.y+=max(0.,p.y-.26)*chapter.z*((k-20.==chapter.x?1.:0.)-(k-20.==chapter.y?1.:0.)*.18);
+ if(uv.x>=0. && uv.x<.25 && uv.y>.875)uv.x+=mod(floor(t/2.65),3.)*.25;
  if(uv.x>.75 && uv.y>.375 && uv.y<.50){
   float mode=mod(floor(t/4.),3.);
   if(mode>.5)uv+=vec2(mode<1.5?-.50:-.25,.125);
@@ -49,7 +70,7 @@ void main(){
  world=p;
  sunlight=vec3((p.xz+vec2(.53,-.59)*p.y)/114.+.5,.5-p.y/80.);
  gl_Position=pass>.5?vec4(sunlight*2.-1.,1.):vp*vec4(p,1.);
- if(pass>.5 && k>.5 && k<20.)gl_Position=vec4(2.,2.,2.,1.);
+ if(pass>.5 && k>.5 && (k<20. || k>=30.))gl_Position=vec4(2.,2.,2.,1.);
 }`;
 const fragment = `
 precision highp float;
@@ -114,7 +135,16 @@ function program(gl: GL) {
     throw Error(gl.getProgramInfoLog(p) ?? "miniature");
   return p;
 }
-export function miniature(gl: GL, repaint: () => void) {
+export type Shot = {
+  mesh: Float32Array;
+  signs: string[];
+  subject: [number, number, number];
+  width: number;
+  yaw: number;
+  pitch: number;
+  offset: number;
+};
+export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
   const model = program(gl),
     u = (name: string) => gl.getUniformLocation(model, name);
   const vp = u("vp"),
@@ -123,7 +153,7 @@ export function miniature(gl: GL, repaint: () => void) {
     target = u("target"),
     forward = u("forward");
   const batch = gl.createBuffer(),
-    data = neighborhood(),
+    data = shot?.mesh ?? neighborhood(),
     count = data.length / 9;
   gl.bindBuffer(gl.ARRAY_BUFFER, batch);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -146,7 +176,7 @@ export function miniature(gl: GL, repaint: () => void) {
   const graphics = marquees(() => {
     refresh();
     repaint();
-  });
+  }, shot?.signs);
   refresh();
   gl.activeTexture(gl.TEXTURE7);
   gl.bindTexture(gl.TEXTURE_2D, depths);
@@ -232,6 +262,41 @@ export function miniature(gl: GL, repaint: () => void) {
       const width = gl.canvas.width,
         height = gl.canvas.height,
         aspect = width / height;
+      if (shot) {
+        const yaw = shot.yaw + Math.sin(t * 0.29) * 0.045,
+          a = shot.pitch + Math.sin(t * 0.41) * 0.018;
+        const w = shot.width,
+          h = w / aspect;
+        look.fromArray(shot.subject);
+        camera.left = -w * (0.5 + shot.offset);
+        camera.right = camera.left + w;
+        camera.top = h * 0.5;
+        camera.bottom = -h * 0.5;
+        camera.position
+          .set(
+            Math.sin(yaw) * Math.cos(a),
+            Math.sin(a),
+            Math.cos(yaw) * Math.cos(a),
+          )
+          .multiplyScalar(164)
+          .add(look);
+        camera.lookAt(look);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        proj.multiplyMatrices(
+          camera.projectionMatrix,
+          camera.matrixWorldInverse,
+        );
+        gl.useProgram(model);
+        gl.viewport(0, 0, width, height);
+        gl.uniformMatrix4fv(vp, false, proj.elements);
+        gl.uniform1f(seconds, t);
+        gl.uniform3f(target, look.x, look.y, look.z);
+        gl.uniform2f(forward, Math.sin(yaw), Math.cos(yaw));
+        gl.clearColor(1, 0.94, 0.84, 1);
+        draw();
+        return;
+      }
       if (stop !== index) {
         source = weights;
         since = index < 0 || snap ? t - 3 : t;

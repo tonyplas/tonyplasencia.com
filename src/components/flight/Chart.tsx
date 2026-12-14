@@ -8,6 +8,8 @@ import {
   type Kind,
   type Listings,
 } from "./places";
+import Image from "next/image";
+import { artFor, poster } from "@/lib/districts";
 import styles from "./Flight.module.css";
 
 // Match the local metre bounds of the north-up Oakland street raster.
@@ -221,6 +223,18 @@ export function Chart({
         ))}
       </div>
       <div className={styles.selected} style={ink(current.kind)}>
+        <Image
+          className={styles.mapPreview}
+          unoptimized
+          src={
+            current.stop
+              ? "/town/" + current.stop + ".webp"
+              : poster(artFor(current.id))
+          }
+          alt=""
+          width={92}
+          height={52}
+        />
         <div>
           <small>
             {current.kind} · {landmarks[choice]}

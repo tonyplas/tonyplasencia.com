@@ -1,8 +1,9 @@
-import CityBack from "@/components/flight/CityBack";
-import Link from "next/link";
+import { Cover, NextStop } from "@/components/Location";
+import { poster, projectSets } from "@/lib/districts";
+import { ReadingLink } from "@/components/Reading";
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/projects";
-import { ProjectArt } from "@/components/ProjectArt";
+
 import Demo from "@/components/Demo";
 import { getPost } from "@/lib/blog";
 
@@ -21,14 +22,14 @@ export async function generateMetadata(props: Props) {
     openGraph: {
       title: p.name + " · Tony’s Lab",
       description: p.summary,
-      images: ["/lab/" + p.slug + ".jpg"],
+      images: [poster(projectSets[p.slug])],
       url: "/projects/" + p.slug,
     },
     twitter: {
       card: "summary_large_image",
       title: p.name + " · Tony’s Lab",
       description: p.summary,
-      images: ["/lab/" + p.slug + ".jpg"],
+      images: [poster(projectSets[p.slug])],
     },
     description: p.summary,
     alternates: { canonical: "/projects/" + p.slug },
@@ -40,33 +41,30 @@ export default async function ProjectPage(props: Props) {
   const post = "note" in p ? getPost(p.note) : null;
   return (
     <article className="wrap page narrow experimentPage">
-      <CityBack />
-      <Link href="/projects" className="micro kicker">
-        ← Lab &nbsp; / &nbsp; {p.status}
-      </Link>
+      <Cover slug={p.slug} section={p.status} />
       <h1>{p.name}</h1>
       <p className="intro">{p.idea}</p>
-      <div className="experiment">
-        {p.slug !== "dads-shop" &&
-          p.slug !== "vela" &&
-          p.slug !== "ad-video-pipeline" && <ProjectArt slug={p.slug} />}
+      <div
+        className="experiment"
+        id={p.slug === "dads-shop" ? "parts" : undefined}
+      >
         <Demo slug={p.slug} />
       </div>
       <h2>Design note</h2>
       <p className="intro">{p.lesson}</p>
       {post && (
-        <Link href={"/blog/" + post.slug} className="text-link">
+        <ReadingLink href={"/blog/" + post.slug} className="text-link">
           Read “{post.title}” →
-        </Link>
+        </ReadingLink>
       )}
       {"repo" in p && (
         <a className="text-link" href={p.repo} target="_blank" rel="noreferrer">
           View the code on GitHub <span className="arrow" aria-hidden="true" />
         </a>
       )}
+      <NextStop slug={next.slug} title={next.name} label="Next experiment" />
       <div className="endlinks">
-        <Link href="/projects">← All projects</Link>
-        <Link href={"/projects/" + next.slug}>{next.name} →</Link>
+        <ReadingLink href="/projects">← All projects</ReadingLink>
       </div>
     </article>
   );

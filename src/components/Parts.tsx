@@ -1,10 +1,20 @@
 "use client";
-import { useState } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
-export default function Parts({ compact = false }: { compact?: boolean }) {
+function useOrder() {
   const [pick, choose] = useState("");
   const [fee, change] = useState(12);
   const [late, delay] = useState(false);
+  return { pick, choose, fee, change, late, delay };
+}
+// An essay and its companion experiment share a simulated order on this visit.
+const Order = createContext<ReturnType<typeof useOrder> | null>(null);
+export function PartsProvider({ children }: { children: ReactNode }) {
+  const order = useOrder();
+  return <Order.Provider value={order}>{children}</Order.Provider>;
+}
+export default function Parts({ compact = false }: { compact?: boolean }) {
+  const { pick, choose, fee, change, late, delay } = useContext(Order)!;
   // Compare a shop-only ranking with a deliberately conflicted one.
   // The example assigns a $60 cost to a missed deadline.
   const a = 180 + (late ? 0.3 * 60 : 0);

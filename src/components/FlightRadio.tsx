@@ -9,7 +9,14 @@ type Controller = {
   destroy: () => void;
   addListener: (
     name: string,
-    fn: (event: { data: { isPaused: boolean; isBuffering: boolean } }) => void,
+    fn: (event: {
+      data: {
+        isPaused: boolean;
+        isBuffering: boolean;
+        position?: number;
+        duration?: number;
+      };
+    }) => void,
   ) => void;
 };
 type PlayerAPI = {
@@ -47,6 +54,9 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
   const onFlight = path === "/";
   const [loaded, setLoaded] = useState(onFlight);
   const fallback = useRef(0);
+  const idle = useRef(0);
+  const position = useRef(-1);
+  const pauseAt = useRef(-Infinity);
   useEffect(() => {
     if (!onFlight) return;
     const id = requestAnimationFrame(() => setLoaded(true));
@@ -104,13 +114,34 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
           c.addListener("ready", offer);
           c.addListener("playback_update", (e) => {
             if (!active || !e.data) return;
-            const running = !e.data.isPaused && !e.data.isBuffering;
-            if (running) {
-              window.clearTimeout(fallback.current);
-              didPlay.current = true;
-              automatic.current = false;
+            const { isPaused, isBuffering, position: ms, duration } = e.data;
+            const ended =
+              ms !== undefined &&
+              duration !== undefined &&
+              duration > 0 &&
+              ms >= duration - 50;
+            if (isPaused || isBuffering || ended) {
+              window.clearTimeout(idle.current);
+              position.current = -1;
+              setPlaying(false);
+              return;
             }
-            setPlaying(running);
+            // The preview can leave the embed at the Spotify prompt with
+            // no final pause event. Only fresh progress keeps the EQ live.
+            if (
+              performance.now() - pauseAt.current < 500 ||
+              (ms !== undefined && ms === position.current)
+            )
+              return;
+            window.clearTimeout(fallback.current);
+            window.clearTimeout(idle.current);
+            position.current = ms ?? -1;
+            didPlay.current = true;
+            automatic.current = false;
+            setPlaying(true);
+            idle.current = window.setTimeout(() => {
+              if (active) setPlaying(false);
+            }, 4000);
           });
         });
       })
@@ -126,6 +157,7 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
       document.removeEventListener("pointerup", retry, true);
       document.removeEventListener("keydown", retry, true);
       window.clearTimeout(fallback.current);
+      window.clearTimeout(idle.current);
       player.current?.destroy();
       player.current = null;
     };
@@ -133,6 +165,10 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
   function stop() {
     automatic.current = false;
     window.clearTimeout(fallback.current);
+    window.clearTimeout(idle.current);
+    position.current = -1;
+    pauseAt.current = performance.now();
+    setPlaying(false);
     player.current?.pause();
   }
   function toggle() {
@@ -145,12 +181,14 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
       open();
       return;
     }
+    position.current = -1;
+    pauseAt.current = -Infinity;
     player.current.play();
     window.clearTimeout(fallback.current);
     fallback.current = window.setTimeout(open, 1450);
   }
   const button =
-    (onFlight || playing) && enabled ? (
+    (onFlight || (loaded && !unavailable)) && enabled ? (
       <button
         type="button"
         className="flight-tune"

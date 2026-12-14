@@ -2,7 +2,7 @@ import { billboard, signs } from "./signage";
 
 // Textures share a power-of-two atlas. Leave all the chapter signs readable
 // even if an external content blocker suppresses one of the SVG marks.
-export function marquees(refresh: () => void) {
+export function marquees(refresh: () => void, custom: string[] = []) {
   const atlas = document.createElement("canvas");
   atlas.width = 2048;
   atlas.height = 1024;
@@ -93,6 +93,15 @@ export function marquees(refresh: () => void) {
   label(17, "WE PIVOTED", "#ef503b", "#ffffff", true);
   label(18, "NOW WITH AI", "#214434", "#85ffbc", true);
   label(19, "OAKLAND", "#232931", "#ffc866");
+  custom.forEach((word, i) =>
+    label(
+      20 + i,
+      word,
+      ["#173450", "#cb4228", "#0b574f", "#ffb639"][i % 4],
+      i % 4 === 3 ? "#19273b" : "#fff5df",
+      word.length > 11,
+    ),
+  );
   return {
     atlas,
     dispose() {

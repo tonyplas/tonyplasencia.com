@@ -20,9 +20,8 @@ const cream = 0xfff1d2,
   yellow = 0xffb739,
   white = 0xfffdf4;
 const leaves = [0x3ab490, 0x76c16c, 0xabc84e, 0x32a277, 0x64bf7d, 0x88c765];
-export function neighborhood() {
-  const m = new Blocks(),
-    box = m.box.bind(m),
+export function neighborhood(m = new Blocks()) {
+  const box = m.box.bind(m),
     tube = m.tube.bind(m),
     ball = m.ball.bind(m),
     print = m.print.bind(m);

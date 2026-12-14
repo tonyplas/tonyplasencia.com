@@ -2,51 +2,42 @@
 import { useState } from "react";
 import { series } from "@/lib/series";
 import { ReadingLink } from "./Reading";
-import EssayArt from "./EssayArt";
+import { Still } from "./Miniature";
+import { editions } from "@/lib/districts";
 import type { Post } from "@/lib/blog";
 type Entry = Omit<Post, "content" | "tags"> & { topics: string[] };
+
 export default function Writing({ posts }: { posts: Entry[] }) {
   const [topic, set] = useState("All");
   const visible = posts.filter(
     (p) => topic === "All" || p.topics.includes(topic),
   );
-  const lead = visible[0];
   return (
     <>
-      <ReadingLink
-        href={"/blog/" + lead.slug}
-        className="essayLead"
-        key={lead.slug}
+      <div
+        className="choices writingChoices"
+        role="group"
+        aria-label="Filter essays"
       >
-        {series.some((s) => s.slug === lead.slug) && (
-          <EssayArt index={series.findIndex((s) => s.slug === lead.slug)} />
-        )}
-        <div className="micro">
-          {topic === "All" ? "Start here · Oakland" : topic} /{" "}
-          {lead.readingTime} min read
-        </div>
-        <h2>
-          {lead.title} <span className="arrow" aria-hidden />
-        </h2>
-        <p>{lead.excerpt}</p>
-      </ReadingLink>
-      <div className="choices writingChoices" aria-label="Filter essays">
         {["All", "Cities", "Agents", "Founding"].map((t) => (
           <button key={t} onClick={() => set(t)} aria-pressed={topic === t}>
             {t === "All" ? "All " + posts.length : t}
           </button>
         ))}
+        <span className="micro">Tribune Tower · {visible.length} essays</span>
       </div>
-      <div className="directory" aria-live="polite">
-        {visible.slice(1).map((post) => {
+      <div className="gazette" aria-live="polite">
+        {visible.map((post, n) => {
           const i = series.findIndex((s) => s.slug === post.slug);
           return (
             <ReadingLink
-              href={"/blog/" + post.slug}
               key={post.slug}
-              className={i >= 0 ? "essay-row featured-row" : "essay-row"}
+              className="story-tile"
+              href={"/blog/" + post.slug}
             >
-              {i >= 0 && <EssayArt index={i} />}
+              <span className="district-tile">
+                <Still name={editions[post.slug]} eager={!n} />
+              </span>
               <div>
                 <div className="micro">
                   {i >= 0 ? "Panopticon 0" + (i + 1) : post.date} /{" "}

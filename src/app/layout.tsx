@@ -1,3 +1,4 @@
+import { PartsProvider } from "@/components/Parts";
 import Reading from "@/components/Reading";
 import { getAllPosts } from "@/lib/blog";
 import type { Metadata } from "next";
@@ -9,6 +10,7 @@ import Nav from "@/components/Nav";
 import "./panopticon.css";
 import "./reading.css";
 import "./edition.css";
+import "./town.css";
 import { RadioProvider } from "@/components/MusicDock";
 import { Socials } from "@/components/Socials";
 
@@ -56,7 +58,9 @@ export default function RootLayout({
               )}
             >
               <Nav />
-              <main id="main">{children}</main>
+              <main id="main">
+                <PartsProvider>{children}</PartsProvider>
+              </main>
               <footer className="wrap">
                 <div className="foot">
                   <Link

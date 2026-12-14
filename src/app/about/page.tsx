@@ -1,9 +1,12 @@
+import District from "@/components/District";
+import { share } from "@/lib/districts";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { ReadingLink } from "@/components/Reading";
 
 export const metadata: Metadata = {
   title: "About",
+  ...share("lake", "About · Tony Plasencia"),
   alternates: { canonical: "/about" },
 };
 const podcasts = [
@@ -37,147 +40,155 @@ const books = [
 
 export default function About() {
   return (
-    <div className="wrap page">
-      <section className="bio">
-        {" "}
-        <Image
-          unoptimized
-          src="/panel.jpg"
-          alt="Tony Plasencia speaking on stage"
-          width={400}
-          height={400}
-        />
-        <div>
-          <div className="micro kicker">tony@oakland ~ $ about</div>
-          <h1>Hey, I’m Tony.</h1>
-          <p>
-            I live in Oakland. On this site, I put you in the watchtower. You
-            get to fly over my city, look down at a street and decide when to
-            move on. I’m curious what changes for the people on that street.
-          </p>
-          <p>
-            I studied political science at San Francisco State. I wanted to
-            understand who gets to make decisions and how much say the rest of
-            us have.
-          </p>
-          <p>
-            These days I’m Head of GTM at MoonPay Labs. Before that, I
-            co-founded Underdog Protocol and Griffain. I still think about who
-            gets to act, especially when software can spend someone else’s
-            money.
-          </p>
-          <Link href="/blog/agency" className="text-link">
-            How that question followed me into AI →
-          </Link>
-        </div>
-      </section>
-      <section className="section interest">
-        <figure className="lakePhoto">
+    <>
+      <District path="/about" />
+      <div className="wrap page about-index">
+        <section className="bio">
+          {" "}
           <Image
-            src="/merritt.jpg"
-            alt="Downtown Oakland across Lake Merritt"
             unoptimized
-            width={1496}
-            height={510}
+            src="/panel.jpg"
+            alt="Tony Plasencia speaking on stage"
+            width={400}
+            height={400}
           />
-          <figcaption>
-            Lake Merritt, Oakland ·{" "}
-            <a href="https://commons.wikimedia.org/wiki/File:Oakland_Skyline_-_Lake_Merritt.jpg">
-              Daniel Ramirez
+          <div>
+            <p>
+              I live in Oakland. On this site, I put you in the watchtower. You
+              get to fly over my city, look down at a street and decide when to
+              move on. I’m curious what changes for the people on that street.
+            </p>
+            <p>
+              I studied political science at San Francisco State. I wanted to
+              understand who gets to make decisions and how much say the rest of
+              us have.
+            </p>
+            <p>
+              These days I’m Head of GTM at MoonPay Labs. Before that, I
+              co-founded Underdog Protocol and Griffain. I still think about who
+              gets to act, especially when software can spend someone else’s
+              money.
+            </p>
+            <ReadingLink href="/blog/agency" className="text-link">
+              How that question followed me into AI →
+            </ReadingLink>
+          </div>
+        </section>
+        <section className="section interest">
+          <figure className="lakePhoto">
+            <Image
+              src="/merritt.jpg"
+              alt="Downtown Oakland across Lake Merritt"
+              unoptimized
+              width={1496}
+              height={510}
+            />
+            <figcaption>
+              Lake Merritt, Oakland ·{" "}
+              <a href="https://commons.wikimedia.org/wiki/File:Oakland_Skyline_-_Lake_Merritt.jpg">
+                Daniel Ramirez
+              </a>{" "}
+              ·{" "}
+              <a href="https://creativecommons.org/licenses/by/2.0/">
+                CC BY 2.0
+              </a>
+            </figcaption>
+          </figure>
+          <h2>Why the drones?</h2>
+          <p className="intro">
+            I’m interested in defense technology. When I studied Foucault in
+            college, I kept coming back to the power of a watchtower that could
+            be empty. Now I can imagine looking out my window and seeing a
+            camera. Who gets to search what it saw last Tuesday?
+          </p>
+          <ReadingLink
+            className="text-link"
+            href="/blog/who-gets-to-search-yesterday"
+          >
+            Read the first Panopticon essay →
+          </ReadingLink>
+        </section>
+        <section className="section">
+          <h2>Off the clock</h2>
+          <p className="intro">
+            I compete in Brazilian jiu-jitsu. I’m a blue belt, and I’ve competed
+            in both my weight class and the open division. There’s a pretty
+            direct way to find out how well a good idea works against someone
+            bigger.
+          </p>
+          <p className="intro">
+            I speak English and Spanish, follow Arsenal and enjoy a pint of
+            Guinness. My dad is a mechanic. He works at a shop and takes jobs on
+            the road. Wondering how he could book the next job while he’s under
+            a car got me building again.
+          </p>
+          <ReadingLink href="/projects/dads-shop" className="text-link">
+            Try Dad’s Shop →
+          </ReadingLink>
+        </section>
+        <section className="section" id="bookshelf">
+          <h2>Bookshelf</h2>
+          <p className="intro">
+            A few books from my philosophy studies and the questions they left
+            me with.
+          </p>
+          <div className="shelf">
+            {books.map(([title, author, question]) => (
+              <article key={title}>
+                <div className="cover">
+                  <b>{title}</b>
+                  <div className="ornament" />
+                  <span>{author}</span>
+                </div>
+                <p>{question}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="section">
+          <h2>Conversations</h2>
+          <div className="directory">
+            {podcasts.map(([name, url], i) => (
+              <a
+                className="line-link"
+                href={url}
+                key={url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <strong>
+                  {name}
+                  <small className="watchNote">
+                    {
+                      [
+                        "An early conversation about the creator economy.",
+                        "How we imagined an app store for agents.",
+                        "What it means to ask software to make a trade.",
+                      ][i]
+                    }
+                  </small>
+                </strong>
+                <span> YouTube</span>
+                <span className="arrow" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </section>
+        <section className="section">
+          <h2>Say hello</h2>
+          <p className="intro">
+            Find me on{" "}
+            <a className="text-link" href="https://t.me/tonyplasencia">
+              Telegram
             </a>{" "}
-            ·{" "}
-            <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
-          </figcaption>
-        </figure>
-        <h2>Why the drones?</h2>
-        <p className="intro">
-          I’m interested in defense technology. When I studied Foucault in
-          college, I kept coming back to the power of a watchtower that could be
-          empty. Now I can imagine looking out my window and seeing a camera.
-          Who gets to search what it saw last Tuesday?
-        </p>
-        <Link className="text-link" href="/blog/who-gets-to-search-yesterday">
-          Read the first Panopticon essay →
-        </Link>
-      </section>
-      <section className="section">
-        <h2>Off the clock</h2>
-        <p className="intro">
-          I compete in Brazilian jiu-jitsu. I’m a blue belt, and I’ve competed
-          in both my weight class and the open division. There’s a pretty direct
-          way to find out how well a good idea works against someone bigger.
-        </p>
-        <p className="intro">
-          I speak English and Spanish, follow Arsenal and enjoy a pint of
-          Guinness. My dad runs an auto shop. Thinking about what happens when
-          he misses a call under a car got me building again.
-        </p>
-        <Link href="/projects/dads-shop" className="text-link">
-          Try Dad’s Shop →
-        </Link>
-      </section>
-      <section className="section" id="bookshelf">
-        <h2>Bookshelf</h2>
-        <p className="intro">
-          A few books from my philosophy studies and the questions they left me
-          with.
-        </p>
-        <div className="shelf">
-          {books.map(([title, author, question]) => (
-            <article key={title}>
-              <div className="cover">
-                <b>{title}</b>
-                <div className="ornament" />
-                <span>{author}</span>
-              </div>
-              <p>{question}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="section">
-        <h2>Conversations</h2>
-        <div className="directory">
-          {podcasts.map(([name, url], i) => (
-            <a
-              className="line-link"
-              href={url}
-              key={url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <strong>
-                {name}
-                <small className="watchNote">
-                  {
-                    [
-                      "An early conversation about the creator economy.",
-                      "How we imagined an app store for agents.",
-                      "What it means to ask software to make a trade.",
-                    ][i]
-                  }
-                </small>
-              </strong>
-              <span> YouTube</span>
-              <span className="arrow" aria-hidden="true" />
+            or{" "}
+            <a className="text-link" href="mailto:tony@tonyplasencia.com">
+              send me a note <span className="arrow" aria-hidden="true" />
             </a>
-          ))}
-        </div>
-      </section>
-      <section className="section">
-        <h2>Say hello</h2>
-        <p className="intro">
-          Find me on{" "}
-          <a className="text-link" href="https://t.me/tonyplasencia">
-            Telegram
-          </a>{" "}
-          or{" "}
-          <Link className="text-link" href="mailto:tony@tonyplasencia.com">
-            send me a note <span className="arrow" aria-hidden="true" />
-          </Link>
-          .
-        </p>
-      </section>
-    </div>
+            .
+          </p>
+        </section>
+      </div>
+    </>
   );
 }

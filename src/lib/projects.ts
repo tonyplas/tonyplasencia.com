@@ -7,7 +7,7 @@ export const projects = [
     idea: "I want my dad to be able to book the next job while he’s under a car. Try a Saturday booking or pick a supplier for a Friday repair.",
     note: "the-last-ad-on-the-internet",
     lesson:
-      "A free hour on a calendar tells you very little about whether the right bay is open. The booking has to fit the shop.",
+      "My dad works on the road and at the shop. An open hour only works if he can get there with the right tools.",
   },
   {
     slug: "vela",

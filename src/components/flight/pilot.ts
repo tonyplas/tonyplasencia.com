@@ -318,7 +318,7 @@ export function pilot(
     publish();
     display();
   }
-  function go(index: number) {
+  function go(index: number, resume = false) {
     if (!places[index]) return;
     if (places[index].stop) {
       fly(places[index].stop);
@@ -332,7 +332,7 @@ export function pilot(
       places[index].x - from.x,
       places[index].z - 78 - pose.z,
     );
-    if (state.reduced || metres < 8) {
+    if (resume || state.reduced || metres < 8) {
       dock(index);
       return;
     }

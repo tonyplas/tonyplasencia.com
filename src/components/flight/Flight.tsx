@@ -14,8 +14,9 @@ import { useEffect, useRef, useState, useEffectEvent } from "react";
 import { chapters } from "@/lib/chapters";
 import { route, last } from "./route";
 import { guided } from "./guided";
-import EssayArt from "@/components/EssayArt";
-import { series } from "@/lib/series";
+import { clearDeparture } from "./CityBack";
+import { artFor } from "@/lib/districts";
+import { Still } from "@/components/Miniature";
 import { pilot, atStart, resumeKey } from "./pilot";
 import styles from "./Flight.module.css";
 
@@ -79,7 +80,7 @@ export default function Flight({ listings }: { listings: Listings }) {
   const { stop, auto, manual, paused, reduced, map, near, headingTo, visited } =
     state;
   const site = places[near];
-  const print = series.findIndex((item) => item.slug === site?.id);
+  const cover = site && artFor(site.id);
   const position = state.position;
   const opening = stop === 0;
   const daytime = state.miniature && !manual;
@@ -96,6 +97,7 @@ export default function Flight({ listings }: { listings: Listings }) {
   }
   useEffect(() => {
     if (!rail.current || !air.current) return;
+    clearDeparture();
     function drain() {
       const api = controls.current;
       if (!api) return;
@@ -116,10 +118,15 @@ export default function Flight({ listings }: { listings: Listings }) {
     }
     let active = true;
     // Keep the rooftop in view while a returning reader's GPU is warming up.
-    if (location.hash === "#flight") {
+    if (location.hash === "#flight" || location.hash.startsWith("#visit-")) {
       try {
         const i = Number(sessionStorage.getItem(resumeKey));
-        if (places[i] && !places[i].stop) {
+        if (
+          places[i] &&
+          !places[i].stop &&
+          (location.hash === "#flight" ||
+            location.hash === "#visit-" + places[i].id)
+        ) {
           queueMicrotask(() => {
             if (active)
               update({
@@ -177,7 +184,14 @@ export default function Flight({ listings }: { listings: Listings }) {
       else if (location.hash.startsWith("#visit-")) {
         const id = location.hash.slice(7);
         const i = places.findIndex((p) => p.id === id);
-        if (i >= 0) controls.current?.go(i);
+        if (i >= 0 && controls.current) {
+          let resume = false;
+          try {
+            resume = sessionStorage.getItem(resumeKey) === String(i);
+            if (resume) sessionStorage.removeItem(resumeKey);
+          } catch {}
+          controls.current.go(i, resume);
+        }
       }
     }
     if (loaded || !available) legacy();
@@ -441,7 +455,11 @@ export default function Flight({ listings }: { listings: Listings }) {
                   >
                     ×
                   </button>
-                  {print >= 0 && <EssayArt index={print} />}
+                  {cover && (
+                    <span className="rooftop-shot">
+                      <Still name={cover} />
+                    </span>
+                  )}
                   <h2>{listings[site.id]?.title ?? site.title}</h2>
                   <p>{listings[site.id]?.blurb ?? site.blurb}</p>
                   {site.stop ? (
@@ -456,10 +474,8 @@ export default function Flight({ listings }: { listings: Listings }) {
                       className={styles.enter}
                       onNavigate={(e) => {
                         controls.current?.remember();
-                        if (site.kind === "Essay") {
-                          e.preventDefault();
-                          read(site.href + "#from-city");
-                        }
+                        e.preventDefault();
+                        read(site.href + "#from-city");
                       }}
                       href={site.href + "#from-city"}
                     >
@@ -576,7 +592,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                   {(stop === 4 || stop === 5) && (
                     <ReadingLink
                       className={styles.pivot}
-                      href="/blog/conviction-and-adaptation"
+                      href={
+                        "/blog/conviction-and-adaptation#from-story-" + stop
+                      }
                     >
                       From Underdog to Griffain ↗
                     </ReadingLink>

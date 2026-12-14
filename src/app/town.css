@@ -1,0 +1,634 @@
+/* Oakland in miniature. Use the same camera crop for the still and the moving set. */
+.town-image,
+.town-image > :is(img, canvas),
+.town-stop > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.town-image {
+  display: block;
+  pointer-events: none;
+  overflow: hidden;
+}
+.town-image canvas {
+  opacity: 0;
+  transition: opacity 0.38s;
+}
+.town-motion,
+.district-label,
+.pin {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 510 11px/1.3 var(--mono);
+  letter-spacing: 0.045em;
+  border: 1px solid #d6fce344;
+  border-radius: 3px;
+  color: #f5fff9;
+  background: #051312df;
+}
+.district .blimp {
+  cursor: pointer;
+  position: absolute;
+  left: 46%;
+  top: 29%;
+  width: 35%;
+  height: 43%;
+  border-radius: 50%;
+  z-index: 1;
+  background: transparent;
+}
+.district .blimp:hover {
+  box-shadow: 0 0 0 2px #ffffffa3;
+}
+.town-motion {
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+.town-motion:hover,
+.pin:hover {
+  background: var(--accent);
+  color: #051312;
+}
+.district {
+  margin: 0 auto;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 1600px);
+  height: clamp(305px, 28vw, 475px);
+  background: #153335;
+  --edge: max(7%, (100% - 1080px)/2);
+}
+.district .town-image > * {
+  object-position: 50% 52%;
+}
+.district[data-scene="downtown"] {
+  height: clamp(364px, 34vw, 530px);
+}
+.district[data-scene="downtown"] .town-image > * {
+  object-position: 50% 43%;
+}
+.district[data-scene="port"] .town-image > * {
+  object-position: 50% 69%;
+}
+.district[data-scene="newsroom"] .town-image > * {
+  object-position: 50% 58%;
+}
+.district[data-scene="lake"] .town-image > * {
+  object-position: 50% 55%;
+}
+.district:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #03141be0 0%, #07171fa8 22%, transparent 57%),
+    linear-gradient(0deg, #070d0e95, transparent 40%);
+}
+.district[data-scene="downtown"]:after {
+  background:
+    linear-gradient(90deg, #03141bcf 0%, #07171f87 22%, transparent 56%),
+    linear-gradient(0deg, #070d0efc, #070d0ec9 14%, transparent 45%);
+}
+.district .town-motion {
+  right: var(--edge);
+  top: 24px;
+}
+.district-label {
+  top: 24px;
+  left: var(--edge);
+  height: 36px;
+  padding: 0 13px;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+.district-label .signal,
+.town-stop .signal {
+  width: 6px;
+  height: 6px;
+}
+.district-heading {
+  position: absolute;
+  bottom: clamp(29px, 3vw, 48px);
+  left: var(--edge);
+  z-index: 2;
+  text-shadow: 0 2px 16px #0010198c;
+}
+.district[data-scene="downtown"] .district-heading {
+  bottom: 93px;
+}
+.district-heading h1 {
+  font-size: clamp(49px, 5.3vw, 80px);
+  line-height: 1.04;
+  letter-spacing: -0.077em;
+  font-weight: 630;
+  color: white;
+  margin: 0;
+}
+.district-heading .kicker {
+  font: 500 13px/1.4 var(--mono);
+  color: var(--accent);
+  margin: 0 0 9px;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.town-route {
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.town-route a,
+.town-route button {
+  color: #e1fff1;
+  font: 550 13px/1.5 var(--mono);
+  border-bottom: 1px solid #ace3bf61;
+}
+.town-route :is(a, button):hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.chronology {
+  display: flex;
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--edge) 14px;
+  justify-content: space-between;
+  align-items: center;
+}
+.chronology button {
+  position: relative;
+  min-width: 36px;
+  padding: 8px 0;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  font: 500 12px/1 var(--mono);
+  color: #eef6f2;
+}
+.chronology:before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  inset: 12px 18px auto;
+  background: #e4fcff80;
+}
+.chronology i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #ced9d4;
+  background: #0c2227;
+}
+.chronology button:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+}
+.chronology button:is(:hover, [aria-pressed="true"]) i {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow:
+    0 0 0 4px #153b34,
+    0 0 0 5px #67ffc997;
+}
+.district + .page {
+  padding-top: clamp(28px, 3.15vw, 48px);
+}
+.district + .page > .intro {
+  margin-top: 0;
+}
+.district + .page.writingIndex {
+  padding-top: 24px;
+}
+.district + .about-index .bio {
+  margin-top: 0;
+}
+.about-index .bio p:first-child {
+  margin-top: 0;
+}
+.about-index .bio p:first-child::first-letter {
+  color: var(--accent);
+}
+.page.lab-index .intro {
+  margin-bottom: 18px;
+}
+.page.lab-index .spotlight {
+  margin-top: 24px;
+  padding-top: 28px;
+}
+.page.writingIndex .writingChoices {
+  margin: 0 0 24px;
+  align-items: center;
+}
+.writingChoices .micro {
+  margin-left: auto;
+  font-size: 11px;
+}
+.gazette {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px 32px;
+}
+.story-tile {
+  display: block;
+  border-top: 1px solid var(--surface-border);
+  padding-top: 28px;
+}
+.story-tile:first-child {
+  display: grid;
+  align-items: center;
+  grid-column: 1/-1;
+  grid-template-columns: 1.22fr 1fr;
+  gap: 4.2%;
+}
+.story-tile:first-child h2 {
+  font-size: clamp(29px, 3.1vw, 46px);
+}
+.story-tile .micro {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.story-tile h2 {
+  font: 580 clamp(23px, 2.02vw, 32px)/1.14 var(--mono);
+  letter-spacing: -0.059em;
+  color: var(--foreground);
+  margin: 10px 0 0;
+}
+.story-tile p {
+  font: 430 17px/1.53 var(--sans);
+  color: #c2d1ce;
+  letter-spacing: -0.012em;
+  margin: 13px 0 0;
+}
+.story-tile .arrow {
+  font-size: 0.72em;
+}
+.story-tile:hover h2,
+.next-card:hover strong {
+  color: var(--accent);
+}
+.district-tile,
+.rooftop-shot {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2.28;
+  background: #163b3b;
+  border-radius: 3px;
+}
+.district-tile img,
+.rooftop-shot img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.story-tile:not(:first-child) .district-tile {
+  margin-bottom: 20px;
+}
+.story-tile:first-child .district-tile {
+  aspect-ratio: 2.02;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .district-tile img {
+    transition: transform 0.55s cubic-bezier(0.22, 0.72, 0.14, 1);
+  }
+  a:hover > .district-tile img,
+  a:focus-visible > .district-tile img {
+    transform: scale(1.045);
+  }
+}
+.reader-route,
+.landings {
+  font: 510 12px/1.45 var(--mono);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+.reader-route {
+  margin-bottom: 16px;
+}
+.reader-route a,
+.landings a {
+  padding: 8px 0;
+}
+.reader-route span {
+  color: var(--muted);
+}
+.fly-back,
+.landings a:last-child {
+  text-wrap: balance;
+  text-align: right;
+}
+.landings a:first-child {
+  text-align: left;
+}
+.landings a:hover,
+.reader-route a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.reader-set {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #153335;
+  border-radius: 3px;
+  margin: 0 0 28px;
+  aspect-ratio: 2.54;
+}
+.reader-set .pin {
+  bottom: 14px;
+  left: 16px;
+  padding: 9px 12px;
+  font-size: 11px;
+  max-width: calc(100% - 32px);
+  letter-spacing: 0.025em;
+}
+.pin span {
+  color: #d4a3ff;
+  margin-right: 9px;
+}
+.experimentPage .pin span {
+  color: #ffc171;
+}
+.pin:hover span {
+  color: #092f21;
+}
+article.page.essay-shell.wrap,
+article.page.experimentPage.wrap {
+  padding-top: 24px;
+}
+article.page.experimentPage h1 {
+  font-size: clamp(34px, 4.3vw, 55px);
+}
+.essay-shell .essay-header h1 {
+  margin-top: 0;
+}
+.next-town {
+  display: block;
+  margin-top: 44px;
+  border-block: 1px solid var(--surface-border);
+  padding: 24px 0 12px;
+}
+.next-card {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 40% auto;
+  gap: 28px;
+  color: var(--foreground);
+}
+.next-card .district-tile {
+  aspect-ratio: 2.04;
+}
+.next-caption .micro {
+  color: var(--accent);
+}
+.next-caption strong {
+  display: block;
+  text-wrap: balance;
+  margin-top: 7px;
+  font: 560 clamp(20px, 2vw, 25px)/1.18 var(--mono);
+  letter-spacing: -0.05em;
+}
+#parts {
+  scroll-margin-top: 92px;
+}
+.next-town .landings {
+  margin-top: 15px;
+}
+.town-passage {
+  animation-duration: 0.31s;
+  background: var(--background);
+  pointer-events: none;
+}
+.town-passage.uncover {
+  animation-duration: 0.34s;
+  animation-delay: 0s;
+}
+.town-stop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.town-stop:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: #031317ab;
+}
+.town-stop div {
+  color: #fff;
+  text-shadow: 0 2px 10px #071818;
+  position: relative;
+  z-index: 1;
+  max-width: min(85%, 810px);
+  text-align: center;
+}
+.town-stop strong {
+  display: block;
+  font: 610 clamp(29px, 4.5vw, 60px)/1.08 var(--mono);
+  letter-spacing: -0.07em;
+  text-wrap: balance;
+  margin-top: 15px;
+}
+.town-stop .micro {
+  color: #9affcc;
+}
+@media (max-width: 820px) {
+  .district {
+    height: 290px;
+    --edge: 5.5%;
+  }
+  .district-heading h1 {
+    font-size: 46px;
+  }
+  .gazette {
+    gap: 26px 20px;
+  }
+  .story-tile p {
+    font-size: 16px;
+  }
+  .story-tile:first-child {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .story-tile:first-child h2 {
+    font-size: 26px;
+  }
+  .story-tile:first-child .district-tile {
+    aspect-ratio: 1.46;
+  }
+  .story-tile h2 {
+    font-size: 23px;
+  }
+  .writingChoices .micro {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .district .blimp {
+    left: 33%;
+    width: 51%;
+    top: 29%;
+    height: 32%;
+  }
+  .district {
+    height: clamp(263px, 69vw, 327px);
+  }
+  .district[data-scene="downtown"] {
+    height: clamp(316px, 80vw, 385px);
+  }
+  .district .town-motion,
+  .district-label {
+    top: 15px;
+  }
+  .district-label {
+    font-size: 10px;
+    height: 32px;
+  }
+  .district .town-motion,
+  .town-motion {
+    height: 34px;
+    width: 34px;
+  }
+  .district:after,
+  .district[data-scene="downtown"]:after {
+    background:
+      linear-gradient(0deg, #070d0ef7 0%, #05151dba 21%, transparent 68%),
+      linear-gradient(66deg, #001a2385 0%, transparent 57%);
+  }
+  .district[data-scene="downtown"]:after {
+    background: linear-gradient(
+      0deg,
+      #070d0ef7 0%,
+      #05151dc9 31%,
+      transparent 72%
+    );
+  }
+  .district[data-scene] .town-image > * {
+    object-position: 76% 50%;
+  }
+  .district-heading {
+    bottom: 18px;
+  }
+  .district[data-scene="downtown"] .district-heading {
+    bottom: 77px;
+  }
+  .district-heading h1 {
+    font-size: clamp(34px, 10vw, 46px);
+  }
+  .district-heading .kicker {
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+  .town-route {
+    margin-top: 8px;
+  }
+  .town-route a,
+  .town-route button {
+    font-size: 12px;
+  }
+  .chronology {
+    bottom: 8px;
+  }
+  .chronology button {
+    font-size: 11px;
+  }
+  .gazette {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .story-tile:first-child {
+    display: block;
+  }
+  .story-tile,
+  .story-tile:first-child {
+    padding-top: 20px;
+  }
+  .story-tile:first-child .district-tile,
+  .story-tile:not(:first-child) .district-tile {
+    margin-bottom: 15px;
+    aspect-ratio: 2.18;
+  }
+  .story-tile h2,
+  .story-tile:first-child h2 {
+    font-size: 25px;
+  }
+  .story-tile p {
+    margin-top: 9px;
+  }
+  .writingIndex .writingChoices {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .writingIndex .writingChoices button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .reader-set {
+    aspect-ratio: 1.87;
+    margin-bottom: 21px;
+  }
+  .reader-set .pin {
+    font-size: 10px;
+    bottom: 10px;
+    left: 10px;
+    padding: 7px 9px;
+  }
+  .town-motion {
+    top: 10px;
+    right: 10px;
+  }
+  .reader-route,
+  .landings {
+    font-size: 11px;
+    gap: 8px;
+  }
+  .reader-route {
+    margin-bottom: 9px;
+  }
+  .reader-route a:first-child {
+    flex-shrink: 0;
+  }
+  .reader-route span {
+    display: none;
+  }
+  article.page.essay-shell.wrap,
+  article.page.experimentPage.wrap {
+    padding-top: 14px;
+  }
+  .next-card {
+    grid-template-columns: 37% auto;
+    gap: 15px;
+  }
+  .next-card .district-tile {
+    aspect-ratio: 1.15;
+  }
+  .next-caption .micro {
+    font-size: 10px;
+  }
+  .next-caption strong {
+    font-size: 18px;
+  }
+  .landings .fly-back {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .town-image canvas,
+  .town-motion {
+    display: none;
+  }
+}

@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { ReadingLink } from "./Reading";
+import { Still } from "./Miniature";
+import { projectSets } from "@/lib/districts";
 import type { Project } from "@/lib/projects";
 
 const sky = Array.from({ length: 74 }, (_, i) => (
@@ -265,8 +267,10 @@ export function ProjectArt({ slug }: { slug: Project["slug"] }) {
 
 export function ProjectCard({ project: p }: { project: Project }) {
   return (
-    <Link href={"/projects/" + p.slug} className="project">
-      <ProjectArt slug={p.slug} />
+    <ReadingLink href={"/projects/" + p.slug} className="project">
+      <span className="district-tile">
+        <Still name={projectSets[p.slug]} />
+      </span>
       <div className="project-info">
         <h3>
           {p.name} <span className="arrow" aria-hidden="true" />
@@ -274,6 +278,6 @@ export function ProjectCard({ project: p }: { project: Project }) {
         <small>{p.status}</small>
       </div>
       <p>{p.summary}</p>
-    </Link>
+    </ReadingLink>
   );
 }

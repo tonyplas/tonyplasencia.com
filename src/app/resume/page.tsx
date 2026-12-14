@@ -1,9 +1,12 @@
+import District from "@/components/District";
+import { share } from "@/lib/districts";
 import Image from "next/image";
-import Link from "next/link";
+import { ReadingLink } from "@/components/Reading";
 import { chapters } from "@/lib/chapters";
 import { signs } from "@/components/flight/signage";
 export const metadata = {
   title: "Work",
+  ...share("downtown", "Work · Tony Plasencia"),
   alternates: { canonical: "/resume" },
   description:
     "From onboarding West Coast drivers at Uber to co-founding Underdog Protocol and Griffain and leading GTM at MoonPay Labs.",
@@ -42,123 +45,127 @@ const jobs = [
 ];
 export default function Work() {
   return (
-    <div className="wrap page worklog">
-      <div className="micro kicker">tony@oakland ~ $ work</div>
-      <h1>Work</h1>
-      <p className="intro">
-        I built sales playbooks at Uber, co-founded Underdog Protocol and
-        Griffain, and now lead GTM at MoonPay Labs.
-      </p>
-      <div className="career">
-        <div>
-          <div className="micro jobKey">Six chapters · Most recent first</div>
-          {chapters
-            .map((c, i) => {
-              const mark = signs[i],
-                job = jobs[i];
-              return (
-                <section className="chapterRow" key={c.year} id={mark.key}>
-                  <div className="rowname">
-                    <Image
-                      width={38}
-                      height={38}
-                      unoptimized
-                      alt=""
-                      src={"/marks/" + mark.key + ".svg"}
-                      style={{ background: mark.paper }}
-                    />
-                    <h2>{c.company}</h2>
-                    <Link
-                      aria-label={"Fly to " + c.company}
-                      href={"/#visit-story-" + (i + 1)}
-                    >
-                      {c.year} ↗
-                    </Link>
-                  </div>
-                  <p>
-                    {i === 5
-                      ? "I’m giving agents access to the operating system for value movement."
-                      : c.story}
-                  </p>
-                  {i === 5 && (
-                    <aside>
-                      With the PayBox team ·{" "}
-                      <a
-                        target="_blank"
-                        rel="noreferrer"
-                        href="https://x.com/moonpay/status/2124527657706492252"
+    <>
+      <District path="/resume" />
+      <div className="wrap page worklog">
+        <p className="intro">
+          I built sales playbooks at Uber, co-founded Underdog Protocol and
+          Griffain, and now lead GTM at MoonPay Labs.
+        </p>
+        <div className="career">
+          <div>
+            <div className="micro jobKey">Six chapters · Most recent first</div>
+            {chapters
+              .map((c, i) => {
+                const mark = signs[i],
+                  job = jobs[i];
+                return (
+                  <section className="chapterRow" key={c.year} id={mark.key}>
+                    <div className="rowname">
+                      <Image
+                        width={38}
+                        height={38}
+                        unoptimized
+                        alt=""
+                        src={"/marks/" + mark.key + ".svg"}
+                        style={{ background: mark.paper }}
+                      />
+                      <h2>{c.company}</h2>
+                      <ReadingLink
+                        aria-label={"Fly to " + c.company}
+                        href={"/#visit-story-" + (i + 1)}
                       >
-                        MoonPay reported
-                      </a>{" "}
-                      that more than 575,000 people used PayBox in its first 100
-                      days.
-                    </aside>
-                  )}
-                  <details>
-                    <summary>
-                      {job[1]} <span>{job[0]}</span>
-                    </summary>
-                    <p>{job[2]}</p>
-                    {i === 4 && (
-                      <a
-                        href="https://youtu.be/OTkDBtChRRs"
-                        className="text-link"
-                      >
-                        Watch the Griffain conversation ↗
-                      </a>
+                        {c.year} ↗
+                      </ReadingLink>
+                    </div>
+                    <p>
+                      {i === 5
+                        ? "I’m giving agents access to the operating system for value movement."
+                        : c.story}
+                    </p>
+                    {i === 5 && (
+                      <aside>
+                        With the PayBox team ·{" "}
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          href="https://x.com/moonpay/status/2124527657706492252"
+                        >
+                          MoonPay reported
+                        </a>{" "}
+                        that more than 575,000 people used PayBox in its first
+                        100 days.
+                      </aside>
                     )}
-                    {i === 3 && (
-                      <Link
-                        className="text-link"
+                    <details>
+                      <summary>
+                        {job[1]} <span>{job[0]}</span>
+                      </summary>
+                      <p>{job[2]}</p>
+                      {i === 4 && (
+                        <a
+                          href="https://youtu.be/OTkDBtChRRs"
+                          className="text-link"
+                        >
+                          Watch the Griffain conversation ↗
+                        </a>
+                      )}
+                      {i === 3 && (
+                        <ReadingLink
+                          className="text-link"
+                          href="/blog/conviction-and-adaptation"
+                        >
+                          Read about the pivot →
+                        </ReadingLink>
+                      )}
+                    </details>
+                    {i === 4 && (
+                      <ReadingLink
+                        className="pivotMobile"
                         href="/blog/conviction-and-adaptation"
                       >
-                        Read about the pivot →
-                      </Link>
+                        What changed between the two companies? →
+                      </ReadingLink>
                     )}
-                  </details>
-                  {i === 4 && (
-                    <Link
-                      className="pivotMobile"
-                      href="/blog/conviction-and-adaptation"
-                    >
-                      What changed between the two companies? →
-                    </Link>
-                  )}
-                </section>
-              );
-            })
-            .reverse()}
-          <div className="school">
-            <small>San Francisco State University</small>
-            <p>BA in Political Science · Three-year rugby starter</p>
+                  </section>
+                );
+              })
+              .reverse()}
+            <div className="school">
+              <small>San Francisco State University</small>
+              <p>BA in Political Science · Three-year rugby starter</p>
+            </div>
           </div>
+          <aside className="turning">
+            <figure>
+              <Image
+                src="/fox.jpg"
+                width={600}
+                height={604}
+                alt="The Fox marquee lighting up Telegraph Avenue at night"
+                unoptimized
+              />
+              <figcaption>
+                <a href="https://commons.wikimedia.org/wiki/File:Fox_Theater_night.jpg">
+                  Fox Theater · Scott Ehardt ↗
+                </a>
+              </figcaption>
+            </figure>
+            <div className="micro">Underdog → Griffain</div>
+            <h2>Who should have to learn the API?</h2>
+            <p>
+              At Underdog, my customer was the developer. At Griffain, it was
+              the person waiting for that developer to build something.
+            </p>
+            <ReadingLink
+              className="text-link"
+              href="/blog/conviction-and-adaptation"
+            >
+              Why we changed course →
+            </ReadingLink>
+          </aside>
         </div>
-        <aside className="turning">
-          <figure>
-            <Image
-              src="/fox.jpg"
-              width={600}
-              height={604}
-              alt="The Fox marquee lighting up Telegraph Avenue at night"
-              unoptimized
-            />
-            <figcaption>
-              <a href="https://commons.wikimedia.org/wiki/File:Fox_Theater_night.jpg">
-                Fox Theater · Scott Ehardt ↗
-              </a>
-            </figcaption>
-          </figure>
-          <div className="micro">Underdog → Griffain</div>
-          <h2>Who should have to learn the API?</h2>
-          <p>
-            At Underdog, my customer was the developer. At Griffain, it was the
-            person waiting for that developer to build something.
-          </p>
-          <Link className="text-link" href="/blog/conviction-and-adaptation">
-            Why we changed course →
-          </Link>
-        </aside>
       </div>
-    </div>
+    </>
   );
 }

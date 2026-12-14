@@ -15,7 +15,10 @@ import {
   type ReactNode,
 } from "react";
 import { paths } from "./flight/icons";
-import { places } from "./flight/places";
+import { places, landmarks } from "./flight/places";
+import { artFor, districts } from "@/lib/districts";
+import { Still } from "./Miniature";
+import { projects } from "@/lib/projects";
 
 const Reader = createContext<(href: string) => void>(() => {});
 export const useReader = () => useContext(Reader);
@@ -54,6 +57,8 @@ export function Emblem({ slug }: { slug: string }) {
 }
 
 type Passage = {
+  image?: string;
+  place?: string;
   slug: string;
   label: string;
   reverse: boolean;
@@ -95,19 +100,23 @@ export default function Reading({
     timers.current.push(window.setTimeout(fn, delay));
   }
   function arrive(href: string) {
+    // The App Router can retain a previous fragment on a prefetched page
+    // and append the new fragment to it. Keep exactly the requested stop.
     const anchor = href.split("#")[1];
-    const target =
-      anchor === "essays"
-        ? document.getElementById("essays")
-        : anchor === "flight"
-          ? document.getElementById("flight")
-          : null;
+    if (location.hash !== (anchor ? "#" + anchor : "")) {
+      history.replaceState(null, "", href);
+    }
+    const target = anchor ? document.getElementById(anchor) : null;
     if (target) target.scrollIntoView({ behavior: "instant" });
     else window.scrollTo({ top: 0, behavior: "instant" });
     const focus = target ?? document.querySelector<HTMLElement>("main h1");
     if (focus) {
       focus.tabIndex = -1;
       focus.focus({ preventScroll: true });
+    }
+    if (!layer.current) {
+      release();
+      return;
     }
     document.documentElement.dataset.passage = "reveal";
     layer.current?.classList.add("uncover");
@@ -131,23 +140,45 @@ export default function Reading({
       setScene(null);
     }
     if (pending.current) return;
+    const destination = href.split("#")[0];
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.push(href);
+      if (path === destination) {
+        router.push(href);
+        return;
+      }
+      pending.current = href;
+      later(release, 4000);
+      router.push(href, { scroll: false });
       return;
     }
-    const reverse = href === "/#flight";
-    const slug = (reverse ? path : href).split("#")[0].split("/")[2] ?? "";
-    const fromFlight = href.endsWith("#from-city");
-    const sky = fromFlight ? document.getElementById("flight") : null;
-    const title =
-      titles[slug] ??
-      (href.endsWith("#essays") ? "Panopticon essays" : "Writing");
-    const destination = href.split("#")[0];
+    const reverse = destination === "/";
+    const slug = (reverse ? path : destination).split("/")[2] ?? "";
+    const sky = path === "/" ? document.getElementById("flight") : null;
+    const district = districts[destination as keyof typeof districts];
+    const pin = places.find(
+      (p) => p.id === (reverse ? href.split("#visit-")[1] : slug),
+    );
+    const place = pin ? landmarks[places.indexOf(pin)] : district?.[1];
+    const title = reverse
+      ? pin?.stop
+        ? pin.title
+        : "Oakland"
+      : (district?.[2] ??
+        titles[slug] ??
+        projects.find((p) => p.slug === slug)?.name ??
+        "Writing");
+    const image = reverse
+      ? pin && !pin.stop
+        ? artFor(pin.id)
+        : "downtown"
+      : (district?.[0] ?? artFor(slug));
     pending.current = href;
     if (path !== destination) router.prefetch(destination);
     setScene({
       slug,
-      label: reverse ? "Oakland, CA" : title,
+      label: title,
+      place,
+      image,
       reverse,
       x: sky?.style.getPropertyValue("--rooftop-x") || "50vw",
       y: sky?.style.getPropertyValue("--rooftop-y") || "45svh",
@@ -159,7 +190,7 @@ export default function Reading({
           history.pushState(null, "", href);
         arrive(href);
       } else router.push(href, { scroll: false });
-    }, 430);
+    }, 310);
     later(() => {
       release();
       setScene(null);
@@ -171,7 +202,7 @@ export default function Reading({
       {scene && (
         <div
           key={scene.label}
-          className="passage"
+          className={"passage" + (scene.image ? " town-passage" : "")}
           aria-hidden="true"
           ref={layer}
           data-return={scene.reverse}
@@ -179,14 +210,27 @@ export default function Reading({
             { "--origin-x": scene.x, "--origin-y": scene.y } as CSSProperties
           }
         >
-          <div className="flight-iris">
-            <div className="aperture">
-              <i />
-              <i />
-              <Emblem slug={scene.slug} />
+          {scene.image ? (
+            <div className="town-stop">
+              <Still name={scene.image} eager />
+              <div>
+                <span className="micro">
+                  <span className="signal" />
+                  {scene.place ?? "Oakland"}
+                </span>
+                <strong>{scene.label}</strong>
+              </div>
             </div>
-            <strong>{scene.label}</strong>
-          </div>
+          ) : (
+            <div className="flight-iris">
+              <div className="aperture">
+                <i />
+                <i />
+                <Emblem slug={scene.slug} />
+              </div>
+              <strong>{scene.label}</strong>
+            </div>
+          )}
         </div>
       )}
     </Reader.Provider>

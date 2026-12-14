@@ -1,8 +1,8 @@
-import { ReadingLink, Emblem } from "@/components/Reading";
+import { ReadingLink } from "@/components/Reading";
 import Parts from "@/components/Parts";
-import CityBack from "@/components/flight/CityBack";
-import Link from "next/link";
-import EssayArt from "@/components/EssayArt";
+import { Cover, NextStop } from "@/components/Location";
+import { editions, poster } from "@/lib/districts";
+
 import { series } from "@/lib/series";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -22,7 +22,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return { title: "Not Found" };
-  const cover = series.find((item) => item.slug === slug)?.cover;
+  const cover = editions[slug] && poster(editions[slug]);
   const images = cover
     ? [{ url: cover, width: 1200, height: 630, alt: post.title }]
     : ["/tony-plasencia-2026-11.jpg"];
@@ -166,21 +166,24 @@ export default async function BlogPost({ params }: { params: Params }) {
 
   const blocks = renderMarkdown(post.content);
   const index = series.findIndex((item) => item.slug === slug);
-  const next =
-    index >= 0 ? getPost(series[(index + 1) % series.length].slug) : null;
+  const archive = Object.keys(editions);
+  const next = editions[slug]
+    ? getPost(archive[(archive.indexOf(slug) + 1) % archive.length])
+    : null;
 
   return (
     <article className="essay-shell wrap page narrow">
-      <CityBack />
-      <header className="essay-header">
-        <div className="reading-mark">
-          <Emblem slug={slug} />
-          <span />
-        </div>
+      {editions[slug] ? (
+        <Cover
+          slug={slug}
+          section={index >= 0 ? "Panopticon 0" + (index + 1) : ""}
+        />
+      ) : (
         <ReadingLink href="/blog" className="micro kicker">
-          ← Writing {index >= 0 && <span> / Panopticon 0{index + 1}</span>}
+          ← Writing
         </ReadingLink>
-        {index >= 0 && <EssayArt index={index} />}
+      )}
+      <header className="essay-header">
         <h1 className="essay-title">{post.title}</h1>
         <p className="essay-dek">{post.excerpt}</p>
         <div className="essay-meta">
@@ -250,9 +253,9 @@ export default async function BlogPost({ params }: { params: Params }) {
                 block.text.startsWith("Both suppliers") && (
                   <div className="demo partsInset">
                     <Parts compact />
-                    <Link href="/projects/dads-shop#parts">
+                    <ReadingLink href="/projects/dads-shop#parts">
                       Open the full parts desk →
-                    </Link>
+                    </ReadingLink>
                   </div>
                 )}
               {slug === "what-nasa-bought" && block.text === "Four months." && (
@@ -270,9 +273,9 @@ export default async function BlogPost({ params }: { params: Params }) {
               )}
               {slug === "the-agency-layer" &&
                 block.text.startsWith("I find a") && (
-                  <Link className="tryLink" href="/projects/vela">
+                  <ReadingLink className="tryLink" href="/projects/vela">
                     Try a one-time approval in Vela →
-                  </Link>
+                  </ReadingLink>
                 )}
             </div>
           );
@@ -280,24 +283,24 @@ export default async function BlogPost({ params }: { params: Params }) {
       </div>
       <nav className="related" aria-label="Explore this idea">
         {slug === "the-last-ad-on-the-internet" && (
-          <Link href="/projects/dads-shop#parts">
+          <ReadingLink href="/projects/dads-shop#parts">
             Test the commission in Dad’s Shop →
-          </Link>
+          </ReadingLink>
         )}
         {slug === "globalization-without-geography" && (
-          <Link href="/projects/dads-shop">
-            Try booking a bay at Dad’s Shop →
-          </Link>
+          <ReadingLink href="/projects/dads-shop">
+            Try booking a repair at Dad’s Shop →
+          </ReadingLink>
         )}
-        {slug === "who-gets-to-search-yesterday" && (
-          <Link href="/#visit-who-gets-to-search-yesterday">
-            Fly to Oakland City Hall ↗
-          </Link>
+        {index === series.length - 1 && (
+          <ReadingLink href={"/blog/" + series[0].slug}>
+            Back to Panopticon 01 →
+          </ReadingLink>
         )}
         {slug === "conviction-and-adaptation" && (
-          <Link href="/resume#griffain">
+          <ReadingLink href="/resume#griffain">
             See the two companies on my timeline →
-          </Link>
+          </ReadingLink>
         )}
         {slug === "agency" && (
           <ReadingLink href="/blog/conviction-and-adaptation">
@@ -305,30 +308,29 @@ export default async function BlogPost({ params }: { params: Params }) {
           </ReadingLink>
         )}
         {slug === "fueling-the-agent-engine" && (
-          <Link href="/projects/vela">Place the second order in Vela →</Link>
+          <ReadingLink href="/projects/vela">
+            Place the second order in Vela →
+          </ReadingLink>
         )}
       </nav>
       {next && (
-        <div className="read-next">
-          <ReadingLink href={"/blog/" + next.slug}>
-            <span className="micro">
-              {index === series.length - 1
-                ? "Back to 01"
-                : "Next in Panopticon"}
-            </span>
-            <strong>
-              {next.title} <span className="arrow" aria-hidden="true" />
-            </strong>
-          </ReadingLink>
-        </div>
+        <NextStop
+          slug={next.slug}
+          title={next.title}
+          label={
+            index >= 0 && index < series.length - 1
+              ? "Next in Panopticon"
+              : "Next essay"
+          }
+        />
       )}
       <div className="endlinks">
         <ReadingLink href="/blog">← All writing</ReadingLink>
         {slug === "the-agency-layer" && (
-          <Link href="/projects/vela">Try Vela →</Link>
+          <ReadingLink href="/projects/vela">Try Vela →</ReadingLink>
         )}
         {slug === "thoughts-on-agents-jtbd-trading" && (
-          <Link href="/projects/playbook">Try Playbook →</Link>
+          <ReadingLink href="/projects/playbook">Try Playbook →</ReadingLink>
         )}
       </div>
     </article>

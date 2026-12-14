@@ -5,7 +5,7 @@ excerpt: "When software can choose a supplier and spend your money, the most val
 tags: ["agents", "markets", "incentives"]
 ---
 
-My dad runs an auto shop. I want somebody to pick up the phone when he’s under a car. That’s the easy case for AI agents.
+My dad’s a mechanic. Some days he’s at the shop. Other days he drives to the job. I want somebody to pick up the phone when he’s under a car. That’s the easy case for AI agents.
 
 Here’s the harder one. Imagine it’s Friday afternoon. There’s a car on the lift and the shop needs a part. Dad asks an agent to get it there today.
 

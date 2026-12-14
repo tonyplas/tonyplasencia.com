@@ -69,7 +69,7 @@ export default function Nav() {
               key={href}
               href={href}
               onNavigate={(e) => {
-                if (href === "/blog" && path !== href) {
+                if (path !== href) {
                   e.preventDefault();
                   read(href);
                 }

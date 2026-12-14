@@ -41,7 +41,7 @@ function Shop() {
   return (
     <>
       <Choices
-        options={["Book a bay", "Buy a part"]}
+        options={["Book a repair", "Buy a part"]}
         value={+part}
         onChange={(v) => {
           show(!!v);
@@ -72,7 +72,8 @@ function Shop() {
             {confirmed ? (
               <>
                 <p className="bubble">
-                  Booked for {time} in bay {repair ? 1 : 2}. See you Saturday!
+                  Booked for {time} {repair ? "at the shop" : "at your address"}
+                  . See you Saturday!
                 </p>
                 <button
                   onClick={() => {
@@ -87,8 +88,8 @@ function Shop() {
               <>
                 <p className="bubble">
                   {repair
-                    ? "Bay 2 is free at 9, but it has no lift. For brakes, I can offer bay 1 at 11."
-                    : "I’ve got two openings. Which works for you?"}
+                    ? "I’m on the road at 9. I can do the brakes at the shop at 11."
+                    : "I can come to you at 9 or 11. Which works for you?"}
                 </p>
                 <div className="choices">
                   {["9 AM", "11 AM"].map((t, i) => (
@@ -105,7 +106,7 @@ function Shop() {
             ) : (
               <>
                 <p className="bubble">
-                  Hold bay {repair ? 1 : 2} at {time} for{" "}
+                  Hold {time} {repair ? "at the shop" : "at your address"} for{" "}
                   {repair ? "brakes" : "an oil change"}?
                 </p>
                 <div className="choices">

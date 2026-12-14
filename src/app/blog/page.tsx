@@ -1,3 +1,5 @@
+import District from "@/components/District";
+import { share } from "@/lib/districts";
 import { series } from "@/lib/series";
 import { getAllPosts } from "@/lib/blog";
 import Writing from "@/components/Writing";
@@ -6,6 +8,7 @@ export const metadata = {
   title: "Writing",
   description:
     "Essays by Tony Plasencia on power, markets, defense technology and AI agents.",
+  ...share("newsroom", "Writing · Tony Plasencia"),
   alternates: { canonical: "/blog" },
 };
 const topics: Record<string, string[]> = {
@@ -35,10 +38,11 @@ export default function Blog() {
     topics: topics[slug] ?? ["Panopticon"],
   }));
   return (
-    <section className="wrap page narrow writingIndex">
-      <div className="micro kicker">tony@oakland ~ $ writing</div>
-      <h1>Writing</h1>
-      <Writing posts={posts} />
-    </section>
+    <>
+      <District path="/blog" />
+      <section className="wrap page writingIndex">
+        <Writing posts={posts} />
+      </section>
+    </>
   );
 }
