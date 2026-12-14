@@ -15,6 +15,7 @@ export type Aircraft = {
   orbit: number;
   time: number;
   travel: number;
+  chapter: number;
   arc: number;
 };
 
@@ -87,11 +88,23 @@ export function daylight(
       a.zoom;
     const units = height / span;
     const dx =
-      width * (0.5 + (1 - compact) * (0.143 * opening + 0.065 * a.travel));
+      width *
+      (0.5 +
+        (1 - compact) *
+          (0.143 * opening + (0.065 + 0.11 * a.chapter) * a.travel));
     const startZ = 1 + compact * 2;
     const x = a.x * a.travel,
       z = a.z * a.travel + startZ * opening;
-    const y = (5 - compact * 6) * opening + (a.y - 3 - compact * 2) * a.travel;
+    // Chapter text sits below the subject on phones, to its left on desktop.
+    // Ease into that framing during the flight so signs stay above the copy.
+    const headroom = Math.max(
+      0,
+      0.16 * height + Math.max(0, 740 - height) * 0.39 - 5 * ca * units,
+    );
+    const y =
+      (5 - compact * 6) * opening +
+      (a.y - 3 - compact * 2) * a.travel -
+      (a.chapter * compact * headroom) / (ca * units);
     const project = ([px, py, pz]: Point) => [
       dx + ((px - x) * c - (pz - z) * s) * units,
       height / 2 + (((px - x) * s + (pz - z) * c) * sa - (py - y) * ca) * units,

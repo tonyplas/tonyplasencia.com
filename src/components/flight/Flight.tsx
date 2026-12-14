@@ -50,10 +50,10 @@ function Arrow({ back = false }: { back?: boolean }) {
     </svg>
   );
 }
-type Mode = "explore" | "story" | "panopticon";
+type Mode = "explore" | "bridge" | "panopticon";
 function entry(hash: string): Mode {
   if (hash === "#panopticon") return "panopticon";
-  if (hash === "#story" || hash.startsWith("#visit-story-")) return "story";
+  if (hash === "#bridge") return "bridge";
   if (hash === "#flight" || hash.startsWith("#visit-")) {
     try {
       const i = sessionStorage.getItem(resumeKey);
@@ -126,7 +126,7 @@ function Session({
   }
   const [state, update] = useState({
     ...atStart,
-    manual: mode !== "story",
+    manual: mode !== "bridge",
     miniature: daytime,
   });
   const [available, setAvailable] = useState(true);
@@ -136,8 +136,12 @@ function Session({
   const cover = site && artFor(site.id);
   const position = state.position;
   const opening = stop === 0;
-  const activeMode = daytime ? "explore" : manual ? "panopticon" : "story";
-  const begin = (next: Mode) => {
+  const activeMode = daytime ? "explore" : manual ? "panopticon" : "bridge";
+  const begin = (next: Mode | "story") => {
+    if (daytime && next === "story") {
+      command((api) => api.fly(1, true));
+      return;
+    }
     if (daytime && next === "explore") {
       command((api) => api.fly(0));
       return;
@@ -171,12 +175,13 @@ function Session({
       if (!daytime) {
         api.switchScene(mode === "panopticon");
         if (
-          hash === "#story" &&
+          hash === "#bridge" &&
           matchMedia("(prefers-reduced-motion: reduce)").matches
         )
           api.fly(1, false, true);
       }
-      if (hash.startsWith("#visit-") || hash === "#flight") {
+      if (hash === "#story") api.fly(1, true);
+      else if (hash.startsWith("#visit-") || hash === "#flight") {
         let saved = -1;
         try {
           const prior = sessionStorage.getItem(resumeKey);
@@ -269,6 +274,8 @@ function Session({
         data-opening={opening || manual}
         data-day={daytime}
         data-mode={activeMode}
+        data-touring={daytime && auto}
+        data-chapter={daytime && !!site?.stop}
         data-moving={state.flying}
         data-focus={!!site}
         data-flat={flat}
@@ -378,7 +385,7 @@ function Session({
         {daytime && (
           <div
             className={styles.beacons}
-            hidden={map || headingTo >= 0}
+            hidden={map || headingTo >= 0 || !!site?.stop}
             aria-label="Rooftops"
           >
             {places.map((p, i) => (
@@ -411,25 +418,22 @@ function Session({
                 {visited.length} / {places.length}
               </span>
             </div>
-          ) : (
-            <div className={styles.modes} role="group" aria-label="Flight mode">
-              {(["explore", "story", "panopticon"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={activeMode === option}
-                  onClick={() => begin(option)}
-                >
-                  {option === "explore"
-                    ? "Explore"
-                    : option === "story"
-                      ? "My Story"
-                      : "Panopticon"}
-                </button>
-              ))}
+          ) : daytime ? (
+            <div className={styles.location}>
+              <i /> Oakland, CA
             </div>
+          ) : (
+            <button onClick={() => begin("explore")}>← Oakland</button>
           )}
           <div className={styles.utility}>
+            {map && daytime && (
+              <button
+                className={styles.afterDark}
+                onClick={() => begin("panopticon")}
+              >
+                Night flight ↗
+              </button>
+            )}
             {available && !daytime && !map && (manual || pov || !opening) && (
               <button
                 className={styles.camera}
@@ -452,6 +456,7 @@ function Session({
             </button>
             {!reduced &&
               !map &&
+              !(daytime && auto && site) &&
               (available || !daytime) &&
               (available
                 ? manual || opening || !auto || stop === last
@@ -467,6 +472,7 @@ function Session({
               )}
             <button
               className={styles.skip}
+              hidden={map}
               id="terminal"
               aria-label="Terminal"
               aria-haspopup="dialog"
@@ -502,7 +508,74 @@ function Session({
               aria-live="polite"
               className={daytime ? styles.pilotCopy : undefined}
             >
-              {site ? (
+              {daytime && site?.stop ? (
+                <article className={styles.storyCard} key={site.id}>
+                  <button
+                    className={styles.dismiss}
+                    aria-label="Dismiss discovery"
+                    onClick={() => command((api) => api.closeCard())}
+                  >
+                    ×
+                  </button>
+                  <div className={styles.storyDate}>
+                    {chapters[stop - 1].year} <span> / </span>{" "}
+                    {stop === last
+                      ? "Head of GTM"
+                      : stop >= 4
+                        ? "Co-founder"
+                        : ["Driver growth", "Merchant growth", "Home services"][
+                            stop - 1
+                          ]}
+                  </div>
+                  <h2>{site.title}</h2>
+                  <p>{site.blurb}</p>
+                  <div className={styles.storyActions}>
+                    {stop === last ? (
+                      <button
+                        className={styles.nextChapter}
+                        onClick={() => begin("explore")}
+                      >
+                        Back to Oakland <Arrow />
+                      </button>
+                    ) : (
+                      <button
+                        className={styles.nextChapter}
+                        onClick={() =>
+                          command((api) => api.fly(stop + 1, auto && !paused))
+                        }
+                      >
+                        Next · {places[stop].short} <Arrow />
+                      </button>
+                    )}
+                    {!reduced && stop < last && (
+                      <button
+                        aria-label={
+                          !auto
+                            ? "Play story from here"
+                            : paused
+                              ? "Resume story"
+                              : "Pause story"
+                        }
+                        onClick={() => command((api) => api.assist())}
+                      >
+                        <Play pause={auto && !paused} />
+                        {!auto ? "Play" : paused ? "Resume" : "Pause"}
+                      </button>
+                    )}
+                    {stop === last && <Link href="/links">Contact ↗</Link>}
+                  </div>
+                  {(stop === 4 || stop === 5) && (
+                    <ReadingLink
+                      className={styles.founderNote}
+                      href={
+                        "/blog/conviction-and-adaptation#from-story-" + stop
+                      }
+                    >
+                      From Underdog to Griffain ↗
+                    </ReadingLink>
+                  )}
+                </article>
+              ) : site ? (
                 <div
                   key={site.id}
                   style={ink(site.kind)}
@@ -530,13 +603,9 @@ function Session({
                   {site.stop ? (
                     <button
                       className={styles.enter}
-                      onClick={() =>
-                        daytime
-                          ? navigate("#visit-" + site.id)
-                          : jump(site.stop)
-                      }
+                      onClick={() => navigate("#visit-" + site.id)}
                     >
-                      Join story tour →
+                      Follow my story →
                     </button>
                   ) : (
                     <Link
@@ -587,6 +656,13 @@ function Session({
                         </div>
                       )}
                       <div className={styles.choices}>
+                        <button
+                          className={styles.startStory}
+                          onClick={() => begin("story")}
+                        >
+                          {reduced ? <Arrow /> : <Play />}
+                          {reduced ? "My story" : "Play my story"}
+                        </button>
                         <button className={styles.shuffle} onClick={surpriseMe}>
                           <svg
                             width="17"
@@ -603,14 +679,11 @@ function Session({
                           </svg>
                           Surprise me
                         </button>
-                        <button onClick={() => explore("Essay")}>
-                          {places.filter((p) => p.kind === "Essay").length}{" "}
-                          essays ↗
-                        </button>
-                        <button onClick={() => explore("Project")}>
-                          {places.filter((p) => p.kind === "Project").length}{" "}
-                          projects ↗
-                        </button>
+                        {!state.flying && !reduced && (
+                          <span className={styles.flyHint}>
+                            Drag to fly<span> · WASD</span>
+                          </span>
+                        )}
                       </div>
                     </>
                   )}
@@ -637,7 +710,14 @@ function Session({
                 </div>
               )}
             </div>
-            <div className={styles.controls} hidden={reduced || !available}>
+            <div
+              className={styles.controls}
+              hidden={
+                reduced ||
+                !available ||
+                (daytime && (!state.flying || !!site?.stop || headingTo >= 0))
+              }
+            >
               <div
                 data-stick
                 className={styles.stick}
@@ -687,175 +767,184 @@ function Session({
               </div>
             </div>
           </div>
-          <div hidden={map || manual}>
-            <div className={styles.words} aria-live="polite" aria-atomic="true">
-              {opening ? (
-                <div key="intro" className={styles.intro}>
-                  <h2>
-                    <span>Tony</span> Plasencia
-                  </h2>
-                  <p>Head of GTM at MoonPay Labs</p>
-                  <div className={styles.founder}>
-                    Co-founder of Underdog Protocol and Griffain
-                  </div>
-                </div>
-              ) : (
-                <div key={stop} className={styles.chapter}>
-                  <div className={styles.meta}>
-                    <span
-                      className={styles.brand}
-                      data-mark={signs[stop - 1].key}
-                      style={{
-                        backgroundColor: signs[stop - 1].paper,
-                        backgroundImage:
-                          "url(/marks/" + signs[stop - 1].key + ".svg)",
-                      }}
-                      aria-hidden="true"
-                    />
-                    {chapters[stop - 1].year} &nbsp;·&nbsp;{" "}
-                    {daytime
-                      ? [
-                          "Driver growth",
-                          "Merchant growth",
-                          "Home services",
-                          "Co-founder",
-                          "Co-founder",
-                          "Head of GTM",
-                        ][stop - 1]
-                      : signs[stop - 1].district}
-                  </div>
-                  <h2>{chapter.title}</h2>
-                  <p>{chapter.text}</p>
-                  {(stop === 4 || stop === 5) && (
-                    <ReadingLink
-                      className={styles.pivot}
-                      href={
-                        "/blog/conviction-and-adaptation#from-story-" + stop
-                      }
-                    >
-                      From Underdog to Griffain ↗
-                    </ReadingLink>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className={styles.row}>
-              <div className={styles.actions}>
+          {!daytime && (
+            <div hidden={map || manual}>
+              <div
+                className={styles.words}
+                aria-live="polite"
+                aria-atomic="true"
+              >
                 {opening ? (
-                  <>
-                    <button
-                      className={styles.launch}
-                      onClick={() => command((api) => api.fly(1, true))}
-                    >
-                      <Play /> Start in 2016
-                    </button>
-                    <button
-                      className={styles.action}
-                      onClick={() => begin("explore")}
-                    >
-                      Explore ↗
-                    </button>
-                  </>
+                  <div key="intro" className={styles.intro}>
+                    <h2>
+                      <span>Tony</span> Plasencia
+                    </h2>
+                    <p>Head of GTM at MoonPay Labs</p>
+                    <div className={styles.founder}>
+                      Co-founder of Underdog Protocol and Griffain
+                    </div>
+                  </div>
                 ) : (
-                  <>
-                    <button
-                      className={styles.step}
-                      aria-label="Previous stop"
-                      onClick={() => jump(stop - 1)}
-                    >
-                      <Arrow back />
-                    </button>
-                    {!reduced && available && (
+                  <div key={stop} className={styles.chapter}>
+                    <div className={styles.meta}>
+                      <span
+                        className={styles.brand}
+                        data-mark={signs[stop - 1].key}
+                        style={{
+                          backgroundColor: signs[stop - 1].paper,
+                          backgroundImage:
+                            "url(/marks/" + signs[stop - 1].key + ".svg)",
+                        }}
+                        aria-hidden="true"
+                      />
+                      {chapters[stop - 1].year} &nbsp;·&nbsp;{" "}
+                      {daytime
+                        ? [
+                            "Driver growth",
+                            "Merchant growth",
+                            "Home services",
+                            "Co-founder",
+                            "Co-founder",
+                            "Head of GTM",
+                          ][stop - 1]
+                        : signs[stop - 1].district}
+                    </div>
+                    <h2>{chapter.title}</h2>
+                    <p>{chapter.text}</p>
+                    {(stop === 4 || stop === 5) && (
+                      <ReadingLink
+                        className={styles.pivot}
+                        href={
+                          "/blog/conviction-and-adaptation#from-story-" + stop
+                        }
+                      >
+                        From Underdog to Griffain ↗
+                      </ReadingLink>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className={styles.row}>
+                <div className={styles.actions}>
+                  {opening ? (
+                    <>
+                      <button
+                        className={styles.launch}
+                        onClick={() => command((api) => api.fly(1, true))}
+                      >
+                        <Play /> Start in 2016
+                      </button>
                       <button
                         className={styles.action}
                         onClick={() => begin("explore")}
                       >
-                        Explore
+                        Explore ↗
                       </button>
-                    )}
-                    {!available && stop !== last && (
-                      <ReadingLink className={styles.action} href="/blog">
-                        Essays ↗
-                      </ReadingLink>
-                    )}
-                    {stop === last ? (
-                      <>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className={styles.step}
+                        aria-label="Previous stop"
+                        onClick={() => jump(stop - 1)}
+                      >
+                        <Arrow back />
+                      </button>
+                      {!reduced && available && (
                         <button
                           className={styles.action}
-                          onClick={() => controls.current?.fly(0, false, true)}
+                          onClick={() => begin("explore")}
                         >
-                          Restart
+                          Explore
                         </button>
-                        <ReadingLink className={styles.launch} href="/blog">
+                      )}
+                      {!available && stop !== last && (
+                        <ReadingLink className={styles.action} href="/blog">
                           Essays ↗
                         </ReadingLink>
-                      </>
-                    ) : (
-                      <>
-                        {!reduced && (
+                      )}
+                      {stop === last ? (
+                        <>
                           <button
                             className={styles.action}
-                            onClick={() => controls.current?.assist()}
+                            onClick={() =>
+                              controls.current?.fly(0, false, true)
+                            }
                           >
-                            <Play pause={auto && !paused} />
-                            {paused
-                              ? "Resume"
-                              : auto
-                                ? "Pause tour"
-                                : "Autopilot"}
+                            Restart
                           </button>
-                        )}
-                        <button
-                          className={styles.step}
-                          aria-label="Next stop"
-                          onClick={() => jump(stop + 1)}
-                        >
-                          <Arrow />
-                        </button>
-                      </>
-                    )}
-                  </>
+                          <ReadingLink className={styles.launch} href="/blog">
+                            Essays ↗
+                          </ReadingLink>
+                        </>
+                      ) : (
+                        <>
+                          {!reduced && (
+                            <button
+                              className={styles.action}
+                              onClick={() => controls.current?.assist()}
+                            >
+                              <Play pause={auto && !paused} />
+                              {paused
+                                ? "Resume"
+                                : auto
+                                  ? "Pause tour"
+                                  : "Autopilot"}
+                            </button>
+                          )}
+                          <button
+                            className={styles.step}
+                            aria-label="Next stop"
+                            onClick={() => jump(stop + 1)}
+                          >
+                            <Arrow />
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+                {available && !reduced && (
+                  <div className={styles.hints}>
+                    <div
+                      className={styles.keys}
+                      hidden={daytime}
+                      aria-hidden="true"
+                    >
+                      <kbd>←</kbd>
+                      <kbd>↑</kbd>
+                      <kbd>↓</kbd>
+                      <kbd>→</kbd>
+                    </div>
+                    <span>
+                      {paused
+                        ? "Paused"
+                        : manual
+                          ? "Manual flight"
+                          : auto
+                            ? "Autopilot"
+                            : daytime
+                              ? "Pick a building or a year"
+                              : "Drag up to fly"}
+                    </span>
+                  </div>
                 )}
               </div>
-              {available && !reduced && (
-                <div className={styles.hints}>
-                  <div
-                    className={styles.keys}
-                    hidden={daytime}
-                    aria-hidden="true"
-                  >
-                    <kbd>←</kbd>
-                    <kbd>↑</kbd>
-                    <kbd>↓</kbd>
-                    <kbd>→</kbd>
-                  </div>
-                  <span>
-                    {paused
-                      ? "Paused"
-                      : manual
-                        ? "Manual flight"
-                        : auto
-                          ? "Autopilot"
-                          : daytime
-                            ? "Pick a building or a year"
-                            : "Drag up to fly"}
-                  </span>
+              {opening && (
+                <div className={styles.shortcuts}>
+                  <button onClick={() => explore("Essay")}>
+                    <i style={{ color: "#dfb6ff" }}>◆</i>{" "}
+                    {places.filter((p) => p.kind === "Essay").length} essays ↗
+                  </button>
+                  <button onClick={() => explore("Project")}>
+                    <i style={{ color: "#ffb76e" }}>■</i>{" "}
+                    {places.filter((p) => p.kind === "Project").length} projects
+                    ↗
+                  </button>
                 </div>
               )}
             </div>
-            {opening && (
-              <div className={styles.shortcuts}>
-                <button onClick={() => explore("Essay")}>
-                  <i style={{ color: "#dfb6ff" }}>◆</i>{" "}
-                  {places.filter((p) => p.kind === "Essay").length} essays ↗
-                </button>
-                <button onClick={() => explore("Project")}>
-                  <i style={{ color: "#ffb76e" }}>■</i>{" "}
-                  {places.filter((p) => p.kind === "Project").length} projects ↗
-                </button>
-              </div>
-            )}
-          </div>
+          )}
           <div
             className={styles.rail}
             role="group"
@@ -867,6 +956,7 @@ function Session({
                 key={title}
                 className={styles.station}
                 data-past={i <= stop}
+                data-reading={daytime && auto && i === stop && near >= 0}
                 onClick={() => jump(i)}
                 aria-current={i === stop ? "step" : undefined}
                 title={title}
@@ -924,6 +1014,7 @@ function Session({
           </button>
           <Terminal
             resume={() => shell.current?.close()}
+            flyTo={navigate}
             story={() => {
               resumeFlight.current = false;
               shell.current?.close();

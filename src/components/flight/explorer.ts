@@ -1,5 +1,5 @@
 import { atStart, type pilot, visitKey, resumeKey } from "./pilot";
-import { clamp, smooth } from "./route";
+import { clamp, smooth, last } from "./route";
 import { places, bearing } from "./places";
 import { daylight, type Aircraft } from "./daylight";
 import { angle, roofs } from "./districts";
@@ -39,7 +39,7 @@ export function explorer(
       ];
   } catch {}
   const publish = () => {
-    rail.style.setProperty("--progress", String(state.stop / 6));
+    rail.style.setProperty("--progress", String(state.stop / last));
     report({ ...state });
   };
   function visit(i: number) {
@@ -60,6 +60,7 @@ export function explorer(
     orbit: 0,
     time: 0,
     travel: 0,
+    chapter: 0,
     arc: 0,
   };
   const view = daylight(canvas, display, ready, flat);
@@ -79,6 +80,9 @@ export function explorer(
     altitude = 0;
   let drag: { id: number; x: number; y: number; moved: boolean } | null = null;
   let trip: { from: Aircraft; t: number; duration: number } | null = null;
+  // Keep story playback on the free-flight clock: map, tab visibility,
+  // reduced motion, and the pause button all suspend it in the same place.
+  let readingTime = 0;
   function display() {
     if (active) view.draw(a, state.near, state.visited, state.reduced);
   }
@@ -106,7 +110,8 @@ export function explorer(
     a.arc = 0;
   }
   function control() {
-    if (!state.flying || trip || state.paused || state.map) {
+    if (!state.flying || trip || state.paused || state.map || state.auto) {
+      state.auto = false;
       cancel();
       state.flying = true;
       state.paused = false;
@@ -131,8 +136,10 @@ export function explorer(
       orbit: 0,
       time: 0,
       travel: 0,
+      chapter: 0,
     });
     Object.assign(state, {
+      auto: false,
       stop: 0,
       near: -1,
       map: false,
@@ -160,6 +167,11 @@ export function explorer(
     queue();
   }
   function closeCard() {
+    if (state.auto && state.paused) {
+      state.paused = false;
+      queue();
+    }
+    state.auto = false;
     muted = state.near;
     state.near = -1;
     publish();
@@ -169,10 +181,13 @@ export function explorer(
     cancel();
     state.near = i;
     state.stop = places[i].stop;
+    if (!state.stop || state.stop === last) state.auto = false;
+    readingTime = 0;
+    rail.style.setProperty("--read", "0");
     visit(i);
     publish();
   }
-  function go(i: number, resume = false) {
+  function go(i: number, resume = false, follow = false) {
     if (!places[i]) return;
     clear();
     muted = -1;
@@ -181,6 +196,7 @@ export function explorer(
       paused: false,
       map: false,
       headingTo: i,
+      auto: follow && !!places[i].stop && !state.reduced,
       flying: true,
       near: -1,
     });
@@ -188,7 +204,10 @@ export function explorer(
     trip = {
       from: { ...a },
       t: 0,
-      duration: clamp(Math.hypot(x - a.x, z - a.z) / 20, 1.05, 2.85),
+      duration:
+        places[i].stop && !resume
+          ? clamp(Math.hypot(x - a.x, z - a.z) / 17, 1.55, 2.65)
+          : clamp(Math.hypot(x - a.x, z - a.z) / 20, 1.05, 2.85),
     };
     if (state.reduced || resume) approach(4);
     else publish();
@@ -206,6 +225,7 @@ export function explorer(
     const [x, y, z] = roofs[i],
       yaw = Math.atan2(start.x - x, start.z - z);
     a.arc = arc;
+    a.chapter = start.chapter + (Number(!!places[i].stop) - start.chapter) * m;
     a.travel = start.travel + (1 - start.travel) * smooth(u * 1.62);
     a.x = start.x + (x - start.x) * m;
     a.z = start.z + (z - start.z) * m;
@@ -268,6 +288,7 @@ export function explorer(
         publish();
       } else arrive(closest);
     }
+    a.chapter += (Number(!!places[closest]?.stop) - a.chapter) * ease;
     const height = Math.max(high + 2.55, 7.8 + altitude);
     a.y += (height - a.y) * (1 - Math.exp(-dt * (height > a.y ? 9 : 3.2)));
   }
@@ -290,7 +311,19 @@ export function explorer(
     stamp = now;
     a.time += dt;
     if (trip) approach(dt);
-    else if (state.flying) steer(dt);
+    else if (state.auto && state.near >= 0) {
+      // A longer chapter gets a few more beats before departure.
+      const seconds = Math.max(
+        7,
+        2.4 + places[state.near].blurb.split(/\s+/).length / 3,
+      );
+      readingTime += dt;
+      const u = clamp(readingTime / seconds);
+      rail.style.setProperty("--read", String(u));
+      a.orbit = 0.095 * smooth(u);
+      a.zoom = 1 - 0.08 * smooth(u);
+      if (u === 1) go(state.stop, false, true);
+    } else if (state.flying) steer(dt);
     else {
       const intro = 1 - smooth(a.time / 4.3);
       a.x = -7 + Math.sin(a.time * 0.54) * 1.17 + intro * 6;
@@ -445,6 +478,7 @@ export function explorer(
     "change",
     () => {
       state.reduced = motion.matches;
+      if (state.reduced) state.auto = false;
       clear();
       if (state.reduced && trip) approach(4);
       state.paused = false;
@@ -477,13 +511,26 @@ export function explorer(
   publish();
   queue();
   return {
-    fly: (n) => (n ? go(n - 1) : reset()),
+    fly: (n, follow = false, instant = false) =>
+      n ? go(n - 1, instant, follow) : reset(),
     go,
     setMap,
     closeCard,
     togglePause,
     takeControl: control,
-    assist: control,
+    assist() {
+      if (state.reduced || !state.stop || state.stop === last) return;
+      if (state.auto) {
+        togglePause();
+        return;
+      }
+      state.auto = true;
+      state.paused = false;
+      readingTime = 0;
+      rail.style.setProperty("--read", "0");
+      publish();
+      queue();
+    },
     switchView: () => {},
     switchScene: () => {},
     changeAltitude(n) {

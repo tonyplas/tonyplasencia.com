@@ -13,6 +13,8 @@ const pages = new Map([
   ["work", "/resume"],
   ["story", "/#story"],
   ["fly", "/#flight"],
+  ["night", "/#panopticon"],
+  ["bridge", "/#bridge"],
   ["lab", "/projects"],
   ["writing", "/blog"],
   ["about", "/about"],
@@ -60,9 +62,11 @@ type Answer = keyof typeof answers;
 export default function Terminal({
   resume,
   story,
+  flyTo,
 }: {
   resume?: () => void;
   story?: () => void;
+  flyTo?: (hash: string) => void;
 }) {
   const router = useRouter();
   const read = useReader();
@@ -95,6 +99,8 @@ export default function Terminal({
       return setHint(
         "3D flight is unavailable here. Try story for all six chapters.",
       );
+    if (destination?.startsWith("/#") && flyTo)
+      return flyTo(destination.slice(1));
     if (destination)
       return destination === "/blog"
         ? read(destination)
