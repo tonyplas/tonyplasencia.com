@@ -23,6 +23,7 @@ export function ink(kind: Kind) {
   return { "--ink": colors[kind] } as CSSProperties;
 }
 export function Chart({
+  directory = false,
   initial,
   visited,
   go,
@@ -32,6 +33,7 @@ export function Chart({
   listings,
   reduced,
 }: {
+  directory?: boolean;
   initial: Kind | "All";
   visited: number[];
   go: (n: number) => void;
@@ -43,7 +45,7 @@ export function Chart({
 }) {
   const [filter, setFilter] = useState<Kind | "All">(initial);
   const nearby = places
-    .map((p, i) => ({ p, i, d: Math.round(distance(x, z, p)) }))
+    .map((p, i) => ({ p, i, d: directory ? i : Math.round(distance(x, z, p)) }))
     .sort((a, b) => a.d - b.d);
   const [choice, choose] = useState(
     initial === "Essay" ? 6 : initial === "Project" ? 15 : nearby[0].i,
@@ -122,12 +124,14 @@ export function Chart({
               fill="none"
             />
           </g>
-          <g
-            transform={`translate(${mx(x)} ${my(z)}) rotate(${(yaw * 180) / Math.PI})`}
-          >
-            <circle r="19" fill="#defbed23" />
-            <path d="M0 -12 7 9 0 5 -7 9Z" fill="white" stroke="#061010" />
-          </g>
+          {!directory && (
+            <g
+              transform={`translate(${mx(x)} ${my(z)}) rotate(${(yaw * 180) / Math.PI})`}
+            >
+              <circle r="19" fill="#defbed23" />
+              <path d="M0 -12 7 9 0 5 -7 9Z" fill="white" stroke="#061010" />
+            </g>
+          )}
         </svg>
         {places.map(
           (p, i) =>
@@ -217,7 +221,11 @@ export function Chart({
               <small>{landmarks[i]}</small>
             </b>
             <small>
-              {d >= 1000 ? (d / 1000).toFixed(1) + " km" : d + " m"}
+              {directory
+                ? p.kind
+                : d >= 1000
+                  ? (d / 1000).toFixed(1) + " km"
+                  : d + " m"}
             </small>
           </button>
         ))}

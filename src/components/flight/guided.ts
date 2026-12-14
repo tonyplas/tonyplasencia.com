@@ -144,11 +144,6 @@ export function guided(
     const saved = JSON.parse(localStorage.getItem(visitKey) || "[]");
     if (Array.isArray(saved))
       state.visited = saved.filter((i) => Number.isInteger(i) && !!places[i]);
-    const resume = sessionStorage.getItem(resumeKey);
-    if (location.hash === "#flight" && resume !== null) {
-      go(Number(resume));
-      sessionStorage.removeItem(resumeKey);
-    }
   } catch {}
   sync();
   return {
@@ -168,9 +163,10 @@ export function guided(
       setMap(true);
     },
     switchView() {},
-    switchScene() {
-      state.miniature = !state.miniature;
-      sync();
+    switchScene(night = false) {
+      state.miniature = false;
+      if (night) go(6);
+      else sync();
     },
     changeAltitude() {},
     dispose() {

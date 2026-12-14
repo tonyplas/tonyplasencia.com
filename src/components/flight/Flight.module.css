@@ -1870,3 +1870,445 @@
     display: none;
   }
 }
+
+/* The same three destinations stay in reach during a tour or a free flight. */
+.modes {
+  display: flex;
+  background: #041814ed;
+  border: 1px solid #d4ede34a;
+  padding: 3px;
+  border-radius: 5px;
+  box-shadow: 0 3px 18px #06202021;
+}
+.flight .modes button {
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #eefff8;
+  padding-inline: 17px;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.flight .modes button[aria-pressed="true"] {
+  color: #06241b;
+  background: var(--accent);
+}
+.flight .top .skip b {
+  font-weight: 500;
+}
+.beacons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.beacon {
+  touch-action: pinch-zoom;
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 34px;
+  height: 38px;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  font: 520 12px/1 var(--mono);
+  white-space: nowrap;
+}
+.beacon:not([style*="translate"]) {
+  visibility: hidden;
+}
+.beacon:after {
+  transform: translateX(var(--stem, 0px));
+  position: absolute;
+  bottom: 0;
+  content: "";
+  width: 1px;
+  height: 13px;
+  background: var(--ink);
+  box-shadow: 0 2px 3px #0009;
+}
+.beacon i {
+  height: 12px;
+  width: 12px;
+  background: var(--ink);
+  border: 2px solid #091c22;
+  box-shadow:
+    0 0 0 1px #ffffffcb,
+    0 3px 7px #0007;
+  transform: rotate(45deg);
+}
+.beacon[data-beacon="dads-shop"] i,
+.beacon:nth-child(n + 16) i {
+  transform: none;
+}
+.beacon b {
+  display: none;
+  font-weight: 520;
+}
+.beacon:is([data-lit="true"], :hover, :focus-visible) {
+  z-index: 2;
+  background: #051413ed;
+  padding: 0 10px;
+  height: 33px;
+  border-radius: 4px;
+  border: 1px solid var(--ink);
+  box-shadow: 0 3px 13px #00243339;
+  top: -10px;
+}
+.beacon:is([data-lit="true"], :hover, :focus-visible) b {
+  display: block;
+}
+.beacon:is([data-lit="true"], :hover, :focus-visible) i {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  box-shadow: none;
+}
+.beacon:is([data-lit="true"], :hover, :focus-visible):after {
+  bottom: -12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beacon[data-lit="true"] i {
+    animation: radioPulse 2.25s ease-in-out infinite;
+  }
+  @keyframes radioPulse {
+    50% {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 25%, transparent);
+    }
+  }
+}
+.flight[data-day="true"] .freePanel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  min-height: 98px;
+  gap: 14px;
+}
+.pilotCopy {
+  flex: 1;
+  min-width: 0;
+}
+.flight[data-day="true"] .arrival {
+  pointer-events: auto;
+}
+.flight[data-day="true"] .controls {
+  flex-direction: row;
+  gap: 23px;
+  min-width: 0;
+}
+.flight[data-day="true"] .keyGuide {
+  order: -1;
+  font: 500 12px/1.55 var(--mono);
+  color: #e2efeb;
+  text-align: right;
+  background: #021415bd;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.flight[data-day="true"] .keyGuide strong {
+  color: var(--accent);
+  font-weight: 570;
+}
+.flight .welcome .intro h2 {
+  font: 625 clamp(46px, 5vw, 78px)/1.03 var(--mono);
+  letter-spacing: -0.08em;
+  margin: 0;
+  text-shadow: 0 2px 12px #00151848;
+}
+.flight .welcome .intro h2 span {
+  display: inline;
+  color: var(--accent);
+}
+.flight .welcome .intro p {
+  margin-top: 10px;
+  letter-spacing: -0.05em;
+  font-size: clamp(17px, 1.55vw, 24px);
+}
+.flight .welcome .founder {
+  font-size: clamp(14px, 1.13vw, 19px);
+}
+.discovered {
+  font: 500 13px/1.2 var(--mono);
+  color: #fff;
+  text-shadow: 0 1px 3px #0009;
+}
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  margin-top: 22px;
+  white-space: nowrap;
+}
+.choices button,
+.destination,
+.nextRandom {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font: 550 14px/1 var(--mono);
+  color: #f1fff9;
+}
+.choices .shuffle {
+  padding: 0 18px;
+  background: var(--accent);
+  color: #03170e;
+  border-radius: 3px;
+  font-weight: 650;
+  min-height: 47px;
+  box-shadow: 0 3px 10px #00190e22;
+}
+.choices button:hover,
+.nextRandom:hover {
+  color: var(--accent);
+}
+.choices .shuffle:hover {
+  background: #afffdf;
+  color: #03170e;
+}
+.destination {
+  background: #041b18ed;
+  padding: 6px 15px;
+  border-radius: 3px;
+}
+.nextRandom {
+  margin-left: 23px;
+  font-size: 13px;
+}
+.flight[data-day="true"][data-map="false"][data-free="true"] .shade {
+  background:
+    linear-gradient(0deg, #010c12 0%, #030f18b0 15%, transparent 37%),
+    radial-gradient(
+      ellipse 67% 63% at -4% 97%,
+      #00141efa 10%,
+      #031420b0 46%,
+      transparent 95%
+    );
+}
+.flight[data-day="true"][data-moving="true"][data-map="false"] .shade {
+  background: linear-gradient(0deg, #010c12 0%, #030f18ab 14%, transparent 33%);
+}
+.flight[data-day="true"] .rail {
+  margin-top: clamp(25px, 4.3vh, 52px);
+}
+@media (max-width: 1020px) {
+  .flight[data-day="true"] .keyGuide {
+    display: none;
+  }
+  .flight[data-day="true"] .controls {
+    gap: 15px;
+  }
+  .choices {
+    gap: 15px;
+  }
+  .flight .modes button {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .flight .top .modes button {
+    padding: 0 9px;
+    font-size: 12px;
+    height: 35px;
+    letter-spacing: -0.04em;
+  }
+  .flight .top .utility {
+    gap: 5px;
+  }
+  .flight .top .utility button {
+    padding: 0 9px;
+    height: 40px;
+    font-size: 12px;
+  }
+  .flight .top .utility .pause,
+  .flight .top .utility .skip {
+    width: 37px;
+    padding: 0;
+  }
+  .flight .top .skip b {
+    display: none;
+  }
+  .flight .top .skip span {
+    display: inline;
+    font-size: 16px;
+  }
+  .flight .top .modes {
+    padding: 2px;
+  }
+  .flight[data-day="true"] .freePanel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .flight[data-day="true"] .controls {
+    justify-content: space-between;
+    order: -1;
+  }
+  .flight[data-day="true"] .stick {
+    height: 68px;
+    width: 68px;
+  }
+  .flight[data-day="true"] .stick i {
+    height: 27px;
+    width: 27px;
+  }
+  .flight[data-day="true"] .lift button {
+    height: 38px;
+    width: 40px;
+  }
+  .flight[data-day="true"] .keyGuide {
+    display: block;
+    order: 0;
+    font-size: 11px;
+    text-align: center;
+  }
+  .flight .welcome .intro h2 {
+    font-size: clamp(33px, 9vw, 51px);
+  }
+  .flight .welcome .intro p {
+    font-size: clamp(14px, 3.9vw, 21px);
+    margin-top: 7px;
+  }
+  .flight .welcome .intro .founder {
+    display: block;
+    font-size: clamp(12px, 3.3vw, 17px);
+    margin-top: 3px;
+  }
+  .flight .welcome .intro {
+    max-width: 100%;
+    width: 100%;
+  }
+  .choices {
+    gap: 14px;
+    margin-top: 13px;
+  }
+  .choices button,
+  .destination,
+  .nextRandom {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .choices .shuffle {
+    padding: 0 12px;
+    min-height: 42px;
+  }
+  .flight[data-day="true"] .rail {
+    margin-top: 21px;
+  }
+  .flight[data-day="true"][data-map="false"][data-free="true"] .shade {
+    background: linear-gradient(
+      0deg,
+      #010c12 0%,
+      #00151ef0 11%,
+      #02151dc7 26%,
+      #00171e49 43%,
+      transparent 58%
+    );
+  }
+  .flight[data-day="true"][data-moving="true"][data-map="false"] .shade {
+    background: linear-gradient(
+      0deg,
+      #010c12 0%,
+      #030f18c7 18%,
+      transparent 40%
+    );
+  }
+  .flight[data-mode="panopticon"] .top .camera {
+    position: absolute;
+    right: 0;
+    top: 50px;
+  }
+}
+@media (max-width: 480px) {
+  .flight .top .modes button {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .flight .top .utility .mapBtn {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  .flight .top .utility .pause,
+  .flight .top .utility .skip {
+    width: 34px;
+  }
+  .flight .top .utility {
+    gap: 4px;
+  }
+}
+@media (max-width: 379px) {
+  .flight .top .modes button {
+    font-size: 10px;
+    padding: 0 5px;
+  }
+  .flight .top .utility .pause,
+  .flight .top .utility .skip {
+    width: 29px;
+  }
+  .flight .top .utility .mapBtn {
+    padding: 0 5px;
+  }
+  .choices {
+    gap: 9px;
+  }
+  .choices button {
+    font-size: 11px;
+  }
+  .choices .shuffle {
+    padding: 0 8px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .flight[data-day="true"][data-moving="false"] .controls {
+    display: none;
+  }
+  .flight[data-day="true"] .rail {
+    margin-top: 13px;
+  }
+  .flight[data-day="true"] .keyGuide {
+    display: none;
+  }
+  .flight[data-day="true"][data-focus="true"] .controls {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .flight[data-day="true"] .freePanel {
+    display: flex;
+  }
+  .flight[data-day="true"] .keyGuide {
+    display: none;
+  }
+  .flight .welcome .intro h2 {
+    font-size: 30px;
+  }
+  .flight .welcome .intro p {
+    font-size: 14px;
+  }
+  .flight .welcome .intro .founder {
+    font-size: 12px;
+  }
+  .choices {
+    margin-top: 8px;
+  }
+  .flight .top .modes button {
+    height: 31px;
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  .flight[data-day="true"] .rail {
+    margin-top: 12px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .keyGuide span {
+    display: none;
+  }
+}

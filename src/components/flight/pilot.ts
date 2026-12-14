@@ -6,6 +6,7 @@ import { overlay, project } from "./hud";
 
 export const atStart = {
   stop: 0,
+  flying: false,
   miniature: true,
   pov: false,
   auto: false,
@@ -53,7 +54,7 @@ export function pilot(
   const target = canvas.parentElement!;
   const hud = overlay(target);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const state = { ...atStart, reduced: motion.matches };
+  const state = { ...atStart, miniature: false, reduced: motion.matches };
   const publish = () => report({ ...state });
   const pose: Pose = {
     z: -65,
@@ -112,9 +113,9 @@ export function pilot(
     hud.stick(0, 0);
   }
   const telemetry = target.querySelector<HTMLElement>("[data-camera]")!;
-  function switchScene() {
+  function switchScene(night = false) {
     canvas.style.cursor = "";
-    state.miniature = !state.miniature;
+    state.miniature = false;
     state.pov = false;
     pose.pov = false;
     if (!state.stop && !state.reduced) {
@@ -123,6 +124,13 @@ export function pilot(
         ? { from: -65, to: route[1].at, elapsed: 0, duration: 9 }
         : null;
       pose.z = -65;
+    }
+    if (night) {
+      state.stop = 5;
+      pose.z = 245;
+      desiredHeight = 158;
+      pose.free = { x: -318, y: 158, yaw: 0.42, pitch: 0.31 };
+      takeControl();
     }
     display();
     publish();
@@ -677,18 +685,6 @@ export function pilot(
   document.addEventListener("visibilitychange", visibility, opts);
   motion.addEventListener("change", changeMotion, opts);
   size();
-  try {
-    const saved = sessionStorage.getItem(resumeKey);
-    if (
-      location.hash === "#flight" &&
-      saved !== null &&
-      places[Number(saved)]
-    ) {
-      takeControl();
-      dock(Number(saved));
-      sessionStorage.removeItem(resumeKey);
-    }
-  } catch {}
   publish();
   queue();
   return {

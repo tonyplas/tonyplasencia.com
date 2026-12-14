@@ -109,6 +109,11 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
           const frame = element.querySelector("iframe");
           if (frame) {
             frame.loading = "eager";
+            if (!frame.allow.includes("autoplay")) {
+              frame.allow = [frame.allow, "autoplay"]
+                .filter(Boolean)
+                .join("; ");
+            }
             frame.title = "Spotify · Isis by Hot Natured";
           }
           c.addListener("ready", offer);
@@ -149,12 +154,16 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
         if (active) setUnavailable(true);
       });
     document.addEventListener("click", retry, true);
+    document.addEventListener("pointerdown", retry, true);
     document.addEventListener("pointerup", retry, true);
+    document.addEventListener("visibilitychange", offer);
     document.addEventListener("keydown", retry, true);
     return () => {
       active = false;
       document.removeEventListener("click", retry, true);
+      document.removeEventListener("pointerdown", retry, true);
       document.removeEventListener("pointerup", retry, true);
+      document.removeEventListener("visibilitychange", offer);
       document.removeEventListener("keydown", retry, true);
       window.clearTimeout(fallback.current);
       window.clearTimeout(idle.current);

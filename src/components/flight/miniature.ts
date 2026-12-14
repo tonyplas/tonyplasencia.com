@@ -9,6 +9,8 @@ attribute vec3 position, tint, plate;
 uniform mat4 vp;
 uniform float seconds, pass;
 uniform vec3 chapter;
+uniform vec4 flyer;
+uniform vec2 bank;
 varying vec3 shade,world;
 varying float vehicle;
 varying vec2 uv;
@@ -20,7 +22,19 @@ void main(){
  vehicle=k;
  uv=plate.xy;
  shade=tint;
- if(k>=30.){
+ if(k>=60.) {
+   // Rotor hubs stay fixed as the blades counter-rotate in pairs.
+   if(k>60.5){
+      vec2 hub=vec2(k<63.?-1.:1.,mod(k,2.)<.5?1.:-1.)*vec2(1.19,.91);
+      float angle=t*28.*sign(hub.x*hub.y)+k;
+      float s=sin(angle), c=cos(angle);
+      p.xz=hub+mat2(c,s,-s,c)*(p.xz-hub);
+   }
+   float s=sin(flyer.w), c=cos(flyer.w);
+   p.xz=mat2(c,-s,s,c)*p.xz;
+   p.y-=dot(p.xz,bank)*.18;
+   p+=flyer.xyz;
+ } else if(k>=30.){
    // Street scenes share this renderer and have their own cast of moving props.
    if(k==30.)p.x+=mod(t*3.1+25.,62.)-31.;
    if(k==31.)p.x-=mod(t*4.8+19.,68.)-34.;
@@ -70,6 +84,7 @@ void main(){
  world=p;
  sunlight=vec3((p.xz+vec2(.53,-.59)*p.y)/114.+.5,.5-p.y/80.);
  gl_Position=pass>.5?vec4(sunlight*2.-1.,1.):vp*vec4(p,1.);
+ if(k>=60.) gl_Position.z-=.14;
  if(pass>.5 && k>.5 && (k<20. || k>=30.))gl_Position=vec4(2.,2.,2.,1.);
 }`;
 const fragment = `
@@ -143,6 +158,10 @@ export type Shot = {
   yaw: number;
   pitch: number;
   offset: number;
+  flight?: {
+    position: [number, number, number, number];
+    bank: [number, number];
+  };
 };
 export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
   const model = program(gl),
@@ -236,7 +255,9 @@ export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
   gl.deleteRenderbuffer(buffer);
   gl.uniform1i(u("depths"), 7);
   gl.uniform1f(pass, 0);
-  const chapter = u("chapter");
+  const chapter = u("chapter"),
+    flyer = u("flyer"),
+    bank = u("bank");
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 380);
   const proj = new Matrix4();
   const pos = new Vector3(),
@@ -263,8 +284,12 @@ export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
         height = gl.canvas.height,
         aspect = width / height;
       if (shot) {
-        const yaw = shot.yaw + Math.sin(t * 0.29) * 0.045,
-          a = shot.pitch + Math.sin(t * 0.41) * 0.018;
+        const yaw = shot.flight
+            ? shot.yaw
+            : shot.yaw + Math.sin(t * 0.29) * 0.045,
+          a = shot.flight
+            ? shot.pitch
+            : shot.pitch + Math.sin(t * 0.41) * 0.018;
         const w = shot.width,
           h = w / aspect;
         look.fromArray(shot.subject);
@@ -288,6 +313,10 @@ export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
           camera.matrixWorldInverse,
         );
         gl.useProgram(model);
+        if (shot.flight) {
+          gl.uniform4fv(flyer, shot.flight.position);
+          gl.uniform2fv(bank, shot.flight.bank);
+        }
         gl.viewport(0, 0, width, height);
         gl.uniformMatrix4fv(vp, false, proj.elements);
         gl.uniform1f(seconds, t);

@@ -171,7 +171,7 @@ export function neighborhood(m = new Blocks()) {
           z - 1.75,
           5.1,
           5.2,
-          h,
+          i === 2 && j === 0 ? 7.2 : h,
           m.pick([0xf2b090, 0xe9ddc6, 0xf2d295, 0xe88160, 0x7fc6bd]),
           1,
         );

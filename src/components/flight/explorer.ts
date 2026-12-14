@@ -1,0 +1,510 @@
+import { atStart, type pilot, visitKey, resumeKey } from "./pilot";
+import { clamp, smooth } from "./route";
+import { places, bearing } from "./places";
+import { daylight, type Aircraft } from "./daylight";
+import { angle, roofs } from "./districts";
+
+export const returnView = "oakland-return-mode";
+export function surprise(visited: number[], avoid: number) {
+  const candidates = places.map((_, i) => i).filter((i) => i !== avoid);
+  const fresh = candidates.filter((i) => !visited.includes(i));
+  const options = fresh.length ? fresh : candidates;
+  return options[Math.floor(Math.random() * options.length)];
+}
+
+export function explorer(
+  canvas: HTMLCanvasElement,
+  rail: HTMLElement,
+  report: (state: typeof atStart) => void,
+  radio: () => void,
+  ready: () => void,
+  flat: boolean,
+  fail: () => void,
+): NonNullable<ReturnType<typeof pilot>> {
+  const host = canvas.parentElement!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const state = {
+    ...atStart,
+    miniature: true,
+    manual: true,
+    reduced: motion.matches,
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(visitKey) ?? "[]");
+    if (Array.isArray(saved))
+      state.visited = [
+        ...new Set<number>(
+          saved.filter((i) => Number.isInteger(i) && places[i]),
+        ),
+      ];
+  } catch {}
+  const publish = () => {
+    rail.style.setProperty("--progress", String(state.stop / 6));
+    report({ ...state });
+  };
+  function visit(i: number) {
+    if (state.visited.includes(i)) return;
+    state.visited = [...state.visited, i];
+    try {
+      localStorage.setItem(visitKey, JSON.stringify(state.visited));
+    } catch {}
+  }
+  const a: Aircraft = {
+    x: -7,
+    y: 10.6,
+    z: 8,
+    yaw: angle,
+    vx: 0,
+    vz: 0,
+    zoom: 1,
+    orbit: 0,
+    time: 0,
+    travel: 0,
+    arc: 0,
+  };
+  const view = daylight(canvas, display, ready, flat);
+  const input = new AbortController(),
+    options = { signal: input.signal };
+  const held = new Set<string>();
+  const stick = host.querySelector<HTMLElement>("[data-stick]")!;
+  const knob = host.querySelector<HTMLElement>("[data-knob]")!;
+  let frame = 0,
+    stamp = 0,
+    active = true,
+    visible = true,
+    muted = -1,
+    dx = 0,
+    dy = 0,
+    vertical = 0,
+    altitude = 0;
+  let drag: { id: number; x: number; y: number; moved: boolean } | null = null;
+  let trip: { from: Aircraft; t: number; duration: number } | null = null;
+  function display() {
+    if (active) view.draw(a, state.near, state.visited, state.reduced);
+  }
+  function queue() {
+    if (
+      active &&
+      !frame &&
+      visible &&
+      !document.hidden &&
+      !state.reduced &&
+      !state.paused &&
+      !state.map
+    )
+      frame = requestAnimationFrame(tick);
+  }
+  function clear() {
+    held.clear();
+    dx = dy = vertical = 0;
+    drag = null;
+    knob.style.transform = "";
+  }
+  function cancel() {
+    trip = null;
+    state.headingTo = -1;
+    a.arc = 0;
+  }
+  function control() {
+    if (!state.flying || trip || state.paused || state.map) {
+      cancel();
+      state.flying = true;
+      state.paused = false;
+      state.map = false;
+      publish();
+    }
+    queue();
+  }
+  function reset() {
+    cancel();
+    clear();
+    muted = -1;
+    altitude = 0;
+    Object.assign(a, {
+      x: -7,
+      y: 10.6,
+      z: 8,
+      yaw: angle,
+      vx: 0,
+      vz: 0,
+      zoom: 1,
+      orbit: 0,
+      time: 0,
+      travel: 0,
+    });
+    Object.assign(state, {
+      stop: 0,
+      near: -1,
+      map: false,
+      flying: false,
+      paused: false,
+    });
+    publish();
+    display();
+    queue();
+  }
+  function setMap(open: boolean) {
+    clear();
+    state.map = open;
+    state.position = { x: a.x, z: a.z, yaw: a.yaw };
+    publish();
+    stamp = performance.now();
+    queue();
+  }
+  function togglePause() {
+    if (state.reduced) return;
+    state.paused = !state.paused;
+    clear();
+    stamp = performance.now();
+    publish();
+    queue();
+  }
+  function closeCard() {
+    muted = state.near;
+    state.near = -1;
+    publish();
+    display();
+  }
+  function arrive(i: number) {
+    cancel();
+    state.near = i;
+    state.stop = places[i].stop;
+    visit(i);
+    publish();
+  }
+  function go(i: number, resume = false) {
+    if (!places[i]) return;
+    clear();
+    muted = -1;
+    altitude = 0;
+    Object.assign(state, {
+      paused: false,
+      map: false,
+      headingTo: i,
+      flying: true,
+      near: -1,
+    });
+    const [x, , z] = roofs[i];
+    trip = {
+      from: { ...a },
+      t: 0,
+      duration: clamp(Math.hypot(x - a.x, z - a.z) / 20, 1.05, 2.85),
+    };
+    if (state.reduced || resume) approach(4);
+    else publish();
+    display();
+    queue();
+  }
+  function approach(dt: number) {
+    const path = trip!,
+      start = path.from,
+      i = state.headingTo;
+    path.t += dt;
+    const u = clamp(path.t / path.duration),
+      m = smooth(u),
+      arc = Math.sin(Math.PI * u);
+    const [x, y, z] = roofs[i],
+      yaw = Math.atan2(start.x - x, start.z - z);
+    a.arc = arc;
+    a.travel = start.travel + (1 - start.travel) * smooth(u * 1.62);
+    a.x = start.x + (x - start.x) * m;
+    a.z = start.z + (z - start.z) * m;
+    a.y = start.y + (y + 2.55 - start.y) * m + arc * (6 + path.duration * 2.5);
+    a.yaw =
+      start.yaw +
+      bearing(yaw - start.yaw) * smooth(u * 3) +
+      bearing(angle - yaw) * smooth((u - 0.55) / 0.45);
+    a.vx = ((x - start.x) * arc) / path.duration;
+    a.vz = ((z - start.z) * arc) / path.duration;
+    a.orbit = start.orbit * (1 - m);
+    a.zoom = start.zoom + (1 - start.zoom) * m;
+    if (u >= 1) arrive(i);
+  }
+  const inputAxis = (...keys: string[]) =>
+    Number(keys.some((k) => held.has(k)));
+  function steer(dt: number) {
+    const ease = 1 - Math.exp(-dt * 7);
+    const right =
+      dx + inputAxis("d", "ArrowRight") - inputAxis("a", "ArrowLeft");
+    const down = dy + inputAxis("s", "ArrowDown") - inputAxis("w", "ArrowUp");
+    const climb = vertical + inputAxis("r", "+", "=") - inputAxis("f", "-");
+    altitude = clamp(altitude + climb * dt * 11, -7, 22);
+    a.zoom += (1 + altitude * 0.039 - a.zoom) * ease;
+    if (view.orbit)
+      a.orbit = bearing(a.orbit + (inputAxis("e") - inputAxis("q")) * dt * 1.1);
+    const yaw = angle + a.orbit,
+      c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    const speed = (15 * a.zoom) / Math.max(1, Math.hypot(right, down));
+    a.vx += ((right * c + down * s) * speed - a.vx) * ease;
+    a.vz += ((down * c - right * s) * speed - a.vz) * ease;
+    if (Math.hypot(a.vx, a.vz) > 1)
+      a.yaw += bearing(Math.atan2(-a.vx, -a.vz) - a.yaw) * ease;
+    a.x = clamp(a.x + a.vx * dt, -41, 36);
+    a.z = clamp(a.z + a.vz * dt, -42, 34);
+    a.travel = clamp(a.travel + dt * 0.91);
+    let closest = -1,
+      best = 4.7,
+      high = 0;
+    roofs.forEach(([x, y, z], i) => {
+      const d = Math.hypot(a.x - x, a.z - z);
+      high = Math.max(high, y * smooth(1 - (d - 3) / 7));
+      if (i === muted) {
+        if (d > 7) muted = -1;
+        else return;
+      }
+      if (d < best) {
+        closest = i;
+        best = d;
+      }
+    });
+    if (state.near >= 0) {
+      const [x, , z] = roofs[state.near];
+      if (Math.hypot(a.x - x, a.z - z) < 6.1) closest = state.near;
+    }
+    if (closest !== state.near) {
+      if (closest < 0) {
+        state.near = -1;
+        publish();
+      } else arrive(closest);
+    }
+    const height = Math.max(high + 2.55, 7.8 + altitude);
+    a.y += (height - a.y) * (1 - Math.exp(-dt * (height > a.y ? 9 : 3.2)));
+  }
+  function tick(now: number) {
+    frame = 0;
+    if (
+      !active ||
+      !visible ||
+      document.hidden ||
+      state.map ||
+      state.paused ||
+      state.reduced
+    )
+      return;
+    const dt = clamp((now - stamp) / 1000, 0, 0.16);
+    if (dt < 0.026) {
+      queue();
+      return;
+    }
+    stamp = now;
+    a.time += dt;
+    if (trip) approach(dt);
+    else if (state.flying) steer(dt);
+    else {
+      const intro = 1 - smooth(a.time / 4.3);
+      a.x = -7 + Math.sin(a.time * 0.54) * 1.17 + intro * 6;
+      a.z = 8 + Math.sin(a.time * 0.33) * 1.24 + intro * 9;
+      a.y = 10.6 + Math.sin(a.time * 0.56) * 0.43 + intro * 2.7;
+      a.yaw = angle + 0.29 * Math.sin(a.time * 0.69);
+      a.zoom = 1 + 0.082 * intro + 0.016 * Math.sin(a.time * 0.23);
+    }
+    display();
+    queue();
+  }
+  const keys = [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "w",
+    "a",
+    "s",
+    "d",
+    "r",
+    "f",
+    "q",
+    "e",
+    "=",
+    "+",
+    "-",
+  ];
+  const name = (e: KeyboardEvent) =>
+    e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  function press(e: KeyboardEvent) {
+    if (
+      !visible ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      document.querySelector("dialog[open]") ||
+      host.getBoundingClientRect().bottom < innerHeight * 0.5
+    )
+      return;
+    if (e.target !== document.body && !host.contains(e.target as Node)) return;
+    const k = name(e);
+    if (!e.repeat && (k === "m" || (k === "Escape" && state.map))) {
+      setMap(!state.map);
+      return;
+    }
+    if (state.map) return;
+    if (keys.includes(k) && !state.reduced) {
+      e.preventDefault();
+      control();
+      held.add(k);
+    } else if (!e.repeat) {
+      if (/^[0-6]$/.test(k)) {
+        if (k === "0") reset();
+        else go(Number(k) - 1);
+      }
+      if (k === " " && (e.target === document.body || e.target === canvas)) {
+        e.preventDefault();
+        togglePause();
+      }
+      if (k === "Escape") {
+        if (state.near >= 0) closeCard();
+        else if (trip) control();
+        else document.getElementById("terminal")?.click();
+      }
+    }
+  }
+  function pointer(e: PointerEvent) {
+    if (!drag || drag.id !== e.pointerId) {
+      if (e.pointerType === "mouse" && e.currentTarget === canvas) {
+        const box = canvas.getBoundingClientRect();
+        canvas.style.cursor =
+          view.pick(e.clientX - box.left, e.clientY - box.top) !== -1
+            ? "pointer"
+            : "";
+      }
+      return;
+    }
+    const x = e.clientX - drag.x,
+      y = e.clientY - drag.y;
+    if (state.reduced || (!drag.moved && Math.hypot(x, y) < 5)) return;
+    if (
+      !drag.moved &&
+      e.currentTarget !== stick &&
+      e.currentTarget !== canvas
+    ) {
+      canvas.setPointerCapture(e.pointerId);
+    }
+    drag.moved = true;
+    control();
+    const radius = Math.max(
+      e.currentTarget === stick ? 37 : Math.min(95, canvas.clientWidth * 0.18),
+      Math.hypot(x, y),
+    );
+    dx = x / radius;
+    dy = y / radius;
+    knob.style.transform = "translate(" + dx * 27 + "px," + dy * 27 + "px)";
+  }
+  // A drag can start on a marker as well as on the city. Transfer a
+  // moving pointer to the canvas so release does not activate the link.
+  const beacons = host.querySelectorAll<HTMLElement>("[data-beacon]");
+  for (const el of [canvas as HTMLElement, stick, ...beacons]) {
+    el.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (drag || state.map || e.button !== 0) return;
+        if (e.pointerType === "mouse") canvas.focus({ preventScroll: true });
+        el.setPointerCapture(e.pointerId);
+        const box = el.getBoundingClientRect();
+        drag = {
+          id: e.pointerId,
+          x: el === stick ? box.left + box.width / 2 : e.clientX,
+          y: el === stick ? box.top + box.height / 2 : e.clientY,
+          moved: false,
+        };
+        if (el === stick) pointer(e);
+      },
+      options,
+    );
+    el.addEventListener("pointermove", pointer, options);
+    const end = (e: PointerEvent) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (
+        e.type === "lostpointercapture" &&
+        el !== canvas &&
+        canvas.hasPointerCapture(e.pointerId)
+      )
+        return;
+      const tap = !drag.moved && e.type === "pointerup" && el === canvas;
+      drag = null;
+      dx = dy = 0;
+      knob.style.transform = "";
+      if (tap) {
+        const rect = canvas.getBoundingClientRect();
+        const i = view.pick(e.clientX - rect.left, e.clientY - rect.top);
+        if (i === -2) radio();
+        else if (i >= 0) go(i);
+      }
+    };
+    for (const event of [
+      "pointerup",
+      "pointercancel",
+      "lostpointercapture",
+    ] as const)
+      el.addEventListener(event, end, options);
+  }
+  window.addEventListener("keydown", press, options);
+  window.addEventListener("keyup", (e) => held.delete(name(e)), options);
+  window.addEventListener("blur", clear, options);
+  canvas.addEventListener("webglcontextlost", fail, options);
+  motion.addEventListener(
+    "change",
+    () => {
+      state.reduced = motion.matches;
+      clear();
+      if (state.reduced && trip) approach(4);
+      state.paused = false;
+      publish();
+      display();
+      queue();
+    },
+    options,
+  );
+  const resize = new ResizeObserver(() => {
+    view.resize();
+    display();
+  });
+  resize.observe(canvas);
+  const observe = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (!visible) clear();
+    else queue();
+  });
+  observe.observe(canvas);
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) clear();
+      else queue();
+    },
+    options,
+  );
+  display();
+  publish();
+  queue();
+  return {
+    fly: (n) => (n ? go(n - 1) : reset()),
+    go,
+    setMap,
+    closeCard,
+    togglePause,
+    takeControl: control,
+    assist: control,
+    switchView: () => {},
+    switchScene: () => {},
+    changeAltitude(n) {
+      if (n) control();
+      vertical = n;
+    },
+    remember() {
+      if (state.near < 0) return;
+      try {
+        sessionStorage.setItem(resumeKey, String(state.near));
+        sessionStorage.setItem(returnView, "explore");
+      } catch {}
+      history.replaceState(history.state, "", "#flight");
+    },
+    dispose() {
+      active = false;
+      cancelAnimationFrame(frame);
+      input.abort();
+      resize.disconnect();
+      observe.disconnect();
+      view.dispose();
+    },
+  };
+}

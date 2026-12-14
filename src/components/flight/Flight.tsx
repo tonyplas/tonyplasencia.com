@@ -1,10 +1,11 @@
 "use client";
 import { useRadio } from "@/components/MusicDock";
+import { explorer, returnView, surprise } from "./explorer";
 import Ambient from "./Ambient";
 import Terminal from "@/components/Terminal";
 import CityScene from "@/components/CityScene";
 import { survey } from "./avenues";
-import { landmarks, nearestChapter } from "./places";
+import { landmarks } from "./places";
 import { useReader, ReadingLink } from "@/components/Reading";
 import Link from "next/link";
 import { signs } from "./signage";
@@ -49,7 +50,58 @@ function Arrow({ back = false }: { back?: boolean }) {
     </svg>
   );
 }
+type Mode = "explore" | "story" | "panopticon";
+function entry(hash: string): Mode {
+  if (hash === "#panopticon") return "panopticon";
+  if (hash === "#story" || hash.startsWith("#visit-story-")) return "story";
+  if (hash === "#flight" || hash.startsWith("#visit-")) {
+    try {
+      const i = sessionStorage.getItem(resumeKey);
+      if (
+        i !== null &&
+        sessionStorage.getItem(returnView) === "panopticon" &&
+        (hash === "#flight" || hash === "#visit-" + places[Number(i)]?.id)
+      )
+        return "panopticon";
+    } catch {}
+  }
+  return "explore";
+}
 export default function Flight({ listings }: { listings: Listings }) {
+  const [hash, setHash] = useState("");
+  const [sequence, restart] = useState(0);
+  useEffect(() => {
+    const sync = () => setHash(location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  function navigate(next: string) {
+    history.replaceState(history.state, "", next);
+    setHash(next);
+    restart((n) => n + 1);
+  }
+  return (
+    <Session
+      key={hash + "-" + sequence}
+      hash={hash}
+      navigate={navigate}
+      listings={listings}
+    />
+  );
+}
+function Session({
+  listings,
+  hash,
+  navigate,
+}: {
+  listings: Listings;
+  hash: string;
+  navigate: (s: string) => void;
+}) {
+  const [mode] = useState(() => entry(hash));
+  const daytime = mode === "explore";
+  const [flat, setFlat] = useState(false);
   const read = useReader();
   const { open } = useRadio();
   const radio = useEffectEvent(() => open());
@@ -72,9 +124,10 @@ export default function Flight({ listings }: { listings: Listings }) {
     if (controls.current) action(controls.current);
     else pending.current = action;
   }
-  const [state, update] = useState(atStart);
-  const changeView = useEffectEvent((mini: boolean) => {
-    if (state.miniature !== mini) controls.current?.switchScene();
+  const [state, update] = useState({
+    ...atStart,
+    manual: mode !== "story",
+    miniature: daytime,
   });
   const [available, setAvailable] = useState(true);
   const { stop, auto, manual, paused, reduced, map, near, headingTo, visited } =
@@ -83,7 +136,18 @@ export default function Flight({ listings }: { listings: Listings }) {
   const cover = site && artFor(site.id);
   const position = state.position;
   const opening = stop === 0;
-  const daytime = state.miniature && !manual;
+  const activeMode = daytime ? "explore" : manual ? "panopticon" : "story";
+  const begin = (next: Mode) => {
+    if (daytime && next === "explore") {
+      command((api) => api.fly(0));
+      return;
+    }
+    navigate("#" + next);
+  };
+  const surpriseMe = () =>
+    command((api) =>
+      api.go(surprise(visited, headingTo >= 0 ? headingTo : near)),
+    );
   const chapter = route[stop];
   const scene = manual && site && !site.stop ? "roof" + near : String(stop);
   const pov = available && state.pov;
@@ -96,11 +160,37 @@ export default function Flight({ listings }: { listings: Listings }) {
     el.showModal();
   }
   useEffect(() => {
-    if (!rail.current || !air.current) return;
+    const strip = rail.current,
+      canvas = air.current;
+    if (!strip || !canvas) return;
     clearDeparture();
-    function drain() {
-      const api = controls.current;
-      if (!api) return;
+    let active = true;
+    function attach(api: ReturnType<typeof pilot>) {
+      if (!api || !active) return;
+      controls.current = api;
+      if (!daytime) {
+        api.switchScene(mode === "panopticon");
+        if (
+          hash === "#story" &&
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          api.fly(1, false, true);
+      }
+      if (hash.startsWith("#visit-") || hash === "#flight") {
+        let saved = -1;
+        try {
+          const prior = sessionStorage.getItem(resumeKey);
+          if (prior !== null) saved = Number(prior);
+          sessionStorage.removeItem(resumeKey);
+          sessionStorage.removeItem(returnView);
+        } catch {}
+        const i =
+          hash === "#flight"
+            ? saved
+            : places.findIndex((p) => p.id === hash.slice(7));
+        if (places[i]) api.go(i, i === saved);
+      } else if (hash === "#terminal" && !shell.current?.open)
+        document.getElementById("terminal")?.click();
       pending.current?.(api);
       pending.current = null;
       if (shell.current?.open) {
@@ -108,105 +198,80 @@ export default function Flight({ listings }: { listings: Listings }) {
         resumeFlight.current = true;
       }
     }
-    if (!available && film.current) {
-      controls.current = guided(film.current, rail.current, update);
-      drain();
-      return () => {
-        controls.current?.dispose();
-        controls.current = undefined;
-      };
-    }
-    let active = true;
-    // Keep the rooftop in view while a returning reader's GPU is warming up.
-    if (location.hash === "#flight" || location.hash.startsWith("#visit-")) {
-      try {
-        const i = Number(sessionStorage.getItem(resumeKey));
-        if (
-          places[i] &&
-          !places[i].stop &&
-          (location.hash === "#flight" ||
-            location.hash === "#visit-" + places[i].id)
-        ) {
-          queueMicrotask(() => {
-            if (active)
-              update({
-                ...atStart,
-                manual: true,
-                near: i,
-                stop: nearestChapter(places[i].x, places[i].z),
-              });
-          });
-        }
-      } catch {}
-    }
+    // Build only the model being flown. The large geographic survey and
+    // night renderer aren't needed to get the daytime drone off the ground.
+    const show = () => {
+      if (active) ready(true);
+    };
     const fallback = () => {
       if (active) setAvailable(false);
     };
-    const canvas = air.current,
-      strip = rail.current;
-    if (
-      !canvas.getContext("webgl", {
-        alpha: false,
-        antialias: true,
-        powerPreference: "low-power",
-      })
-    ) {
-      queueMicrotask(fallback);
-    } else {
-      survey()
-        .then((data) => {
-          if (!active) return;
-          controls.current = pilot(canvas, strip, update, fallback, data, () =>
-            radio(),
+    const retryFlat = () => {
+      if (active) setFlat(true);
+    };
+    queueMicrotask(() => {
+      if (!active) return;
+      if (daytime) {
+        try {
+          attach(
+            explorer(
+              canvas,
+              strip,
+              update,
+              () => radio(),
+              show,
+              flat,
+              retryFlat,
+            ),
           );
-          if (controls.current) {
-            drain();
-            ready(true);
-          }
+        } catch (e) {
+          if (!flat) retryFlat();
+          else throw e;
+        }
+      } else if (!available && film.current)
+        attach(guided(film.current, strip, update));
+      else if (
+        !canvas.getContext("webgl", {
+          alpha: false,
+          antialias: true,
+          powerPreference: "low-power",
         })
-        .catch(fallback);
-    }
+      )
+        fallback();
+      else
+        survey()
+          .then((data) => {
+            if (!active) return;
+            const api = pilot(canvas, strip, update, fallback, data, () =>
+              radio(),
+            );
+            attach(api);
+            if (api) show();
+          })
+          .catch(fallback);
+    });
     return () => {
       active = false;
       controls.current?.dispose();
       controls.current = undefined;
     };
-  }, [available]);
-
+  }, [available, daytime, mode, hash, flat]);
   useEffect(() => {
-    function legacy() {
-      if (location.hash === "#panopticon") changeView(false);
-      else if (location.hash === "#miniature") changeView(true);
-      else if (location.hash === "#terminal")
-        document.getElementById("terminal")?.click();
-      else if (location.hash === "#essays") location.replace("/blog");
-      else if (location.hash === "#story") controls.current?.fly(1, true);
-      else if (location.hash.startsWith("#visit-")) {
-        const id = location.hash.slice(7);
-        const i = places.findIndex((p) => p.id === id);
-        if (i >= 0 && controls.current) {
-          let resume = false;
-          try {
-            resume = sessionStorage.getItem(resumeKey) === String(i);
-            if (resume) sessionStorage.removeItem(resumeKey);
-          } catch {}
-          controls.current.go(i, resume);
-        }
-      }
-    }
-    if (loaded || !available) legacy();
-    window.addEventListener("hashchange", legacy);
-    return () => window.removeEventListener("hashchange", legacy);
-  }, [loaded, available]);
+    if (hash === "#essays") location.replace("/blog");
+  }, [hash]);
   const jump = (position: number) => command((api) => api.fly(position));
   return (
     <>
       <section
         id="flight"
         className={styles.flight}
-        aria-label="Fly through Tony’s story"
+        aria-label="Fly through Tony’s Oakland"
         data-opening={opening || manual}
         data-day={daytime}
+        data-mode={activeMode}
+        data-moving={state.flying}
+        data-focus={!!site}
+        data-flat={flat}
         data-free={manual}
         data-map={map}
         data-pov={pov}
@@ -228,6 +293,7 @@ export default function Flight({ listings }: { listings: Listings }) {
           />
         )}
         <canvas
+          key={flat ? "flat" : "model"}
           hidden={!available}
           style={{ opacity: loaded ? 1 : 0 }}
           className={styles.sky}
@@ -291,7 +357,9 @@ export default function Flight({ listings }: { listings: Listings }) {
         </div>
         <div
           className={styles.markers}
-          hidden={!available || !manual || map || headingTo >= 0 || reduced}
+          hidden={
+            daytime || !available || !manual || map || headingTo >= 0 || reduced
+          }
         >
           {places.map((p, i) => (
             <button
@@ -307,66 +375,58 @@ export default function Flight({ listings }: { listings: Listings }) {
             </button>
           ))}
         </div>
+        {daytime && (
+          <div
+            className={styles.beacons}
+            hidden={map || headingTo >= 0}
+            aria-label="Rooftops"
+          >
+            {places.map((p, i) => (
+              <button
+                key={p.id}
+                data-beacon={p.id}
+                title={listings[p.id]?.title ?? p.title}
+                className={styles.beacon}
+                style={ink(p.kind)}
+                onClick={() => command((api) => api.go(i))}
+                aria-label={"Fly to " + (listings[p.id]?.title ?? p.title)}
+              >
+                <i />
+                <b>
+                  {p.id === "who-gets-to-search-yesterday"
+                    ? "Search yesterday"
+                    : p.short}{" "}
+                  ↗
+                </b>
+              </button>
+            ))}
+          </div>
+        )}
         <div className={styles.top}>
-          {map || manual ? (
+          {map ? (
             <div className={styles.callsign}>
               <i />
-              {map ? "City map" : available ? "Free flight" : "Oakland"}{" "}
-              <span className={styles.locale}>
-                <span>/</span> {visited.length + " of " + places.length}
+              City map{" "}
+              <span>
+                {visited.length} / {places.length}
               </span>
             </div>
           ) : (
-            <div
-              className={styles.views}
-              role="group"
-              aria-label="Oakland view"
-            >
-              <button
-                aria-label="Miniature Oakland"
-                title="Miniature Oakland"
-                aria-pressed={daytime}
-                onClick={() => {
-                  if (!daytime) command((api) => api.switchScene());
-                }}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
+            <div className={styles.modes} role="group" aria-label="Flight mode">
+              {(["explore", "story", "panopticon"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={activeMode === option}
+                  onClick={() => begin(option)}
                 >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4" />
-                </svg>
-                <span>Miniature</span>
-              </button>
-              <button
-                aria-label="Panopticon at dusk"
-                title="Panopticon at dusk"
-                aria-pressed={!daytime}
-                onClick={() => {
-                  if (daytime) command((api) => api.switchScene());
-                }}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20.9 14A9.2 9.2 0 0 1 10 3a9.15 9.15 0 1 0 10.9 11Z" />
-                </svg>
-                <span>Panopticon</span>
-              </button>
+                  {option === "explore"
+                    ? "Explore"
+                    : option === "story"
+                      ? "My Story"
+                      : "Panopticon"}
+                </button>
+              ))}
             </div>
           )}
           <div className={styles.utility}>
@@ -408,16 +468,18 @@ export default function Flight({ listings }: { listings: Listings }) {
             <button
               className={styles.skip}
               id="terminal"
+              aria-label="Terminal"
               aria-haspopup="dialog"
               onClick={openTerminal}
             >
-              Terminal <span>›_</span>
+              <b>Terminal</b> <span>›_</span>
             </button>
           </div>
         </div>
         {map && (
           <Chart
             initial={channel}
+            directory={daytime}
             {...position}
             visited={visited}
             listings={listings}
@@ -426,7 +488,7 @@ export default function Flight({ listings }: { listings: Listings }) {
           />
         )}
         <button
-          hidden={!available || !manual || map}
+          hidden={daytime || !available || !manual || map}
           className={styles.scope}
           onClick={() => explore("All")}
           aria-label="Open city map"
@@ -436,7 +498,10 @@ export default function Flight({ listings }: { listings: Listings }) {
         </button>
         <div className={styles.lower}>
           <div hidden={map || !manual} className={styles.freePanel}>
-            <div aria-live="polite">
+            <div
+              aria-live="polite"
+              className={daytime ? styles.pilotCopy : undefined}
+            >
               {site ? (
                 <div
                   key={site.id}
@@ -465,7 +530,11 @@ export default function Flight({ listings }: { listings: Listings }) {
                   {site.stop ? (
                     <button
                       className={styles.enter}
-                      onClick={() => jump(site.stop)}
+                      onClick={() =>
+                        daytime
+                          ? navigate("#visit-" + site.id)
+                          : jump(site.stop)
+                      }
                     >
                       Join story tour →
                     </button>
@@ -474,6 +543,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                       className={styles.enter}
                       onNavigate={(e) => {
                         controls.current?.remember();
+                        try {
+                          sessionStorage.setItem(returnView, activeMode);
+                        } catch {}
                         e.preventDefault();
                         read(site.href + "#from-city");
                       }}
@@ -481,6 +553,66 @@ export default function Flight({ listings }: { listings: Listings }) {
                     >
                       {site.kind === "Essay" ? "Read essay" : "Try project"} ↗
                     </Link>
+                  )}
+                  <button className={styles.nextRandom} onClick={surpriseMe}>
+                    Surprise me ↗
+                  </button>
+                </div>
+              ) : daytime ? (
+                <div className={styles.welcome}>
+                  {headingTo >= 0 ? (
+                    <button
+                      onClick={() => command((api) => api.takeControl())}
+                      className={styles.destination}
+                    >
+                      Flying to {places[headingTo].short} ×
+                    </button>
+                  ) : (
+                    <>
+                      {!state.flying && (
+                        <div className={styles.intro}>
+                          <h2>
+                            <span>Tony</span> Plasencia
+                          </h2>
+                          <p>Head of GTM at MoonPay Labs</p>
+                          <div className={styles.founder}>
+                            Co-founder of Underdog Protocol and Griffain
+                          </div>
+                        </div>
+                      )}
+                      {state.flying && (
+                        <div className={styles.discovered}>
+                          {paused ? "Paused" : "Oakland"} · {visited.length} /{" "}
+                          {places.length} found
+                        </div>
+                      )}
+                      <div className={styles.choices}>
+                        <button className={styles.shuffle} onClick={surpriseMe}>
+                          <svg
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            fill="none"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden
+                          >
+                            <path d="M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2c2 0 3-1 5-4M14 9c1.5-3 3-4 5-4h2m-4-4 4 4-4 4" />
+                          </svg>
+                          Surprise me
+                        </button>
+                        <button onClick={() => explore("Essay")}>
+                          {places.filter((p) => p.kind === "Essay").length}{" "}
+                          essays ↗
+                        </button>
+                        <button onClick={() => explore("Project")}>
+                          {places.filter((p) => p.kind === "Project").length}{" "}
+                          projects ↗
+                        </button>
+                      </div>
+                    </>
                   )}
                 </div>
               ) : (
@@ -497,14 +629,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                     <>
                       <strong>Fly up to a rooftop</strong>
                       <span>Drag to steer or tap a marker.</span>
-                      {stop <= 1 && (
-                        <button
-                          className={styles.firstTrip}
-                          onClick={() => controls.current?.go(6)}
-                        >
-                          Fly to City Hall ↗
-                        </button>
-                      )}
+                      <button className={styles.firstTrip} onClick={surpriseMe}>
+                        Surprise me ↗
+                      </button>
                     </>
                   )}
                 </div>
@@ -519,8 +646,18 @@ export default function Flight({ listings }: { listings: Listings }) {
                 <i data-knob />
               </div>
               <div className={styles.keyGuide}>
-                W S · Fly &nbsp; A D · Turn
-                <br />Q E · Slide &nbsp; R F · Height
+                {daytime ? (
+                  <>
+                    <strong>{paused ? "Paused" : "Free flight"}</strong>
+                    <br />
+                    Drag to fly<span> · WASD</span>
+                  </>
+                ) : (
+                  <>
+                    W S · Fly &nbsp; A D · Turn
+                    <br />Q E · Slide &nbsp; R F · Height
+                  </>
+                )}
               </div>
               <div className={styles.lift}>
                 {[1, -1].map((direction) => (
@@ -606,31 +743,17 @@ export default function Flight({ listings }: { listings: Listings }) {
               <div className={styles.actions}>
                 {opening ? (
                   <>
-                    {!reduced && available && (
-                      <button
-                        className={styles.launch}
-                        onClick={() => command((api) => api.takeControl())}
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="17"
-                          height="17"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path d="m21 3-6 18-4-8-8-4Z" />
-                        </svg>
-                        Free flight
-                      </button>
-                    )}
                     <button
-                      className={
-                        reduced || !available ? styles.launch : styles.action
-                      }
+                      className={styles.launch}
                       onClick={() => command((api) => api.fly(1, true))}
                     >
-                      <Play />
-                      {reduced ? "Read my story" : "My story"}
+                      <Play /> Start in 2016
+                    </button>
+                    <button
+                      className={styles.action}
+                      onClick={() => begin("explore")}
+                    >
+                      Explore ↗
                     </button>
                   </>
                 ) : (
@@ -645,9 +768,9 @@ export default function Flight({ listings }: { listings: Listings }) {
                     {!reduced && available && (
                       <button
                         className={styles.action}
-                        onClick={() => command((api) => api.takeControl())}
+                        onClick={() => begin("explore")}
                       >
-                        Free flight
+                        Explore
                       </button>
                     )}
                     {!available && stop !== last && (
@@ -761,10 +884,16 @@ export default function Flight({ listings }: { listings: Listings }) {
           </div>
         </div>
         <p className="sr-only" id="controls-help">
-          Drag up to advance or down to reverse. Drag sideways to turn. Use WASD
-          or arrow keys to fly, Q and E to slide, R and F to change altitude,
-          and V for the drone camera and M for the map. Select a year to visit a
-          chapter. Use space to pause or Escape for the terminal.
+          {daytime
+            ? "Drag to fly. Choose a marker or a building to land."
+            : "Drag up to advance or down to reverse. Drag sideways to turn."}{" "}
+          Use WASD or arrow keys to fly, R and F to change altitude, M for the
+          map.{" "}
+          {daytime
+            ? "Q and E rotate the 3D model."
+            : "Use V for the drone camera."}{" "}
+          Select a year to visit a chapter. Use space to pause or Escape for the
+          terminal.
         </p>
         <Ambient paused={paused || map} water={stop <= 2 || stop === last} />
         <a
@@ -798,7 +927,7 @@ export default function Flight({ listings }: { listings: Listings }) {
             story={() => {
               resumeFlight.current = false;
               shell.current?.close();
-              command((api) => api.fly(1, true));
+              begin("story");
             }}
           />
           <CityScene />
