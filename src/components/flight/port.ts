@@ -237,7 +237,9 @@ export function port(m: Blocks) {
     const x = i * 3.37 - 86,
       z = -65 - m.random() * 19;
     const h = 2 + m.random() * 10;
-    b(x, -1.22, z, 4, h, 6, m.pick([0xc8dad9, 0xb4bbbf, 0xf4dcd0]));
+    const tint = m.pick([0xc8dad9, 0xb4bbbf, 0xf4dcd0]);
+    // Keep the distant blocks across the water, west of the hills.
+    if (x < -8) b(x, -1.22, z, 4, h, 6, tint);
     if (i % 2 === 0)
       sphere(x, -3, z - 32, 31, 0x8cafa1, 7 + m.random() * 12, 24, 7);
   }

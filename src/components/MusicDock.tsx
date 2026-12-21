@@ -1,6 +1,6 @@
 "use client";
 
-import { useFlightRadio } from "./FlightRadio";
+import { mixIndex, useFlightRadio } from "./FlightRadio";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const tracks = [
@@ -8,6 +8,11 @@ const tracks = [
     title: "Isis",
     artist: "Hot Natured feat. The Egyptian Lover",
     slug: "isis-feat-the-egyptian-lover/924570848?i=924570882",
+  },
+  {
+    title: "Forward Motion",
+    artist: "Hot Natured feat. Ali Love",
+    slug: "forward-motion-feat-ali-love/1708557516?i=1708557524",
   },
   {
     title: "Reckless (With Your Love)",
@@ -18,11 +23,6 @@ const tracks = [
     title: "Impulse",
     artist: "Rooléh",
     slug: "impulse/1822985611?i=1822985615",
-  },
-  {
-    title: "Forward Motion",
-    artist: "Hot Natured feat. Ali Love",
-    slug: "forward-motion-feat-ali-love/1708557516?i=1708557524",
   },
   {
     title: "ID1 · The Warehouse Project",
@@ -52,7 +52,19 @@ export function RadioLink() {
 export function RadioProvider({ children }: { children: React.ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const [started, setStarted] = useState(false);
-  const [idx, setIdx] = useState(0);
+  const {
+    button,
+    idx,
+    playing,
+    unavailable,
+    host,
+    followUp,
+    select,
+    toggle,
+    mix,
+    engaged,
+    error,
+  } = useFlightRadio(expanded);
   const track = tracks[idx];
   const control = useRef<HTMLButtonElement>(null);
   function show() {
@@ -60,10 +72,6 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
     setExpanded(true);
     control.current?.focus({ preventScroll: true });
   }
-  const { button, playing, available, host, stop } = useFlightRadio(
-    idx === 0,
-    show,
-  );
   useEffect(() => {
     if (!expanded) return;
     const close = (e: KeyboardEvent) => {
@@ -118,8 +126,39 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
         </svg>
       </button>
       <div id="station" hidden={!expanded}>
-        <div ref={host} hidden={idx !== 0 || !available} className="stream" />
-        {started && (idx !== 0 || !available) && (
+        <div className="radio-mix">
+          <button
+            type="button"
+            aria-pressed={mix && engaged}
+            aria-label={
+              (mix && engaged ? "Pause" : "Play") + " East Bay continuous mix"
+            }
+            onClick={mix ? toggle : () => select(mixIndex)}
+          >
+            <span className="mix-icon" aria-hidden>
+              {mix && engaged ? "Ⅱ" : "▶"}
+            </span>
+            <span>
+              <strong>East Bay</strong>
+              <small>Continuous house mix</small>
+            </span>
+            <span className="mix-duration">
+              2:08 <span aria-hidden>↻</span>
+            </span>
+          </button>
+          {error && (
+            <a href="/radio/east-bay.mp3" target="_blank" rel="noreferrer">
+              Open the track directly ↗
+            </a>
+          )}
+        </div>
+        <div ref={host} hidden={idx !== 0 || unavailable} className="stream" />
+        <div
+          ref={followUp}
+          hidden={idx !== 1 || unavailable}
+          className="stream"
+        />
+        {started && !mix && (idx > 1 || unavailable) && (
           <iframe
             title={"Apple Music · " + track.title}
             height="150"
@@ -133,14 +172,20 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
             }
           />
         )}
-        <div className="station-label micro">Tony’s picks</div>
+        <div className="station-label micro" aria-live="polite">
+          {idx === 0 && !unavailable
+            ? "Up next · Forward Motion"
+            : idx === 1 && !unavailable
+              ? "Up next · East Bay"
+              : "Tony’s picks"}
+        </div>
         {tracks.map((t, n) => (
           <button
             key={t.slug}
             className="song"
             onClick={() => {
-              if (n !== 0) stop();
-              setIdx(n);
+              if (n !== idx) select(n);
+              else if (n <= 1 && !unavailable) toggle();
             }}
             aria-pressed={n === idx}
           >
@@ -166,20 +211,20 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
             </svg>
           </button>
         ))}
-        <a
-          className="external"
-          href={"https://music.apple.com/us/album/" + track.slug}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open in Apple Music <span className="arrow" aria-hidden="true" />
-        </a>
+        {!mix && (
+          <a
+            className="external"
+            href={"https://music.apple.com/us/album/" + track.slug}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in Apple Music <span className="arrow" aria-hidden="true" />
+          </a>
+        )}
       </div>
     </aside>
   );
-  function open() {
-    setIdx(0);
-    show();
-  }
-  return <TuneIn.Provider value={{ open, dock }}>{children}</TuneIn.Provider>;
+  return (
+    <TuneIn.Provider value={{ open: show, dock }}>{children}</TuneIn.Provider>
+  );
 }

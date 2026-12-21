@@ -44,7 +44,7 @@ export function share(set: string, title: string) {
     openGraph: { title, images },
     twitter: {
       card: "summary_large_image" as const,
-      creator: "@tonyplasencia3",
+      creator: "@tonyplasencia",
       title,
       images,
     },

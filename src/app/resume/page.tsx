@@ -25,7 +25,7 @@ const jobs = [
   [
     "Jan 2020 – Jun 2021",
     "Business development · Partnerships",
-    "I led the business development team and opened conversations with Nationwide and American Family Insurance. Thumbtack later acquired Setter.",
+    "I opened conversations with Nationwide and American Family Insurance about preventive home maintenance.",
   ],
   [
     "2021 – 2024",
@@ -35,7 +35,7 @@ const jobs = [
   [
     "2024 – 2025",
     "Co-founder · GTM & product",
-    "I led go-to-market and partnerships. We went from selling developers an API to letting someone describe a trade and ask an agent to carry it out.",
+    "I led partnerships as we moved from selling an API to developers at Underdog to putting its capabilities directly in traders’ hands at Griffain.",
   ],
   [
     "Oct 2025 – Present",
@@ -49,8 +49,8 @@ export default function Work() {
       <District path="/resume" />
       <div className="wrap page worklog">
         <p className="intro">
-          I built sales playbooks at Uber, co-founded Underdog Protocol and
-          Griffain, and now lead GTM at MoonPay Labs.
+          I’m Head of GTM at MoonPay Labs. I joined with my Griffain co-founder
+          after we built Underdog Protocol and Griffain together.
         </p>
         <div className="career">
           <div>
@@ -78,6 +78,9 @@ export default function Work() {
                         {c.year} ↗
                       </ReadingLink>
                     </div>
+                    {"outcome" in c && (
+                      <div className="career-outcome">{c.outcome}</div>
+                    )}
                     <p>
                       {i === 5
                         ? "I’m giving agents access to the operating system for value movement."
@@ -121,7 +124,7 @@ export default function Work() {
                     </details>
                     {i === 5 && (
                       <ReadingLink className="text-link" href="/blog/agency">
-                        Who gets to act when an agent can spend? →
+                        When should an agent ask first? →
                       </ReadingLink>
                     )}
                     {i === 4 && (

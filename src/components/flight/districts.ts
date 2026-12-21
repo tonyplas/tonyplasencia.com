@@ -33,7 +33,7 @@ const sites: Record<string, Point> = {
 export const roofs = places.map((p) => sites[p.id]);
 export const angle = 0.48,
   pitch = 0.576,
-  atlasWidth = 144;
+  atlasWidth = 168;
 export function townShot(
   withDrone = true,
 ): Shot & { flight: NonNullable<Shot["flight"]> } {

@@ -2,6 +2,7 @@ import { atStart, type pilot, visitKey, resumeKey } from "./pilot";
 import { clamp, smooth, last } from "./route";
 import { places, bearing } from "./places";
 import { daylight, type Aircraft } from "./daylight";
+import { hillClearance, observatory } from "./hills";
 import { angle, roofs } from "./districts";
 
 export const returnView = "oakland-return-mode";
@@ -141,6 +142,17 @@ export function explorer(
     }
     queue();
   }
+  function flyOverHills(u: number) {
+    const approach = smooth(u / 0.43);
+    a.x = -7 + (observatory[0] + 8.8) * approach;
+    a.z = 8 + (observatory[1] - 5) * approach;
+    a.y = 10.6 + 9.5 * approach + 12 * Math.sin(Math.PI * approach);
+    a.travel = approach;
+    a.chapter = approach;
+    a.yaw = angle - Math.sin(Math.PI * approach) * 0.58;
+    a.orbit = -0.27 * smooth(u);
+    a.zoom = 1 - 0.22 * approach;
+  }
   function reset(origin = false) {
     cancel();
     clear();
@@ -159,6 +171,7 @@ export function explorer(
       travel: 0,
       chapter: 0,
     });
+    if (origin && state.reduced) flyOverHills(1);
     readingTime = 0;
     stamp = performance.now();
     rail.style.setProperty("--read", "0");
@@ -288,8 +301,8 @@ export function explorer(
     a.vz += ((down * c - right * s) * speed - a.vz) * ease;
     if (Math.hypot(a.vx, a.vz) > 1)
       a.yaw += bearing(Math.atan2(-a.vx, -a.vz) - a.yaw) * ease;
-    a.x = clamp(a.x + a.vx * dt, -41, 36);
-    a.z = clamp(a.z + a.vz * dt, -42, 34);
+    a.x = clamp(a.x + a.vx * dt, -41, 55);
+    a.z = clamp(a.z + a.vz * dt, -54, 34);
     a.travel = clamp(a.travel + dt * 0.91);
     let closest = -1,
       best = 4.7,
@@ -317,8 +330,10 @@ export function explorer(
       } else arrive(closest);
     }
     a.chapter += (Number(!!places[closest]?.stop) - a.chapter) * ease;
-    const height = Math.max(high + 2.55, 7.8 + altitude);
+    const ridge = hillClearance(a.x, a.z);
+    const height = Math.max(high + 2.55, ridge + 2.55, 7.8 + altitude);
     a.y += (height - a.y) * (1 - Math.exp(-dt * (height > a.y ? 9 : 3.2)));
+    a.y = Math.max(a.y, ridge + 1.1);
   }
   function tick(now: number) {
     frame = 0;
@@ -351,8 +366,7 @@ export function explorer(
       readingTime += elapsed;
       const u = clamp(readingTime / 8);
       rail.style.setProperty("--read", String(u));
-      a.orbit = 0.12 * smooth(u);
-      a.zoom = 1 + 0.1 * smooth(u);
+      flyOverHills(u);
       if (u === 1) go(0, false, true);
     } else if (state.auto && state.near >= 0) {
       // A longer chapter gets a few more beats before departure.

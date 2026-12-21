@@ -9,19 +9,21 @@ export const chapters = [
   },
   {
     company: "Ritual.co",
+    outcome: "Founders later joined Shopify",
     year: "2018",
     scene: "cafe",
     title: "More people through the door.",
     story:
-      "I helped San Francisco restaurants grow their in-store traffic and helped launch Ritual in Oakland and San Jose.",
+      "I helped launch Ritual in Oakland and San Jose and brought more customers into San Francisco restaurants.",
   },
   {
     company: "Setter",
+    outcome: "Acquired by Thumbtack",
     year: "2020",
     scene: "house",
     title: "The future of homeownership.",
     story:
-      "I helped homeowners manage repairs and explored a different model for homeownership. Could insurers help prevent damage before anyone had to file a claim?",
+      "I led business development at Setter. We helped homeowners manage repairs and explored how insurers could help prevent damage before a claim.",
   },
   {
     company: "Underdog Protocol",
@@ -33,11 +35,12 @@ export const chapters = [
   },
   {
     company: "Griffain",
+    outcome: "MoonPay acqui-hired our team",
     year: "2024",
     scene: "terminal",
     title: "Trading in plain English.",
     story:
-      "At Underdog, developers used our API. I co-founded Griffain so anyone could ask an agent to execute a trade on Solana in plain English.",
+      "I co-founded Griffain and led go-to-market. We made it possible to trade on Solana by telling an AI agent what to do in plain English.",
   },
   {
     company: "MoonPay Labs",

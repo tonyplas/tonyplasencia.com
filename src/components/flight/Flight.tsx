@@ -190,6 +190,10 @@ function Session({
     </button>
   );
   const chapter = route[stop];
+  const career = chapters[stop - 1];
+  const outcome = career && "outcome" in career && (
+    <div className="career-outcome">{career.outcome}</div>
+  );
   const scene = manual && site && !site.stop ? "roof" + near : String(stop);
   const fallback =
     site?.kind === "Gym"
@@ -687,13 +691,13 @@ function Session({
                     ×
                   </button>
                   <div className={styles.storyDate}>
-                    Oakland, CA <span>/</span> Home
+                    Oakland Hills <span>/</span> Chabot
                   </div>
-                  <h2>Born and raised here.</h2>
+                  <h2>Born and raised in Oakland.</h2>
                   <p>
                     I went to De La Salle, then studied political science at SF
-                    State. The question I took with me was simple. Who gets to
-                    decide?
+                    State. I’m still asking the same question I asked in class.
+                    Who gets to decide?
                   </p>
                   <div className={styles.storyActions}>
                     <button
@@ -735,6 +739,7 @@ function Session({
                           ]}
                   </div>
                   <h2>{site.title}</h2>
+                  {outcome}
                   <p>{site.blurb}</p>
                   <div className={styles.storyActions}>
                     {stop === last ? (
@@ -1040,6 +1045,7 @@ function Session({
                         : signs[stop - 1].district}
                     </div>
                     <h2>{chapter.title}</h2>
+                    {outcome}
                     <p>{chapter.text}</p>
                     {afterWork}
                     {(stop === 4 || stop === 5) && (

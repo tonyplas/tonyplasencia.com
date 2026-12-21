@@ -43,7 +43,7 @@ export async function generateMetadata({
       card: cover ? "summary_large_image" : "summary",
       title: post.title,
       description: post.excerpt,
-      creator: "@tonyplasencia3",
+      creator: "@tonyplasencia",
       images,
     },
   };

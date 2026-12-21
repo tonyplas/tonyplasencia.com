@@ -724,3 +724,24 @@
     font-size: 25px;
   }
 }
+
+.career-outcome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--accent);
+  font: 550 clamp(11.5px, 1vw, 13px)/1.45 var(--mono);
+}
+.career-outcome::before {
+  content: "";
+  width: 14px;
+  height: 6px;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px);
+  opacity: 0.69;
+}
+.chapterRow:has(.career-outcome) .rowname {
+  margin-bottom: 5px;
+}

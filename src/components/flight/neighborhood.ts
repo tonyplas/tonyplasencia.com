@@ -1,5 +1,6 @@
 import { Blocks, type Point } from "./blocks";
 import { gym } from "./gym";
+import { hills } from "./hills";
 import { port } from "./port";
 
 // The real tour uses the geographic map. Here the six chapters are
@@ -470,5 +471,6 @@ export function neighborhood(m = new Blocks()) {
   }
   m.motion = 0;
   port(m);
+  hills(m);
   return new Float32Array(m.data);
 }

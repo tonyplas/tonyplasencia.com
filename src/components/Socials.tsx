@@ -11,8 +11,8 @@ export const contacts = [
   },
   {
     label: "X",
-    handle: "@tonyplasencia3",
-    href: "https://x.com/tonyplasencia3",
+    handle: "@tonyplasencia",
+    href: "https://x.com/tonyplasencia",
   },
   {
     label: "LinkedIn",

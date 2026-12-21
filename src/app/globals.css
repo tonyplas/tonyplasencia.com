@@ -1445,3 +1445,57 @@ body:has(#flight) {
     font-size: 11px;
   }
 }
+
+.radio-mix {
+  background: linear-gradient(100deg, #132d27, #0a1b1b);
+  border-bottom: 1px solid var(--surface-border);
+}
+.radio-mix button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+  color: var(--foreground);
+}
+.radio-mix button[aria-pressed="true"] strong,
+.radio-mix a,
+.radio-mix button:hover strong {
+  color: var(--accent);
+}
+.radio-mix small {
+  display: block;
+  color: #afc6c1;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.radio-mix .mix-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #042116;
+  font: bold 13px var(--mono);
+}
+.radio-mix .mix-duration {
+  margin-left: auto;
+  font: 12px var(--mono);
+  white-space: nowrap;
+  color: var(--accent);
+}
+.radio-mix a {
+  font-size: 13px;
+  display: inline-block;
+  margin: 0 16px 14px;
+}
+
+@media (max-width: 455px), (min-width: 761px) and (max-width: 1290px) {
+  .flight-tune[data-long="true"] .tune-artist {
+    display: none;
+  }
+}

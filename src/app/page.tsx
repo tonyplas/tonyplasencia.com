@@ -10,7 +10,7 @@ const images = [
     url: "/town/preview.jpg",
     width: 1200,
     height: 630,
-    alt: "Tony Plasencia’s miniature Oakland, from the Bay Bridge to the Fox Theater",
+    alt: "Tony Plasencia’s miniature Oakland, from the Bay Bridge to the Oakland Hills",
   },
 ];
 export const metadata = {
@@ -21,7 +21,7 @@ export const metadata = {
     description,
     images,
     card: "summary_large_image",
-    creator: "@tonyplasencia3",
+    creator: "@tonyplasencia",
   },
 };
 export default function Home() {

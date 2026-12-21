@@ -65,10 +65,10 @@ export default function About() {
               decisions and how much say the rest of us have.
             </p>
             <p>
-              These days I’m Head of GTM at MoonPay Labs. Before that, I
-              co-founded Underdog Protocol and Griffain. I still think about who
-              gets to act, especially when software can spend someone else’s
-              money.
+              I went from onboarding drivers at Uber to helping launch Ritual in
+              Oakland and leading business development at Setter. I co-founded
+              Underdog Protocol and Griffain. My co-founder and I joined
+              MoonPay, where I’m now Head of GTM at MoonPay Labs.
             </p>
             <ReadingLink href="/blog/agency" className="text-link">
               How that question followed me into AI →

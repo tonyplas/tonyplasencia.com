@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Tony Plasencia",
     description,
-    creator: "@tonyplasencia3",
+    creator: "@tonyplasencia",
   },
 };
 
