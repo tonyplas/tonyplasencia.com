@@ -22,11 +22,12 @@ export default function Parts({ compact = false }: { compact?: boolean }) {
   const clean = a <= b ? "A" : "B",
     paid = a <= b - fee ? "A" : "B";
   return (
-    <div className="parts">
-      <div className="micro">Friday · Parts desk · Simulation</div>
-      <h3>Which supplier gets the order?</h3>
+    <div className="parts" data-compact={compact}>
+      <div className="micro">The Dad Test · Friday · Simulation</div>
+      <h3>Who gets Dad’s order?</h3>
       <p>
-        Both promise the same part by 4 p.m. Pick a quote to open the books.
+        Same part, same 4 p.m. delivery. Pick a supplier, then see who the agent
+        picks.
       </p>
       <div className="bids">
         {["A", "B"].map((id, i) => (
@@ -41,12 +42,50 @@ export default function Parts({ compact = false }: { compact?: boolean }) {
       </div>
       {pick && (
         <>
-          <p>
-            You chose {pick}. Supplier B pays the platform <b>${fee}</b> for an
-            order. The shop still pays $195 if B wins.
-          </p>
-          <label>
-            Change B’s commission
+          <div
+            className="decision-slip"
+            data-conflict={paid !== clean}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div className="decision-head">
+              <span>Friday / Parts order</span>
+              <span>Simulation</span>
+            </div>
+            <div>
+              <span>Your pick</span>
+              <b>
+                {pick} · ${pick === "A" ? 180 : 195}
+              </b>
+            </div>
+            <div>
+              <span>Best for the shop</span>
+              <b>
+                {clean} · ${clean === "A" ? 180 : 195}
+              </b>
+            </div>
+            <div>
+              <span>Agent’s pick</span>
+              <b>
+                {paid} · ${paid === "A" ? 180 : 195}
+              </b>
+            </div>
+            <div className="decision-fee">
+              <span>Extra cost to Dad</span>
+              <b>${paid === clean ? 0 : 15}</b>
+            </div>
+            <p>
+              {paid !== clean
+                ? "Same part. Same delivery. The agent just spent $15 more of Dad’s money because B pays its platform. Who’s it working for?"
+                : late
+                  ? "Even without the fee, B wins. A late delivery could cost Dad more than the $15 difference."
+                  : "A wins on price. B offers the platform a commission if the agent sends it the order."}
+            </p>
+          </div>
+          <label className="fee-slider">
+            <span>
+              B’s commission <b>${fee}</b>
+            </span>
             <input
               aria-label="Supplier B commission"
               type="range"
@@ -57,6 +96,15 @@ export default function Parts({ compact = false }: { compact?: boolean }) {
               onChange={(e) => change(+e.target.value)}
             />
           </label>
+          <button
+            className="fee-flip"
+            onClick={() => change(fee > 15 || (late && fee > 0) ? 0 : 16)}
+          >
+            {fee > 15 || (late && fee > 0)
+              ? "Remove the commission"
+              : "Raise the commission to $16"}{" "}
+            →
+          </button>
           <label className="toggleLate">
             <input
               type="checkbox"
@@ -71,28 +119,11 @@ export default function Parts({ compact = false }: { compact?: boolean }) {
               delay, add $18 to A’s expected cost.
             </p>
           )}
-          <div className="outcomes" aria-live="polite">
-            <span>
-              Shop’s choice <b>{clean}</b>
-            </span>
-            <span>
-              Fee-influenced choice <b>{paid}</b>
-            </span>
-            <p>
-              {paid !== clean
-                ? "The commission changed the pick. The shop pays $15 more for the same expected service."
-                : late
-                  ? "B wins even with zero commission. An on-time delivery is worth the extra $15 in this example."
-                  : "The shop saves $15 with A. Raise the commission above $15 and see which recommendation moves."}
-            </p>
-          </div>
-          {!compact && (
-            <p className="fine">
-              The shop compares expected costs. The second ranking subtracts the
-              platform’s fee from B’s score. A wins ties. All figures are
-              illustrative.
-            </p>
-          )}
+          <p className="fine">
+            B offers the platform ${fee} per order. The agent subtracts that fee
+            from B’s score. Dad pays the quoted price. A wins ties. All numbers
+            are simulated.
+          </p>
           <button
             onClick={() => {
               choose("");

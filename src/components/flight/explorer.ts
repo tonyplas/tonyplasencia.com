@@ -15,6 +15,10 @@ export function surprise(visited: number[], avoid: number) {
   return options[Math.floor(Math.random() * options.length)];
 }
 
+export type FlightControls = NonNullable<ReturnType<typeof pilot>> & {
+  intercept?: (on: boolean) => void;
+};
+
 export function explorer(
   canvas: HTMLCanvasElement,
   rail: HTMLElement,
@@ -23,7 +27,7 @@ export function explorer(
   ready: () => void,
   flat: boolean,
   fail: () => void,
-): NonNullable<ReturnType<typeof pilot>> {
+): FlightControls {
   const host = canvas.parentElement!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const state = {
@@ -86,8 +90,21 @@ export function explorer(
   // Keep story playback on the free-flight clock: map, tab visibility,
   // reduced motion, and the pause button all suspend it in the same place.
   let readingTime = 0;
+  let interceptTime = -1;
+  let wasPaused = false;
   function display() {
-    if (active) view.draw(a, state.near, state.visited, state.reduced);
+    if (active)
+      view.draw(a, state.near, state.visited, state.reduced, interceptTime);
+  }
+  function intercept(on: boolean) {
+    clear();
+    if (on) wasPaused = state.paused;
+    state.paused = on ? false : wasPaused;
+    interceptTime = on ? (state.reduced ? 4 : 0) : -1;
+    stamp = performance.now();
+    publish();
+    display();
+    queue();
   }
   function queue() {
     if (
@@ -115,6 +132,7 @@ export function explorer(
   function control() {
     if (!state.flying || trip || state.paused || state.map || state.auto) {
       state.auto = false;
+      state.origin = false;
       cancel();
       state.flying = true;
       state.paused = false;
@@ -123,7 +141,7 @@ export function explorer(
     }
     queue();
   }
-  function reset() {
+  function reset(origin = false) {
     cancel();
     clear();
     muted = -1;
@@ -141,8 +159,12 @@ export function explorer(
       travel: 0,
       chapter: 0,
     });
+    readingTime = 0;
+    stamp = performance.now();
+    rail.style.setProperty("--read", "0");
     Object.assign(state, {
-      auto: false,
+      origin,
+      auto: origin && !state.reduced,
       stop: 0,
       near: -1,
       map: false,
@@ -170,6 +192,7 @@ export function explorer(
     queue();
   }
   function closeCard() {
+    state.origin = false;
     if (state.auto && state.paused) {
       state.paused = false;
       queue();
@@ -199,6 +222,7 @@ export function explorer(
       paused: false,
       map: false,
       headingTo: i,
+      origin: false,
       auto: follow && !!places[i].stop && !state.reduced,
       flying: true,
       near: -1,
@@ -316,12 +340,25 @@ export function explorer(
     }
     stamp = now;
     a.time += dt;
+    if (interceptTime >= 0) {
+      interceptTime += elapsed;
+      display();
+      queue();
+      return;
+    }
     if (trip) approach(elapsed);
-    else if (state.auto && state.near >= 0) {
+    else if (state.origin && state.auto) {
+      readingTime += elapsed;
+      const u = clamp(readingTime / 8);
+      rail.style.setProperty("--read", String(u));
+      a.orbit = 0.12 * smooth(u);
+      a.zoom = 1 + 0.1 * smooth(u);
+      if (u === 1) go(0, false, true);
+    } else if (state.auto && state.near >= 0) {
       // A longer chapter gets a few more beats before departure.
       const seconds = Math.max(
         7,
-        2.4 + places[state.near].blurb.split(/\s+/).length / 3,
+        1.9 + places[state.near].blurb.split(/\s+/).length / 3.4,
       );
       readingTime += elapsed;
       const u = clamp(readingTime / seconds);
@@ -391,7 +428,8 @@ export function explorer(
         togglePause();
       }
       if (k === "Escape") {
-        if (state.near >= 0) closeCard();
+        if (state.origin) reset();
+        else if (state.near >= 0) closeCard();
         else if (trip) control();
         else document.getElementById("terminal")?.click();
       }
@@ -484,7 +522,10 @@ export function explorer(
     "change",
     () => {
       state.reduced = motion.matches;
-      if (state.reduced) state.auto = false;
+      if (state.reduced) {
+        state.auto = false;
+        if (interceptTime >= 0) interceptTime = 4;
+      }
       clear();
       if (state.reduced && trip) approach(4);
       state.paused = false;
@@ -524,14 +565,20 @@ export function explorer(
   queue();
   return {
     fly: (n, follow = false, instant = false) =>
-      n ? go(n - 1, instant, follow) : reset(),
+      n ? go(n - 1, instant, follow) : reset(follow),
     go,
+    intercept,
     setMap,
     closeCard,
     togglePause,
     takeControl: control,
     assist() {
-      if (state.reduced || !state.stop || state.stop === last) return;
+      if (
+        state.reduced ||
+        (!state.origin && !state.stop) ||
+        state.stop === last
+      )
+        return;
       if (state.auto) {
         togglePause();
         return;

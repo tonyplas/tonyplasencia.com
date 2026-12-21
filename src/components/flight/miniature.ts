@@ -181,6 +181,8 @@ export type Shot = {
   flight?: {
     position: [number, number, number, number];
     bank: [number, number];
+    droneVertices: number;
+    watchers: [number, number, number, number][];
   };
 };
 export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
@@ -344,6 +346,15 @@ export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
         gl.uniform2f(forward, Math.sin(yaw), Math.cos(yaw));
         gl.clearColor(1, 0.94, 0.84, 1);
         draw();
+        // Redraw only the drone geometry. Each aircraft shares the town's
+        // depth buffer and casts its own silhouette over the miniature.
+        if (shot.flight?.watchers.length) {
+          gl.uniform2f(bank, 0.32, -0.14);
+          for (const watcher of shot.flight.watchers) {
+            gl.uniform4fv(flyer, watcher);
+            gl.drawArrays(gl.TRIANGLES, 0, shot.flight.droneVertices);
+          }
+        }
         return;
       }
       if (stop !== index) {

@@ -216,7 +216,9 @@ export function useFlightRadio(enabled: boolean, open: () => void) {
             d={playing ? "M3 2h3v12H3zm7 0h3v12h-3z" : "M3 1.4 14 8 3 14.6Z"}
           />
         </svg>
-        ISIS
+        <span>
+          Isis<span className="tune-artist"> · Hot Natured</span>
+        </span>
       </button>
     ) : null;
   return { host, playing, button, stop, available: loaded && !unavailable };

@@ -119,6 +119,11 @@ export default function Work() {
                         </ReadingLink>
                       )}
                     </details>
+                    {i === 5 && (
+                      <ReadingLink className="text-link" href="/blog/agency">
+                        Who gets to act when an agent can spend? →
+                      </ReadingLink>
+                    )}
                     {i === 4 && (
                       <ReadingLink
                         className="pivotMobile"
@@ -131,6 +136,10 @@ export default function Work() {
                 );
               })
               .reverse()}
+            <div className="school">
+              <small>Born and raised in Oakland</small>
+              <p>De La Salle High School</p>
+            </div>
             <div className="school">
               <small>San Francisco State University</small>
               <p>BA in Political Science · Three-year rugby starter</p>

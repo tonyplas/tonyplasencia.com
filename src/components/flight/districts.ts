@@ -72,6 +72,7 @@ export function townShot(
     }
     b.motion = 0;
   }
+  const droneVertices = b.data.length / 9;
   // A little launchpad on the museum block.
   b.box(25.7, 7.46, -1.75, 5.65, 0.41, 5.85, ink);
   b.tube([25.7, 7.86, -1.75], [25.7, 10.59, -1.75], 0.64, white, 0.61, 12);
@@ -87,6 +88,11 @@ export function townShot(
     pitch,
     offset: 0,
     signs: [],
-    flight: { position: [0, 0, 0, 0], bank: [0, 0] },
+    flight: {
+      position: [0, 0, 0, 0],
+      bank: [0, 0],
+      droneVertices,
+      watchers: [],
+    },
   };
 }

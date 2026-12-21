@@ -1,6 +1,11 @@
 "use client";
 import { useRadio } from "@/components/MusicDock";
-import { explorer, returnView, surprise } from "./explorer";
+import {
+  explorer,
+  returnView,
+  surprise,
+  type FlightControls,
+} from "./explorer";
 import Ambient from "./Ambient";
 import Terminal from "@/components/Terminal";
 import CityScene from "@/components/CityScene";
@@ -20,6 +25,7 @@ import { artFor } from "@/lib/districts";
 import { Still } from "@/components/Miniature";
 import { pilot, atStart, resumeKey } from "./pilot";
 import styles from "./Flight.module.css";
+import signal from "./Signal.module.css";
 
 function Play({ pause = false }: { pause?: boolean }) {
   return (
@@ -50,9 +56,12 @@ function Arrow({ back = false }: { back?: boolean }) {
     </svg>
   );
 }
+const cityHall = places.findIndex(
+  (p) => p.id === "who-gets-to-search-yesterday",
+);
 type Mode = "explore" | "bridge" | "panopticon";
 function entry(hash: string): Mode {
-  if (hash === "#panopticon") return "panopticon";
+  if (hash === "#panopticon" || hash === "#city-hall") return "panopticon";
   if (hash === "#bridge") return "bridge";
   if (hash === "#flight" || hash.startsWith("#visit-")) {
     try {
@@ -111,12 +120,13 @@ function Session({
     command((api) => api.setMap(true));
   }
   const shell = useRef<HTMLDialogElement>(null);
+  const receiver = useRef<HTMLDialogElement>(null);
   const resumeFlight = useRef(false);
   const [loaded, ready] = useState(false);
   const air = useRef<HTMLCanvasElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   const rail = useRef<HTMLDivElement>(null);
-  const controls = useRef<ReturnType<typeof pilot>>(undefined);
+  const controls = useRef<FlightControls | undefined>(undefined);
   const pending = useRef<
     ((api: NonNullable<ReturnType<typeof pilot>>) => void) | null
   >(null);
@@ -126,6 +136,8 @@ function Session({
   }
   const [state, update] = useState({
     ...atStart,
+    // Show City Hall and its essay immediately while the night map streams in.
+    near: hash === "#city-hall" ? cityHall : -1,
     manual: mode !== "bridge",
     miniature: daytime,
   });
@@ -139,7 +151,7 @@ function Session({
   const activeMode = daytime ? "explore" : manual ? "panopticon" : "bridge";
   const begin = (next: Mode | "story") => {
     if (daytime && next === "story") {
-      command((api) => api.fly(1, true));
+      command((api) => api.fly(0, true));
       return;
     }
     if (daytime && next === "explore") {
@@ -153,6 +165,10 @@ function Session({
     if (i !== near) controls.current?.go(i, true);
     controls.current?.remember();
     try {
+      if (!controls.current) {
+        sessionStorage.setItem(resumeKey, String(i));
+        history.replaceState(history.state, "", "#flight");
+      }
       sessionStorage.setItem(returnView, activeMode);
     } catch {}
     read(places[i].href + "#from-city");
@@ -194,18 +210,19 @@ function Session({
     if (!strip || !canvas) return;
     clearDeparture();
     let active = true;
-    function attach(api: ReturnType<typeof pilot>) {
+    function attach(api: FlightControls | undefined) {
       if (!api || !active) return;
       controls.current = api;
       if (!daytime) {
         api.switchScene(mode === "panopticon");
+        if (hash === "#city-hall") api.go(cityHall, true);
         if (
           hash === "#bridge" &&
           matchMedia("(prefers-reduced-motion: reduce)").matches
         )
           api.fly(1, false, true);
       }
-      if (hash === "#story") api.fly(1, true);
+      if (hash === "#story") api.fly(0, true);
       else if (hash.startsWith("#visit-") || hash === "#flight") {
         let saved = -1;
         try {
@@ -300,7 +317,7 @@ function Session({
         data-day={daytime}
         data-mode={activeMode}
         data-touring={daytime && auto}
-        data-chapter={daytime && !!site?.stop}
+        data-chapter={daytime && (!!site?.stop || state.origin)}
         data-moving={state.flying}
         data-focus={!!site}
         data-flat={flat}
@@ -407,7 +424,7 @@ function Session({
         {daytime && (
           <div
             className={styles.beacons}
-            hidden={map || headingTo >= 0 || !!site?.stop}
+            hidden={map || headingTo >= 0 || !!site?.stop || state.origin}
             aria-label="Rooftops"
           >
             {places.map((p, i) => (
@@ -422,12 +439,20 @@ function Session({
                 className={styles.beacon}
                 style={ink(p.kind)}
                 onClick={() => command((api) => api.go(i))}
-                aria-label={"Fly to " + (listings[p.id]?.title ?? p.title)}
+                aria-label={
+                  "Fly to " +
+                  (listings[p.id]?.title ?? p.title) +
+                  (p.id === "dads-shop" ? " · Dad Test" : "")
+                }
               >
                 <i />
                 <b>
                   <Emblem slug={p.id} />
-                  {p.kind === "Gym" ? "Jiu-jitsu" : p.short}
+                  {p.id === "dads-shop"
+                    ? "Dad Test"
+                    : p.kind === "Gym"
+                      ? "Jiu-jitsu"
+                      : p.short}
                   <svg
                     width="10"
                     height="10"
@@ -444,6 +469,47 @@ function Session({
             ))}
           </div>
         )}
+        {daytime && (
+          <dialog
+            className={signal.receiver}
+            ref={receiver}
+            aria-labelledby="transmission"
+            onClose={() => controls.current?.intercept?.(false)}
+          >
+            <div className={signal.raster} aria-hidden="true">
+              {Array.from({ length: 7 }, (_, i) => (
+                <span key={i} className={signal.target} data-contact>
+                  {i === 0 ? "YOU" : "0" + i}
+                </span>
+              ))}
+            </div>
+            <div className={signal.feed}>
+              <span>Oakland / Panopticon</span>
+              <button
+                aria-label="Close transmission"
+                onClick={() => receiver.current?.close()}
+              >
+                ×
+              </button>
+            </div>
+            <div className={signal.caption}>
+              <small>Signal intercepted</small>
+              <h2 id="transmission">
+                You’ve been watching the city.
+                <br />
+                Who’s been watching you?
+              </h2>
+              <div>
+                <button onClick={() => navigate("#city-hall")}>
+                  Night flight to City Hall <Arrow />
+                </button>
+                <button onClick={() => receiver.current?.close()}>
+                  Back to flight
+                </button>
+              </div>
+            </div>
+          </dialog>
+        )}
         <div className={styles.top}>
           {map ? (
             <div className={styles.callsign}>
@@ -453,9 +519,44 @@ function Session({
                 {visited.length} / {places.length}
               </span>
             </div>
+          ) : daytime &&
+            visited.length >= 3 &&
+            !auto &&
+            headingTo < 0 &&
+            !state.origin ? (
+            <button
+              className={signal.incoming}
+              aria-label="Receive signal"
+              aria-haspopup="dialog"
+              onClick={() => {
+                receiver.current?.showModal();
+                controls.current?.intercept?.(true);
+              }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 10h3l2-6 4 13 2-10 2 3h3" />
+              </svg>
+              <span>Signal</span>
+            </button>
           ) : daytime ? (
             <div className={styles.location}>
               <i /> Oakland, CA
+              {!state.flying &&
+                !reduced &&
+                !site &&
+                !state.origin &&
+                headingTo < 0 && (
+                  <span className={styles.swipe}>Drag to fly</span>
+                )}
             </div>
           ) : (
             <button onClick={() => begin("explore")}>← Oakland</button>
@@ -522,7 +623,7 @@ function Session({
             </button>
             {!reduced &&
               !map &&
-              !(daytime && auto && site) &&
+              !(daytime && auto && (site || state.origin)) &&
               (available || !daytime) &&
               (available
                 ? manual || opening || !auto || stop === last
@@ -538,7 +639,7 @@ function Session({
               )}
             <button
               className={styles.skip}
-              hidden={map}
+              data-in-map={map}
               id="terminal"
               aria-label="Terminal"
               aria-haspopup="dialog"
@@ -576,7 +677,45 @@ function Session({
               aria-live="polite"
               className={daytime ? styles.pilotCopy : undefined}
             >
-              {daytime && site?.stop ? (
+              {daytime && state.origin ? (
+                <article className={styles.storyCard} key="oakland">
+                  <button
+                    className={styles.dismiss}
+                    aria-label="Dismiss story"
+                    onClick={() => begin("explore")}
+                  >
+                    ×
+                  </button>
+                  <div className={styles.storyDate}>
+                    Oakland, CA <span>/</span> Home
+                  </div>
+                  <h2>Born and raised here.</h2>
+                  <p>
+                    I went to De La Salle, then studied political science at SF
+                    State. The question I took with me was simple. Who gets to
+                    decide?
+                  </p>
+                  <div className={styles.storyActions}>
+                    <button
+                      className={styles.nextChapter}
+                      onClick={() =>
+                        command((api) => api.fly(1, auto && !paused))
+                      }
+                    >
+                      Next · Uber <Arrow />
+                    </button>
+                    {!reduced && (
+                      <button
+                        aria-label={paused ? "Resume story" : "Pause story"}
+                        onClick={() => command((api) => api.assist())}
+                      >
+                        <Play pause={auto && !paused} />
+                        {paused ? "Resume" : "Pause"}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ) : daytime && site?.stop ? (
                 <article className={styles.storyCard} key={site.id}>
                   <button
                     className={styles.dismiss}
@@ -632,6 +771,14 @@ function Session({
                     )}
                     {stop === last && <Link href="/links">Contact ↗</Link>}
                   </div>
+                  {stop === last && (
+                    <ReadingLink
+                      href="/blog/agency#from-story-6"
+                      className={styles.founderNote}
+                    >
+                      When should an agent ask first? ↗
+                    </ReadingLink>
+                  )}
                   {afterWork}
                   {(stop === 4 || stop === 5) && (
                     <ReadingLink
@@ -651,14 +798,14 @@ function Session({
                   className={styles.arrival}
                 >
                   <div className={styles.kind}>
-                    {site.kind}{" "}
+                    {site.kind === "Gym" ? "Jiu-jitsu" : site.kind}{" "}
                     {site.stop ? " / " + chapters[site.stop - 1].year : ""}{" "}
                     <span>· {landmarks[near]}</span>
                   </div>
                   <button
                     aria-label="Dismiss discovery"
                     className={styles.dismiss}
-                    onClick={() => controls.current?.closeCard()}
+                    onClick={() => command((api) => api.closeCard())}
                   >
                     ×
                   </button>
@@ -668,7 +815,13 @@ function Session({
                     </span>
                   )}
                   <h2>{listings[site.id]?.title ?? site.title}</h2>
-                  <p>{listings[site.id]?.blurb ?? site.blurb}</p>
+                  <p>
+                    {site.id === "who-gets-to-search-yesterday" && !daytime
+                      ? "I gave you control of the drone over Oakland. If it recorded your street, who should be able to search the footage ten years from now?"
+                      : site.id === "dads-shop"
+                        ? "My dad’s under a car. Two suppliers have the part he needs. Who should his agent buy from?"
+                        : (listings[site.id]?.blurb ?? site.blurb)}
+                  </p>
                   {site.stop ? (
                     <button
                       className={styles.enter}
@@ -685,11 +838,13 @@ function Session({
                       }}
                       href={site.href + "#from-city"}
                     >
-                      {site.kind === "Gym"
-                        ? "Enter gym"
-                        : site.kind === "Essay"
-                          ? "Read essay"
-                          : "Try project"}{" "}
+                      {site.id === "dads-shop"
+                        ? "Take the Dad Test"
+                        : site.kind === "Gym"
+                          ? "Enter gym"
+                          : site.kind === "Essay"
+                            ? "Read essay"
+                            : "Try project"}{" "}
                       ↗
                     </Link>
                   )}
@@ -713,7 +868,12 @@ function Session({
                           <h2>
                             <span>Tony</span> Plasencia
                           </h2>
-                          <p>Head of GTM at MoonPay Labs</p>
+                          <p className={styles.thesis}>
+                            Who gets to act when software can spend your money?
+                          </p>
+                          <div className={styles.role}>
+                            Head of GTM at MoonPay Labs
+                          </div>
                           <div className={styles.founder}>
                             Co-founder of Underdog Protocol and Griffain
                           </div>
@@ -731,7 +891,7 @@ function Session({
                           onClick={() => begin("story")}
                         >
                           {reduced ? <Arrow /> : <Play />}
-                          {reduced ? "My story" : "Play my story"}
+                          {reduced ? "My story" : "My story · 60 sec"}
                         </button>
                         <button className={styles.shuffle} onClick={surpriseMe}>
                           <svg
@@ -1027,7 +1187,9 @@ function Session({
                 key={title}
                 className={styles.station}
                 data-past={i <= stop}
-                data-reading={daytime && auto && i === stop && near >= 0}
+                data-reading={
+                  daytime && auto && i === stop && (near >= 0 || state.origin)
+                }
                 onClick={() => jump(i)}
                 aria-current={i === stop ? "step" : undefined}
                 title={title}

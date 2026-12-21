@@ -3,11 +3,12 @@ export const projects = [
     slug: "dads-shop",
     name: "Dad’s Shop",
     status: "Concept",
-    summary: "Can my dad book the next repair while he’s under a car?",
-    idea: "I want my dad to be able to book the next job while he’s under a car. Try a Saturday booking or pick a supplier for a Friday repair.",
+    summary:
+      "The Dad Test · Two suppliers, one part. Whose interests does the agent serve?",
+    idea: "My dad’s a mechanic. When he’s under a car, I’d love an agent to book his next job. Before I let it spend his money, it has to pass the Dad Test.",
     note: "the-last-ad-on-the-internet",
     lesson:
-      "My dad works on the road and at the shop. An open hour only works if he can get there with the right tools.",
+      "My dad works at the shop and on the road. A free hour means nothing if he can’t get there. A cheap part means nothing if it arrives after the customer leaves.",
   },
   {
     slug: "vela",

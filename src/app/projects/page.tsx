@@ -23,7 +23,7 @@ export default function Lab() {
           <ProjectCard project={projects[0]} />
           <div>
             <div className="micro">Featured experiment · Oakland</div>
-            <h2>What happens after a missed call?</h2>
+            <h2>Would I let an agent spend my dad’s money?</h2>
             <p>
               Fit a repair around a mobile job, then see whether a supplier’s
               commission can change which part an agent orders.
@@ -33,7 +33,7 @@ export default function Lab() {
                 Book a repair →
               </ReadingLink>
               <ReadingLink href="/projects/dads-shop#parts">
-                Pick a supplier →
+                Take the Dad Test →
               </ReadingLink>
             </div>
           </div>

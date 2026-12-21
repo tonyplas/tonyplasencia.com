@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ReadingLink } from "@/components/Reading";
 import District from "@/components/District";
 import CityBack from "@/components/flight/CityBack";
 import { share } from "@/lib/districts";
@@ -21,8 +22,8 @@ const notes = [
     title: "Two words from the corner",
     topic: "Judgment",
     paragraphs: [
-      "Try explaining a guard pass to a guy who’s halfway through getting his guard passed. You get about two words. I’d take “left knee.”",
-      "That’s enough to get me to look at the space I forgot about. I still have to feel where his weight is and decide whether I can get my knee back inside. That’s the part I want to keep doing for myself.",
+      "Try explaining a guard pass to a guy who’s halfway through getting his guard passed. You get about two words.",
+      "“Left knee” gets me to look at the space I forgot about. I still have to feel where his weight is and decide whether I can get my knee back inside. That’s the part I want to keep doing for myself.",
       "It’s a pretty high bar for advice. Can you see the one thing I’m missing and tell me while there’s still time to use it?",
     ],
   },
@@ -69,6 +70,20 @@ export default function OneMoreRoll() {
         </div>
         <FilmRoom />
         <CompetitionLog />
+        <aside className={styles.corner}>
+          <div>
+            <small>From the mat · Judgment</small>
+            <h2>When should an agent stay in my corner?</h2>
+            <p>
+              My coach can spot an opening I missed. I still have to decide
+              whether to take it. I want that same sense of timing from an agent
+              about to spend my money.
+            </p>
+          </div>
+          <ReadingLink href="/blog/the-agency-layer">
+            Read The Agency Layer →
+          </ReadingLink>
+        </aside>
         <section className={styles.notes} aria-labelledby="notes">
           <h2 id="notes">Mat Notes</h2>
           <div>

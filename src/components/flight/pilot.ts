@@ -6,6 +6,7 @@ import { overlay, project } from "./hud";
 
 export const atStart = {
   stop: 0,
+  origin: false,
   flying: false,
   miniature: true,
   pov: false,

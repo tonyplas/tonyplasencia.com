@@ -79,11 +79,13 @@ export function Chart({
     ? "/town/" + current.stop + ".webp"
     : poster(artFor(current.id));
   const action =
-    current.kind === "Essay"
-      ? "Read"
-      : current.kind === "Gym"
-        ? "Enter"
-        : "Open";
+    current.id === "dads-shop"
+      ? "Try"
+      : current.kind === "Essay"
+        ? "Read"
+        : current.kind === "Gym"
+          ? "Enter"
+          : "Open";
   const [zoom, setZoom] = useState(0);
   const scale = [1, 3.7, 11][zoom];
   const tx = clamp(350 - sx(current.x) * scale, 700 * (1 - scale), 0);
@@ -267,7 +269,9 @@ export function Chart({
               )}
             </span>
             <b>
-              {listings[p.id]?.title ?? p.title}
+              {p.id === "dads-shop"
+                ? "Dad’s Shop · Dad Test"
+                : (listings[p.id]?.title ?? p.title)}
               <small>{landmarks[i]}</small>
             </b>
             <small>

@@ -635,3 +635,92 @@
     order: 2;
   }
 }
+
+/* Keep the two quoted prices side by side with the result of the choice. */
+.parts .decision-slip {
+  position: relative;
+  background: #e6ebdc;
+  color: #192d26;
+  font: 500 14px/1.5 var(--mono);
+  padding: 18px 20px 23px;
+  margin-block: 6px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  border-radius: 3px;
+}
+.parts .decision-slip::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: radial-gradient(
+      circle at bottom,
+      var(--surface) 3px,
+      transparent 3.5px
+    )
+    0 0/11px 5px repeat-x;
+}
+.decision-slip > div,
+.parts .fee-slider span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.decision-slip > div {
+  margin: 6px 0;
+}
+.decision-slip .decision-head {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #1a382f70;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+}
+.decision-slip .decision-fee {
+  border-top: 1px dashed #1a382f70;
+  padding-top: 10px;
+  font-weight: 700;
+}
+.decision-slip[data-conflict="true"] .decision-fee {
+  color: #a82a13;
+}
+.parts .decision-slip p,
+.essay-body .parts .decision-slip p {
+  font: 480 16px/1.42 var(--sans);
+  margin: 14px 0 0;
+  color: #1b352e;
+}
+.parts .fee-slider {
+  display: grid;
+  gap: 5px;
+}
+.parts .fee-slider input {
+  width: 100%;
+  margin: 0;
+  min-height: 26px;
+  accent-color: var(--accent);
+}
+.parts .fee-flip {
+  color: var(--accent);
+  font: 550 13px var(--mono);
+  min-height: 44px;
+}
+.parts[data-compact="true"] .decision-slip {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .parts .decision-slip {
+    padding: 14px 12px 18px;
+    font-size: 12px;
+  }
+  .decision-slip .decision-head {
+    font-size: 10px;
+  }
+  .parts .bids button {
+    padding: 12px 8px;
+  }
+  .parts .bids strong {
+    font-size: 25px;
+  }
+}

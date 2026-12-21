@@ -33,7 +33,8 @@ function Shop() {
   const [confirmed, book] = useState(false);
   const [part, show] = useState(false);
   useEffect(() => {
-    const detect = () => show(location.hash === "#parts");
+    const detect = () =>
+      show(location.hash === "#parts" || location.hash === "#from-city");
     detect();
     window.addEventListener("hashchange", detect);
     return () => window.removeEventListener("hashchange", detect);
@@ -41,7 +42,7 @@ function Shop() {
   return (
     <>
       <Choices
-        options={["Book a repair", "Buy a part"]}
+        options={["Book a repair", "The Dad Test"]}
         value={+part}
         onChange={(v) => {
           show(!!v);

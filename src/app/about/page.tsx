@@ -54,14 +54,15 @@ export default function About() {
           />
           <div>
             <p>
-              I live in Oakland. On this site, I put you in the watchtower. You
-              get to fly over my city, look down at a street and decide when to
-              move on. I’m curious what changes for the people on that street.
+              I was born and raised in Oakland. On this site, I put you in the
+              watchtower. You get to fly over my city, look down at a street and
+              decide when to move on. I’m curious what changes for the people on
+              that street.
             </p>
             <p>
-              I studied political science at San Francisco State. I wanted to
-              understand who gets to make decisions and how much say the rest of
-              us have.
+              I went to De La Salle High School, then studied political science
+              at San Francisco State. I wanted to understand who gets to make
+              decisions and how much say the rest of us have.
             </p>
             <p>
               These days I’m Head of GTM at MoonPay Labs. Before that, I
