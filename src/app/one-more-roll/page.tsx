@@ -30,7 +30,7 @@ const notes = [
     title: "The round I can’t count",
     topic: "Ego",
     paragraphs: [
-      "I like keeping score. I just put my competition results on the internet, so that probably goes without saying.",
+      "I like keeping score. It’s a hard habit to leave at the door when I walk into the gym.",
       "The trouble is that if I start counting taps in the gym, I have a really good reason to spend the whole round doing the one thing I’m already decent at. And a really good reason to avoid the position that cost me a match.",
       "So here’s a better question for the drive home. When I got a chance to start in that position again, did I take it?",
     ],
@@ -52,12 +52,7 @@ export default function OneMoreRoll() {
       <District path="/one-more-roll" />
       <div className={"wrap " + styles.mat}>
         <div className={styles.strip}>
-          <a
-            className={styles.school}
-            href="https://www.10thplanetoakland.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <div className={styles.school}>
             <Image
               src="/marks/10p-oakland.png"
               alt=""
@@ -66,24 +61,10 @@ export default function OneMoreRoll() {
               unoptimized
             />
             <span>
-              10th Planet Oakland{" "}
-              <svg
-                aria-hidden
-                width="11"
-                height="11"
-                viewBox="0 0 12 12"
-                fill="none"
-                style={{ display: "inline" }}
-              >
-                <path
-                  d="M1 11 11 1M2 1h9v9"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-              </svg>
+              10th Planet Oakland
               <small>930 Alice St · Oakland, CA</small>
             </span>
-          </a>
+          </div>
           <RoundClock />
         </div>
         <FilmRoom />

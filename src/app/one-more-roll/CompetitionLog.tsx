@@ -4,9 +4,8 @@ type Competition = {
   name: string;
   date?: string;
   format?: string;
-  result?: string;
+  highlight?: string;
   medals?: "gold" | "silver";
-  source?: string;
 };
 
 type Chapter = {
@@ -23,30 +22,25 @@ const chapters: Chapter[] = [
     year: 2025,
     title: "White belt",
     story:
-      "I won a belt before I got my blue belt. In July I lost two of my three matches in Stockton. Eight weeks later in Alameda, I won my weight class and the absolute, an open bracket with no weight limit. I took home two gold medals and a championship belt. Our gym won the team title, too.",
+      "I won a belt before I got my blue belt. At Legacy in Alameda, I won my weight class, then went back out and won the open-weight division. I took home two gold medals and a championship belt. Our gym won the team title, too.",
     events: [
       {
         name: "JJWL Nationals West",
         date: "2025-07-19",
         format: "Jiu Jitsu World League · No-gi · Stockton",
-        result: "1 win, 2 losses",
       },
       {
         name: "Legacy Jiu Jitsu Championships",
         date: "2025-09-14",
         format: "Alameda · Weight class and absolute",
-        result: "Double gold",
+        highlight: "Double gold",
         medals: "gold",
-        source:
-          "https://www.10thplanetoakland.com/tony-plasencia-legacy-jiu-jitsu-double-gold-absolute-champion/",
       },
       {
         name: "Fight 2 Win 297",
         date: "2025-10-17",
         format: "San Francisco · Superfight",
-        result: "Won by decision",
-        source:
-          "https://jitsmagazine.com/fight-2-win-297-san-francisco-full-results-and-highlights/",
+        highlight: "Won by decision",
       },
       {
         name: "Sub on the Shore",
@@ -60,45 +54,33 @@ const chapters: Chapter[] = [
     year: 2026,
     title: "Blue belt",
     story:
-      "I got my blue belt at the end of 2025. In Sacramento I took silver in my weight class and again in the open. Five matches in one day, and I didn’t gas out. Then came three ADCC Opens and a trip to Vegas for the UFC BJJ Open.",
+      "I got my blue belt at the end of 2025. The following February I had five matches in one day in Sacramento and brought home two silvers. Then came three ADCC Opens and the UFC BJJ Open in Las Vegas.",
     events: [
       { name: "Sub on the Shore", format: "Individual match" },
       {
         name: "IBJJF Sacramento Winter Open",
         date: "2026-02-22",
-        format: "No-gi · 3 wins, 2 losses",
-        result: "Two silvers",
+        format: "No-gi · Weight class and open class",
+        highlight: "Two silvers",
         medals: "silver",
-        source: "https://ibjjf.com/events/3043/results",
       },
       { name: "Sub Kumite", format: "Lake Tahoe" },
       {
         name: "ADCC Phoenix Open",
         date: "2026-03-28",
-        format: "Intermediate · 1 win, 2 losses",
-        result: "Tied for 9th",
-        source: "https://www.trackbjj.net/event/smoothcomp/27420",
       },
       {
         name: "ADCC Los Angeles Open",
         date: "2026-04-17",
-        format: "Intermediate",
-        result: "Tied for 17th",
-        source: "https://www.trackbjj.net/event/smoothcomp/28183",
       },
       {
         name: "ADCC Miami Open",
         date: "2026-07-11",
-        format: "Intermediate",
-        result: "Tied for 17th",
-        source: "https://www.trackbjj.net/event/smoothcomp/28468",
       },
       {
         name: "UFC BJJ Open Las Vegas",
         date: "2026-08-22",
-        format: "No-gi · Intermediate",
-        result: "Tied for 9th",
-        source: "https://www.trackbjj.net/event/smoothcomp/32563",
+        format: "No-gi",
       },
       {
         name: "Sub on the Shore",
@@ -144,39 +126,20 @@ function Medals({ color }: { color: "gold" | "silver" }) {
 }
 
 function EventRow({ event, year }: { event: Competition; year: number }) {
-  const { name, date, result, format, medals, source } = event;
+  const { name, date, highlight, format, medals } = event;
   return (
     <li>
       <time dateTime={date ?? String(year)}>
         {date ? day.format(new Date(date)) : year}
       </time>
       <div>
-        {source ? (
-          <a href={source} target="_blank" rel="noopener noreferrer">
-            {name}{" "}
-            <svg
-              aria-hidden
-              width="11"
-              height="11"
-              viewBox="0 0 12 12"
-              fill="none"
-            >
-              <path
-                d="M1 11 11 1M2 1h9v9"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </a>
-        ) : (
-          name
-        )}
+        {name}
         {format && <p>{format}</p>}
       </div>
-      {result && (
+      {highlight && (
         <strong data-medals={medals}>
           {medals && <Medals color={medals} />}
-          {result}
+          {highlight}
         </strong>
       )}
     </li>
@@ -193,8 +156,8 @@ export default function CompetitionLog() {
       <header>
         <h2 id="log-title">Competition Log</h2>
         <small>
-          {chapters.reduce((sum, c) => sum + c.events.length, 0)} events ·{" "}
-          {chapters.length} belts
+          {chapters.reduce((sum, c) => sum + c.events.length, 0)} events ·
+          Selected highlights
         </small>
       </header>
       {chapters.map(({ belt, year, title, story, events }) => (

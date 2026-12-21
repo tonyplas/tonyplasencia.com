@@ -345,17 +345,12 @@
   letter-spacing: -0.004em;
   margin-top: 5px;
 }
-.results a svg {
-  display: inline;
-  vertical-align: baseline;
-  opacity: 0.72;
-}
 .results strong {
   display: flex;
   align-items: center;
   gap: 7px;
   font: 500 12px/1.6 var(--mono);
-  color: var(--body);
+  color: var(--accent);
   white-space: nowrap;
   letter-spacing: -0.02em;
 }
