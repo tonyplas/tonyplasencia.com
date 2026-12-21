@@ -9,7 +9,6 @@ export const chapters = [
   },
   {
     company: "Ritual.co",
-    outcome: "Founders later joined Shopify",
     year: "2018",
     scene: "cafe",
     title: "More people through the door.",
@@ -35,7 +34,7 @@ export const chapters = [
   },
   {
     company: "Griffain",
-    outcome: "MoonPay acqui-hired our team",
+    outcome: "Acquired by MoonPay",
     year: "2024",
     scene: "terminal",
     title: "Trading in plain English.",

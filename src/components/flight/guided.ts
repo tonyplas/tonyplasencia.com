@@ -1,4 +1,5 @@
-import { atStart, type pilot, visitKey, resumeKey } from "./pilot";
+import type { pilot } from "./pilot";
+import { atStart, visitKey, resumeKey } from "./flightState";
 import { places, nearestChapter } from "./places";
 import { route, last, tour } from "./route";
 

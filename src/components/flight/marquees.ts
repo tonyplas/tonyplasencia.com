@@ -93,6 +93,8 @@ export function marquees(refresh: () => void, custom: string[] = []) {
   label(17, "WE PIVOTED", "#ef503b", "#ffffff", true);
   label(18, "NOW WITH AI", "#214434", "#85ffbc", true);
   label(19, "OAKLAND", "#232931", "#ffc866");
+  label(29, "OAKLAND", "#064439", "#ffe159");
+  label(30, "COLISEUM", "#064439", "#fffde7");
   label(28, "CHABOT", "#143247", "#fffcdf", true);
   label(27, "10TH PLANET", "#112233", "#fffdf1", true);
   const badge = new Image();

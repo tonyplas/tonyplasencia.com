@@ -3,7 +3,12 @@
 export type Point = [number, number, number];
 const tau = 2 * Math.PI;
 export class Blocks {
-  data: number[] = [];
+  // Write interleaved vertices directly in the GPU upload format.
+  private buffer = new Float32Array(32768);
+  private used = 0;
+  get data() {
+    return this.buffer.subarray(0, this.used);
+  }
   motion = 0;
   private seed = 942170;
   random() {
@@ -14,15 +19,23 @@ export class Blocks {
     return a[Math.floor(this.random() * a.length)];
   }
   private vertex(p: Point, col: number, k: number, u = -1, v = 0) {
-    this.data.push(
-      ...p,
-      ((col >> 16) * k) / 255,
-      (((col >> 8) & 255) * k) / 255,
-      ((col & 255) * k) / 255,
-      u,
-      v,
-      this.motion,
-    );
+    const i = this.used;
+    if (i + 9 > this.buffer.length) {
+      const larger = new Float32Array(this.buffer.length * 2);
+      larger.set(this.buffer);
+      this.buffer = larger;
+    }
+    const out = this.buffer;
+    out[i] = p[0];
+    out[i + 1] = p[1];
+    out[i + 2] = p[2];
+    out[i + 3] = ((col >> 16) * k) / 255;
+    out[i + 4] = (((col >> 8) & 255) * k) / 255;
+    out[i + 5] = ((col & 255) * k) / 255;
+    out[i + 6] = u;
+    out[i + 7] = v;
+    out[i + 8] = this.motion;
+    this.used = i + 9;
   }
   quad(a: Point, b: Point, c: Point, d: Point, col: number, k = 1) {
     for (const p of [a, b, c, a, c, d]) this.vertex(p, col, k);

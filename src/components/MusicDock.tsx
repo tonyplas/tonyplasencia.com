@@ -5,14 +5,14 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const tracks = [
   {
-    title: "Isis",
-    artist: "Hot Natured feat. The Egyptian Lover",
-    slug: "isis-feat-the-egyptian-lover/924570848?i=924570882",
-  },
-  {
     title: "Forward Motion",
     artist: "Hot Natured feat. Ali Love",
     slug: "forward-motion-feat-ali-love/1708557516?i=1708557524",
+  },
+  {
+    title: "Isis",
+    artist: "Hot Natured feat. The Egyptian Lover",
+    slug: "isis-feat-the-egyptian-lover/924570848?i=924570882",
   },
   {
     title: "Reckless (With Your Love)",
@@ -174,7 +174,7 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
         )}
         <div className="station-label micro" aria-live="polite">
           {idx === 0 && !unavailable
-            ? "Up next · Forward Motion"
+            ? "Up next · " + tracks[1].title
             : idx === 1 && !unavailable
               ? "Up next · East Bay"
               : "Tony’s picks"}

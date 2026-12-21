@@ -237,6 +237,7 @@ export function daylight(
         selected < 0;
       const [x, y] = dots[i];
       return (
+        a.z < 42 &&
         x > 18 &&
         x < (frontRow && i === garage ? width + 16 : width - 18) &&
         y > (stacked ? 103 : 116) &&

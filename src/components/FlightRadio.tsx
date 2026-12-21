@@ -27,8 +27,8 @@ type PlayerAPI = {
   ) => void;
 };
 const singles = [
-  { title: "Isis", uri: "spotify:track:5IJxVMUORBy0KzqXAoQD1S" },
   { title: "Forward Motion", uri: "spotify:track:4wrrjT0SKCv2Edoqj6M74K" },
+  { title: "Isis", uri: "spotify:track:5IJxVMUORBy0KzqXAoQD1S" },
 ];
 let sdk: Promise<PlayerAPI> | undefined;
 function getSdk() {
@@ -355,7 +355,7 @@ export function useFlightRadio(expanded: boolean) {
       <button
         type="button"
         className="flight-tune"
-        data-long={idx === 1}
+        data-long={title === "Forward Motion"}
         onClick={toggle}
         aria-label={
           (engaged ? "Pause" : "Play") + " " + title + " by " + artist

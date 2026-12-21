@@ -4,7 +4,7 @@ import Flight from "@/components/flight/Flight";
 import { projects } from "@/lib/projects";
 const title = "Tony Plasencia";
 const description =
-  "Explore Oakland in miniature or fly over the bay at dusk. Discover my projects, essays and the story of how I went from onboarding drivers at Uber to leading GTM at MoonPay Labs.";
+  "Fly from the Oakland Coliseum through the city and up into the hills. Discover my projects, essays and the story of how I went from onboarding drivers at Uber to leading GTM at MoonPay Labs.";
 const images = [
   {
     url: "/town/preview.jpg",

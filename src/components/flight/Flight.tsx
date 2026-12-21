@@ -9,7 +9,6 @@ import {
 import Ambient from "./Ambient";
 import Terminal from "@/components/Terminal";
 import CityScene from "@/components/CityScene";
-import { survey } from "./avenues";
 import { landmarks } from "./places";
 import { useReader, ReadingLink, Emblem } from "@/components/Reading";
 import Link from "next/link";
@@ -23,7 +22,8 @@ import { guided } from "./guided";
 import { clearDeparture } from "./CityBack";
 import { artFor } from "@/lib/districts";
 import { Still } from "@/components/Miniature";
-import { pilot, atStart, resumeKey } from "./pilot";
+import type { pilot } from "./pilot";
+import { atStart, resumeKey } from "./flightState";
 import styles from "./Flight.module.css";
 import signal from "./Signal.module.css";
 
@@ -290,8 +290,10 @@ function Session({
       )
         fallback();
       else
-        survey()
-          .then((data) => {
+        Promise.all([
+          import("./avenues").then(({ survey }) => survey()),
+          import("./pilot"),
+        ]).then(([data, { pilot }]) => {
             if (!active) return;
             const api = pilot(canvas, strip, update, fallback, data, () =>
               radio(),
@@ -354,7 +356,7 @@ function Session({
           tabIndex={reduced ? -1 : 0}
           aria-label={
             daytime
-              ? "Miniature Oakland. Choose a building or a year to explore Tony’s story."
+              ? "Fly from the Oakland Coliseum. Choose a building or year to explore Tony’s story."
               : "A drone flying over Oakland at dusk"
           }
           aria-describedby="controls-help"
@@ -691,7 +693,7 @@ function Session({
                     ×
                   </button>
                   <div className={styles.storyDate}>
-                    Oakland Hills <span>/</span> Chabot
+                    Coliseum <span>→</span> Oakland Hills
                   </div>
                   <h2>Born and raised in Oakland.</h2>
                   <p>

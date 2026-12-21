@@ -1,7 +1,9 @@
-import { atStart, type pilot, visitKey, resumeKey } from "./pilot";
+import type { pilot } from "./pilot";
+import { atStart, visitKey, resumeKey } from "./flightState";
 import { clamp, smooth, last } from "./route";
 import { places, bearing } from "./places";
 import { daylight, type Aircraft } from "./daylight";
+import { ballpark } from "./coliseum";
 import { hillClearance, observatory } from "./hills";
 import { angle, roofs } from "./districts";
 
@@ -57,20 +59,20 @@ export function explorer(
       localStorage.setItem(visitKey, JSON.stringify(state.visited));
     } catch {}
   }
-  const a: Aircraft = {
-    x: -7,
-    y: 10.6,
-    z: 8,
-    yaw: angle,
+  const launch: Aircraft = {
+    ...ballpark,
+    y: 8.5,
     vx: 0,
     vz: 0,
-    zoom: 1,
+    zoom: 1.09,
     orbit: 0,
     time: 0,
-    travel: 0,
-    chapter: 0,
+    travel: 1,
+    chapter: 1,
     arc: 0,
   };
+  const a = { ...launch };
+  let departure = 0;
   const view = daylight(canvas, display, ready, flat);
   const input = new AbortController(),
     options = { signal: input.signal };
@@ -142,35 +144,45 @@ export function explorer(
     }
     queue();
   }
+  // Both the home flight and the tour launch over home plate. Steering
+  // cancels the departure in place, just like leaving any other rooftop.
   function flyOverHills(u: number) {
-    const approach = smooth(u / 0.43);
-    a.x = -7 + (observatory[0] + 8.8) * approach;
-    a.z = 8 + (observatory[1] - 5) * approach;
-    a.y = 10.6 + 9.5 * approach + 12 * Math.sin(Math.PI * approach);
-    a.travel = approach;
-    a.chapter = approach;
-    a.yaw = angle - Math.sin(Math.PI * approach) * 0.58;
+    const t = smooth((u - 0.18) / 0.59);
+    a.x = ballpark.x + (observatory[0] + 1.8 - ballpark.x) * t;
+    a.z = ballpark.z + (observatory[1] + 3 - ballpark.z) * t;
+    a.y = launch.y + (20.1 - launch.y) * t + 14 * Math.sin(Math.PI * t);
+    a.yaw = angle - Math.sin(Math.PI * t) * 0.5;
     a.orbit = -0.27 * smooth(u);
-    a.zoom = 1 - 0.22 * approach;
+    a.zoom =
+      launch.zoom + (0.78 - launch.zoom) * t + 0.52 * Math.sin(Math.PI * t);
+  }
+  function flyDowntown(elapsed: number) {
+    departure += elapsed;
+    const t = smooth((departure - 1.4) / 4);
+    const arc = Math.sin(Math.PI * t);
+    a.x = ballpark.x + (-7 + Math.sin(a.time * 0.54) * 1.17 - ballpark.x) * t;
+    a.z = ballpark.z + (8 + Math.sin(a.time * 0.33) * 1.24 - ballpark.z) * t;
+    a.y =
+      launch.y +
+      (10.6 - launch.y) * t +
+      10.5 * arc +
+      Math.sin(a.time * 0.56) * 0.43;
+    a.yaw = angle + 0.29 * Math.sin(a.time * 0.69);
+    a.zoom =
+      launch.zoom +
+      (1 - launch.zoom) * t +
+      0.19 * arc +
+      0.016 * Math.sin(a.time * 0.23);
+    a.chapter = 1 - t;
+    a.travel = 1 - smooth((t - 0.25) / 0.75);
   }
   function reset(origin = false) {
     cancel();
     clear();
     muted = -1;
     altitude = 0;
-    Object.assign(a, {
-      x: -7,
-      y: 10.6,
-      z: 8,
-      yaw: angle,
-      vx: 0,
-      vz: 0,
-      zoom: 1,
-      orbit: 0,
-      time: 0,
-      travel: 0,
-      chapter: 0,
-    });
+    Object.assign(a, launch);
+    departure = 0;
     if (origin && state.reduced) flyOverHills(1);
     readingTime = 0;
     stamp = performance.now();
@@ -302,7 +314,7 @@ export function explorer(
     if (Math.hypot(a.vx, a.vz) > 1)
       a.yaw += bearing(Math.atan2(-a.vx, -a.vz) - a.yaw) * ease;
     a.x = clamp(a.x + a.vx * dt, -41, 55);
-    a.z = clamp(a.z + a.vz * dt, -54, 34);
+    a.z = clamp(a.z + a.vz * dt, -54, 64);
     a.travel = clamp(a.travel + dt * 0.91);
     let closest = -1,
       best = 4.7,
@@ -331,9 +343,12 @@ export function explorer(
     }
     a.chapter += (Number(!!places[closest]?.stop) - a.chapter) * ease;
     const ridge = hillClearance(a.x, a.z);
-    const height = Math.max(high + 2.55, ridge + 2.55, 7.8 + altitude);
+    const distance = Math.hypot(a.x - ballpark.x, a.z - ballpark.z);
+    const bowl =
+      11.65 * smooth((distance - 4) / 6) * smooth((19 - distance) / 4);
+    const height = Math.max(high + 2.55, ridge + 2.55, bowl, 7.8 + altitude);
     a.y += (height - a.y) * (1 - Math.exp(-dt * (height > a.y ? 9 : 3.2)));
-    a.y = Math.max(a.y, ridge + 1.1);
+    a.y = Math.max(a.y, ridge + 1.1, bowl);
   }
   function tick(now: number) {
     frame = 0;
@@ -381,14 +396,7 @@ export function explorer(
       a.zoom = 1 - 0.08 * smooth(u);
       if (u === 1) go(state.stop, false, true);
     } else if (state.flying) steer(dt);
-    else {
-      const intro = 1 - smooth(a.time / 4.3);
-      a.x = -7 + Math.sin(a.time * 0.54) * 1.17 + intro * 6;
-      a.z = 8 + Math.sin(a.time * 0.33) * 1.24 + intro * 9;
-      a.y = 10.6 + Math.sin(a.time * 0.56) * 0.43 + intro * 2.7;
-      a.yaw = angle + 0.29 * Math.sin(a.time * 0.69);
-      a.zoom = 1 + 0.082 * intro + 0.016 * Math.sin(a.time * 0.23);
-    }
+    else flyDowntown(elapsed);
     display();
     queue();
   }

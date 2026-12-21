@@ -214,9 +214,14 @@ export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.activeTexture(gl.TEXTURE0);
   };
+  let pendingAtlas = 0;
   const graphics = marquees(() => {
-    refresh();
-    repaint();
+    if (pendingAtlas) return;
+    pendingAtlas = requestAnimationFrame(() => {
+      pendingAtlas = 0;
+      refresh();
+      repaint();
+    });
   }, shot?.signs);
   refresh();
   gl.activeTexture(gl.TEXTURE7);
@@ -438,6 +443,7 @@ export function miniature(gl: GL, repaint: () => void, shot?: Shot) {
       draw();
     },
     dispose() {
+      cancelAnimationFrame(pendingAtlas);
       graphics.dispose();
       gl.deleteProgram(model);
       gl.deleteBuffer(batch);
