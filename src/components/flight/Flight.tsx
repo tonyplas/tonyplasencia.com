@@ -152,6 +152,18 @@ function Session({
     command((api) =>
       api.go(surprise(visited, headingTo >= 0 ? headingTo : near)),
     );
+  const afterWork = stop === last && (
+    <button
+      className={styles.founderNote}
+      onClick={() =>
+        command((api) =>
+          api.go(places.findIndex((p) => p.id === "one-more-roll")),
+        )
+      }
+    >
+      After work · Fly to 10th Planet →
+    </button>
+  );
   const chapter = route[stop];
   const scene = manual && site && !site.stop ? "roof" + near : String(stop);
   const fallback =
@@ -565,6 +577,7 @@ function Session({
                     )}
                     {stop === last && <Link href="/links">Contact ↗</Link>}
                   </div>
+                  {afterWork}
                   {(stop === 4 || stop === 5) && (
                     <ReadingLink
                       className={styles.founderNote}
@@ -817,6 +830,7 @@ function Session({
                     </div>
                     <h2>{chapter.title}</h2>
                     <p>{chapter.text}</p>
+                    {afterWork}
                     {(stop === 4 || stop === 5) && (
                       <ReadingLink
                         className={styles.pivot}

@@ -102,7 +102,12 @@ export default function FilmRoom() {
   }
   const control = idle ? "Play round" : paused ? "Resume" : "Pause";
   return (
-    <section className={styles.film} ref={room} aria-labelledby="film">
+    <section
+      id="film-room"
+      className={styles.film}
+      ref={room}
+      aria-labelledby="film"
+    >
       <div className={styles.monitor}>
         <video
           ref={video}
@@ -159,8 +164,9 @@ export default function FilmRoom() {
                 {phase === "end" ? "One more roll?" : "Call the next move."}
               </h3>
               <p>
-                I’ll stop the tape twice. Pick what happens next, then watch the
-                exchange at full speed or in slow motion.
+                This is a clip from one of my training rounds. I’ll pause it
+                twice so you can call what happens next. You can replay each
+                exchange in slow motion.
               </p>
             </>
           ) : phase === "error" ? (

@@ -51,6 +51,9 @@ export default function District({ path }: { path: keyof typeof districts }) {
           ) : (
             <CityBack />
           )}
+          {path === "/one-more-roll" && (
+            <a href="#competition-log">Competition log ↓</a>
+          )}
           {path === "/links" && (
             <button className="airwave" onClick={radio.open}>
               ♫ tony.fm

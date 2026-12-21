@@ -4,27 +4,17 @@ import District from "@/components/District";
 import CityBack from "@/components/flight/CityBack";
 import { share } from "@/lib/districts";
 import FilmRoom from "./FilmRoom";
+import CompetitionLog from "./CompetitionLog";
 import RoundClock from "./RoundClock";
 import styles from "./mat.module.css";
 
 export const metadata: Metadata = {
   title: "One More Roll",
   description:
-    "My jiu-jitsu notebook from 10th Planet Oakland. Step through a no-gi round, see my competition results and read my mat notes.",
+    "I train at 10th Planet Oakland. Watch a no-gi round with me and follow my jiu-jitsu story from white belt to blue, from Stockton to Las Vegas.",
   ...share("gym", "One More Roll · Tony Plasencia"),
   alternates: { canonical: "/one-more-roll" },
 };
-
-const meets = [
-  ["Mar 28, 2026", "ADCC Phoenix", "1–2", ""],
-  [
-    "Feb 22, 2026",
-    "IBJJF Sacramento Open",
-    "3–2",
-    "Silver in my weight class and silver in the open class.",
-  ],
-  ["Jul 19, 2025", "Jiu Jitsu World League", "1–2", "White belt · No-gi"],
-];
 
 const notes = [
   {
@@ -40,7 +30,7 @@ const notes = [
     title: "The round I can’t count",
     topic: "Ego",
     paragraphs: [
-      "I like keeping score. You can scroll up a few inches and see exactly how much I like keeping score.",
+      "I like keeping score. I just put my competition results on the internet, so that probably goes without saying.",
       "The trouble is that if I start counting taps in the gym, I have a really good reason to spend the whole round doing the one thing I’m already decent at. And a really good reason to avoid the position that cost me a match.",
       "So here’s a better question for the drive home. When I got a chance to start in that position again, did I take it?",
     ],
@@ -97,44 +87,7 @@ export default function OneMoreRoll() {
           <RoundClock />
         </div>
         <FilmRoom />
-        <section className={styles.details} aria-label="Training history">
-          <div>
-            <h2>My Journey</h2>
-            <div className={styles.belts}>
-              <div>
-                <i />
-                White belt<small>Four stripes · Mar 2025</small>
-              </div>
-              <div>
-                <i />
-                Blue belt<small>Promoted · Late 2025</small>
-              </div>
-            </div>
-          </div>
-          <div>
-            <h2>Competition Log</h2>
-            <table className={styles.results}>
-              <thead>
-                <tr>
-                  <th scope="col">Event</th>
-                  <th scope="col">W–L</th>
-                </tr>
-              </thead>
-              <tbody>
-                {meets.map(([date, name, record, detail]) => (
-                  <tr key={date}>
-                    <th scope="row">
-                      <small>{date}</small>
-                      {name}
-                      {detail && <p>{detail}</p>}
-                    </th>
-                    <td>{record}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <CompetitionLog />
         <section className={styles.notes} aria-labelledby="notes">
           <h2 id="notes">Mat Notes</h2>
           <div>

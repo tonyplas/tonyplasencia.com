@@ -111,13 +111,12 @@ export default function About() {
         <section className="section">
           <h2>Off the clock</h2>
           <p className="intro">
-            I compete in Brazilian jiu-jitsu. I’m a blue belt, and I’ve competed
-            in both my weight class and the open division. There’s a pretty
-            direct way to find out how well a good idea works against someone
-            bigger.
+            I’m a blue belt at 10th Planet Oakland. In September 2025 I won my
+            weight class at Legacy, then went back out for the open division and
+            won that too. I was still a white belt.
           </p>
           <ReadingLink href="/one-more-roll" className="text-link">
-            One More Roll · Watch a round with me →
+            One More Roll · Film and competition log →
           </ReadingLink>
           <p className="intro">
             I speak English and Spanish, follow Arsenal and enjoy a pint of

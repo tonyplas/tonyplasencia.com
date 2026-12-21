@@ -124,7 +124,7 @@ export const places: Place[] = [
     kind: "Gym",
     glyph: "belt",
     blurb:
-      "A round of no-gi jiu-jitsu. Watch the tape, call the next move and see how it plays out.",
+      "I train here. Watch a round with me or follow my jiu-jitsu story from white belt to blue.",
     x: 145,
     z: -87,
     roof: 12,
