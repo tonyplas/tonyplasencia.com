@@ -46,6 +46,7 @@ const chapters: Chapter[] = [
         name: "Sub on the Shore",
         date: "2025-11-08",
         format: "White belt quintet · Team event",
+        highlight: "9 submissions",
       },
     ],
   },

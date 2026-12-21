@@ -881,8 +881,8 @@ button:hover .arrow {
 }
 @media (min-width: 761px) and (max-width: 950px) {
   .bar nav {
-    gap: 18px;
-    font-size: 14px;
+    gap: 14px;
+    font-size: 13px;
   }
   .tools {
     gap: 10px;
@@ -943,6 +943,8 @@ button:hover .arrow {
     border-bottom: 1px solid var(--surface-border);
   }
   .bar nav.open {
+    max-height: calc(100dvh - var(--bar));
+    overflow-y: auto;
     display: grid;
     gap: 2px;
   }

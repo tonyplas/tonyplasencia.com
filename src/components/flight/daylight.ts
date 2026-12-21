@@ -63,7 +63,11 @@ export function daylight(
   }
   resize();
   let blimp = [0, 0, 0];
-  let suggested = -1;
+  const suggested = new Map<string, number>();
+  const pinsByKind = (["Gym", "Project", "Essay"] as const).map((kind) => ({
+    kind,
+    ids: places.flatMap((p, i) => (p.kind === kind ? [i] : [])),
+  }));
   let dots: number[][] = [];
   function draw(
     a: Aircraft,
@@ -154,8 +158,6 @@ export function daylight(
     ]);
     blimp = [bx, by, units * 5.7];
     dots = roofs.map(([px, py, pz]) => project([px, py, pz]));
-    // Pick an essay inside the opening frame, clear of the flight controls.
-    // Retain that label as the camera bobs instead of cycling between pins.
     const stacked =
       (width <= 760 || width / innerHeight <= 0.8) && innerHeight > 520;
     const limit =
@@ -167,48 +169,73 @@ export function daylight(
             : 334
           : 225
         : 155);
-    // The gym sits on the front row. Its opening pin can use the space
+    // Front-row project and gym pins can use the space
     // above the title on phones and to the right of the copy on desktop.
     const fits = (i: number) => {
-      const gym = places[i].kind === "Gym" && opening > 0.5 && selected < 0;
+      const front =
+        (places[i].kind === "Gym" || places[i].kind === "Project") &&
+        opening > 0.5 &&
+        selected < 0;
       const [x, y] = dots[i];
       return (
         x > 18 &&
         x < width - 18 &&
         y > (stacked ? 103 : 116) &&
         y <
-          (gym
+          (front
             ? height - (stacked ? (innerHeight <= 700 ? 190 : 252) : 101)
             : limit) &&
         (stacked ||
-          gym ||
+          front ||
           height < 465 ||
           y < height - 232 ||
           x < width * 0.56) &&
         !(x < width * 0.46 && y > height * 0.54 && opening > 0.5)
       );
     };
-    if (opening > 0.95 && (suggested < 0 || !fits(suggested))) {
-      const essays = places
-        .map((_, i) => i)
-        .filter((i) => places[i].kind === "Essay" && fits(i));
-      const fresh = essays.filter((i) => !visited.includes(i));
-      const options = fresh.length ? fresh : essays;
-      suggested = options[Math.floor(Math.random() * options.length)] ?? -1;
+    // Reserve a readable pin for each kind before placing the small dots.
+    // Keep it anchored as the camera moves, switching only if it no longer fits.
+    const labelRadius = 82;
+    const labelX = (i: number) =>
+      clamp(dots[i][0], labelRadius + 6, width - labelRadius - 6);
+    const labels: number[] = [];
+    if (selected < 0 && opening > 0.35) {
+      for (const { kind, ids } of pinsByKind) {
+        const options = ids.filter(
+          (i) =>
+            fits(i) &&
+            labels.every(
+              (j) =>
+                Math.abs(labelX(i) - labelX(j)) > 2 * labelRadius + 4 ||
+                Math.abs(dots[i][1] - dots[j][1]) > 44,
+            ),
+        );
+        if (!options.length) continue;
+        const prior = suggested.get(kind);
+        const fresh = options.filter((i) => !visited.includes(i));
+        const pool = fresh.length ? fresh : options;
+        const choice =
+          prior !== undefined && options.includes(prior)
+            ? prior
+            : kind === "Essay"
+              ? pool[Math.floor(Math.random() * pool.length)]
+              : pool[0];
+        suggested.set(kind, choice);
+        labels.push(choice);
+      }
     }
     const used: number[][] = [];
-    const priority = (i: number) =>
-      places[i].kind === "Gym" ? 2 : Number(i === suggested);
-    const order = Array.from(roofs.keys()).sort(
-      (i, j) => priority(j) - priority(i),
-    );
+    const order = [
+      ...labels,
+      ...pins.map((_, i) => i).filter((i) => !labels.includes(i)),
+    ];
     for (const i of order) {
       const pin = pins[i];
       if (!pin) continue;
       const [anchor, py] = dots[i];
-      const featured = priority(i) > 0 && selected < 0 && opening > 0.35;
-      const r = featured ? 78 : 16;
-      const px = featured ? clamp(anchor, r + 6, width - r - 6) : anchor;
+      const featured = labels.includes(i);
+      const r = featured ? labelRadius : 16;
+      const px = featured ? labelX(i) : anchor;
       const show =
         !places[i].stop &&
         selected !== i &&

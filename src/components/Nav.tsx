@@ -9,8 +9,9 @@ import { MusicDock } from "./MusicDock";
 const links = [
   ["/", "Home"],
   ["/resume", "Work"],
-  ["/projects", "Lab"],
-  ["/blog", "Writing"],
+  ["/projects", "Projects"],
+  ["/blog", "Essays"],
+  ["/one-more-roll", "Jiu-jitsu"],
   ["/about", "About"],
   ["/links", "Contact"],
 ];

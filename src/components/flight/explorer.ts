@@ -8,7 +8,10 @@ export const returnView = "oakland-return-mode";
 export function surprise(visited: number[], avoid: number) {
   const candidates = places.map((_, i) => i).filter((i) => i !== avoid);
   const fresh = candidates.filter((i) => !visited.includes(i));
-  const options = fresh.length ? fresh : candidates;
+  const pool = fresh.length ? fresh : candidates;
+  const previous = places[avoid] ?? places[visited.at(-1) ?? -1];
+  const otherKinds = pool.filter((i) => places[i].kind !== previous?.kind);
+  const options = otherKinds.length ? otherKinds : pool;
   return options[Math.floor(Math.random() * options.length)];
 }
 
@@ -201,13 +204,14 @@ export function explorer(
       near: -1,
     });
     const [x, , z] = roofs[i];
+    stamp = performance.now();
     trip = {
       from: { ...a },
       t: 0,
       duration:
         places[i].stop && !resume
           ? clamp(Math.hypot(x - a.x, z - a.z) / 17, 1.55, 2.65)
-          : clamp(Math.hypot(x - a.x, z - a.z) / 20, 1.05, 2.85),
+          : clamp(Math.hypot(x - a.x, z - a.z) / 24, 1, 1.95),
     };
     if (state.reduced || resume) approach(4);
     else publish();
@@ -303,21 +307,23 @@ export function explorer(
       state.reduced
     )
       return;
-    const dt = clamp((now - stamp) / 1000, 0, 0.16);
+    // Limit manual steering per frame but keep the cinematic route on real time.
+    const elapsed = (now - stamp) / 1000;
+    const dt = Math.min(elapsed, 0.16);
     if (dt < 0.026) {
       queue();
       return;
     }
     stamp = now;
     a.time += dt;
-    if (trip) approach(dt);
+    if (trip) approach(elapsed);
     else if (state.auto && state.near >= 0) {
       // A longer chapter gets a few more beats before departure.
       const seconds = Math.max(
         7,
         2.4 + places[state.near].blurb.split(/\s+/).length / 3,
       );
-      readingTime += dt;
+      readingTime += elapsed;
       const u = clamp(readingTime / seconds);
       rail.style.setProperty("--read", String(u));
       a.orbit = 0.095 * smooth(u);
@@ -496,14 +502,20 @@ export function explorer(
   const observe = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) clear();
-    else queue();
+    else {
+      stamp = performance.now();
+      queue();
+    }
   });
   observe.observe(canvas);
   document.addEventListener(
     "visibilitychange",
     () => {
       if (document.hidden) clear();
-      else queue();
+      else {
+        stamp = performance.now();
+        queue();
+      }
     },
     options,
   );
@@ -526,6 +538,7 @@ export function explorer(
       }
       state.auto = true;
       state.paused = false;
+      stamp = performance.now();
       readingTime = 0;
       rail.style.setProperty("--read", "0");
       publish();

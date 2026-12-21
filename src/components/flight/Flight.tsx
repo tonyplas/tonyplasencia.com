@@ -6,7 +6,7 @@ import Terminal from "@/components/Terminal";
 import CityScene from "@/components/CityScene";
 import { survey } from "./avenues";
 import { landmarks } from "./places";
-import { useReader, ReadingLink } from "@/components/Reading";
+import { useReader, ReadingLink, Emblem } from "@/components/Reading";
 import Link from "next/link";
 import { signs } from "./signage";
 import { Chart, ink } from "./Chart";
@@ -148,6 +148,15 @@ function Session({
     }
     navigate("#" + next);
   };
+  function enterPlace(i: number) {
+    // Opening from the map should return to the same roof as a flight.
+    if (i !== near) controls.current?.go(i, true);
+    controls.current?.remember();
+    try {
+      sessionStorage.setItem(returnView, activeMode);
+    } catch {}
+    read(places[i].href + "#from-city");
+  }
   const surpriseMe = () =>
     command((api) =>
       api.go(surprise(visited, headingTo >= 0 ? headingTo : near)),
@@ -405,7 +414,11 @@ function Session({
               <button
                 key={p.id}
                 data-beacon={p.id}
-                title={listings[p.id]?.title ?? p.title}
+                title={
+                  (p.kind === "Gym" ? "Jiu-jitsu" : p.kind) +
+                  " · " +
+                  (listings[p.id]?.title ?? p.title)
+                }
                 className={styles.beacon}
                 style={ink(p.kind)}
                 onClick={() => command((api) => api.go(i))}
@@ -413,10 +426,19 @@ function Session({
               >
                 <i />
                 <b>
-                  {p.id === "who-gets-to-search-yesterday"
-                    ? "Search yesterday"
-                    : p.short}{" "}
-                  ↗
+                  <Emblem slug={p.id} />
+                  {p.kind === "Gym" ? "Jiu-jitsu" : p.short}
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 12 12"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 10 10 2M2 2h8v8" />
+                  </svg>
                 </b>
               </button>
             ))}
@@ -463,9 +485,40 @@ function Session({
               onClick={() =>
                 map ? controls.current?.setMap(false) : explore("All")
               }
+              title={
+                map
+                  ? "Close city map"
+                  : "Explore Oakland · " +
+                    visited.length +
+                    " of " +
+                    places.length +
+                    " places found"
+              }
               aria-expanded={map}
             >
-              {map ? "Close ×" : "Map"}
+              {map ? (
+                "Close ×"
+              ) : (
+                <>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6 2V5" />
+                  </svg>
+                  Explore
+                  <span className={styles.tally} aria-hidden="true">
+                    {visited.length ? visited.length + "/" : ""}
+                    {places.length}
+                  </span>
+                </>
+              )}
             </button>
             {!reduced &&
               !map &&
@@ -498,6 +551,8 @@ function Session({
         {map && (
           <Chart
             initial={channel}
+            enter={enterPlace}
+            near={near}
             directory={daytime}
             {...position}
             visited={visited}
@@ -625,12 +680,8 @@ function Session({
                     <Link
                       className={styles.enter}
                       onNavigate={(e) => {
-                        controls.current?.remember();
-                        try {
-                          sessionStorage.setItem(returnView, activeMode);
-                        } catch {}
                         e.preventDefault();
-                        read(site.href + "#from-city");
+                        enterPlace(near);
                       }}
                       href={site.href + "#from-city"}
                     >
