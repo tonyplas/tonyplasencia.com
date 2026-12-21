@@ -167,14 +167,24 @@ export function daylight(
             : 334
           : 225
         : 155);
+    // The gym sits on the front row. Its opening pin can use the space
+    // above the title on phones and to the right of the copy on desktop.
     const fits = (i: number) => {
+      const gym = places[i].kind === "Gym" && opening > 0.5 && selected < 0;
       const [x, y] = dots[i];
       return (
         x > 18 &&
         x < width - 18 &&
         y > (stacked ? 103 : 116) &&
-        y < limit &&
-        (stacked || height < 465 || y < height - 232 || x < width * 0.56) &&
+        y <
+          (gym
+            ? height - (stacked ? (innerHeight <= 700 ? 190 : 252) : 101)
+            : limit) &&
+        (stacked ||
+          gym ||
+          height < 465 ||
+          y < height - 232 ||
+          x < width * 0.56) &&
         !(x < width * 0.46 && y > height * 0.54 && opening > 0.5)
       );
     };
@@ -187,14 +197,16 @@ export function daylight(
       suggested = options[Math.floor(Math.random() * options.length)] ?? -1;
     }
     const used: number[][] = [];
+    const priority = (i: number) =>
+      places[i].kind === "Gym" ? 2 : Number(i === suggested);
     const order = Array.from(roofs.keys()).sort(
-      (i, j) => Number(j === suggested) - Number(i === suggested),
+      (i, j) => priority(j) - priority(i),
     );
     for (const i of order) {
       const pin = pins[i];
       if (!pin) continue;
       const [anchor, py] = dots[i];
-      const featured = i === suggested && selected < 0 && opening > 0.35;
+      const featured = priority(i) > 0 && selected < 0 && opening > 0.35;
       const r = featured ? 78 : 16;
       const px = featured ? clamp(anchor, r + 6, width - r - 6) : anchor;
       const show =

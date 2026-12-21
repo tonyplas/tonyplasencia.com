@@ -77,6 +77,11 @@
 .district[data-scene="downtown"] .town-image > * {
   object-position: 50% 43%;
 }
+@media (min-width: 761px) {
+  .district[data-scene="gym"] .town-image > * {
+    object-position: 50% 31%;
+  }
+}
 .district[data-scene="port"] .town-image > * {
   object-position: 50% 69%;
 }

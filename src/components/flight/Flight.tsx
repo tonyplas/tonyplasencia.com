@@ -154,6 +154,10 @@ function Session({
     );
   const chapter = route[stop];
   const scene = manual && site && !site.stop ? "roof" + near : String(stop);
+  const fallback =
+    site?.kind === "Gym"
+      ? "/oakland/gym.jpg"
+      : (daytime ? "/town/" : "/flight/") + scene + ".webp";
   const pov = available && state.pov;
 
   function openTerminal() {
@@ -293,7 +297,7 @@ function Session({
             className={styles.poster}
             style={
               site && !daytime
-                ? { backgroundImage: "url(/flight/" + scene + ".webp)" }
+                ? { backgroundImage: "url(" + fallback + ")" }
                 : undefined
             }
             aria-hidden="true"
@@ -327,10 +331,7 @@ function Session({
                   }
                 />
               )}
-              <img
-                src={(daytime ? "/town/" : "/flight/") + scene + ".webp"}
-                alt=""
-              />
+              <img src={fallback} alt="" />
             </picture>
             <video
               ref={film}
@@ -620,7 +621,12 @@ function Session({
                       }}
                       href={site.href + "#from-city"}
                     >
-                      {site.kind === "Essay" ? "Read essay" : "Try project"} ↗
+                      {site.kind === "Gym"
+                        ? "Enter gym"
+                        : site.kind === "Essay"
+                          ? "Read essay"
+                          : "Try project"}{" "}
+                      ↗
                     </Link>
                   )}
                   <button className={styles.nextRandom} onClick={surpriseMe}>

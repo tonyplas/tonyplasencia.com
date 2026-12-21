@@ -1,6 +1,6 @@
 import { route } from "./route";
 
-export type Kind = "Story" | "Essay" | "Project";
+export type Kind = "Story" | "Essay" | "Project" | "Gym";
 export type Place = {
   id: string;
   kind: Kind;
@@ -18,8 +18,14 @@ export const colors = {
   Story: "#68ffbd",
   Essay: "#dbabff",
   Project: "#ffb76e",
+  Gym: "#79c2ff",
 };
-export const signs = { Story: 0x68ffbd, Essay: 0xcd8cff, Project: 0xffa34c };
+export const signs = {
+  Story: 0x68ffbd,
+  Essay: 0xcd8cff,
+  Project: 0xffa34c,
+  Gym: 0x79c2ff,
+};
 
 // Each pin is attached to the rooftop in world space. The street map,
 // camera approach and proximity checks all refer to this same coordinate.
@@ -48,6 +54,7 @@ export const landmarks = [
   "Oakland Asian Cultural Center",
   "Paramount Theatre",
   "Oakland High School",
+  "10th Planet Oakland",
 ];
 const story: [number, number, number][] = [
   [-7785, 1700, 160],
@@ -108,6 +115,22 @@ export const places: Place[] = [
       href: (writing ? "/blog/" : "/projects/") + id,
     };
   }),
+  // 930 Alice St, mapped from 37.7992184, -122.2683448. Keep discovery
+  // indices stable for returning pilots and the six career chapters.
+  {
+    id: "one-more-roll",
+    title: "One More Roll",
+    short: "One More Roll",
+    kind: "Gym",
+    glyph: "belt",
+    blurb:
+      "A round of no-gi jiu-jitsu. Watch the tape, call the next move and see how it plays out.",
+    x: 145,
+    z: -87,
+    roof: 12,
+    stop: 0,
+    href: "/one-more-roll",
+  },
 ];
 export type Listings = Record<string, { title: string; blurb: string }>;
 export const towers = places.filter((p) => !p.stop);

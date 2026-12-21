@@ -183,7 +183,7 @@ export function Chart({
         </button>
       </div>
       <div className={styles.legend}>
-        {(["All", "Story", "Essay", "Project"] as const).map((k) => (
+        {(["All", "Story", "Essay", "Project", "Gym"] as const).map((k) => (
           <button
             style={k === "All" ? {} : ink(k)}
             key={k}
@@ -195,7 +195,7 @@ export function Chart({
                 choose(nearby.find(({ p }) => p.kind === k)!.i);
             }}
           >
-            {k === "All" ? "All" : k === "Story" ? "Story" : k + "s"}
+            {k === "All" ? "All" : k === "Story" || k === "Gym" ? k : k + "s"}
           </button>
         ))}
       </div>

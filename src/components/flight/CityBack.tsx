@@ -13,7 +13,7 @@ function subscribe(update: () => void) {
 }
 function origin() {
   const hash = window.location.hash;
-  const slug = window.location.pathname.split("/")[2];
+  const slug = window.location.pathname.split("/").at(-1);
   const id =
     hash === "#from-city"
       ? slug

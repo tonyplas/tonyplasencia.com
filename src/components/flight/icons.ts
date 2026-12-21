@@ -1,5 +1,6 @@
 // Vector drawings for the rooftop lamps, plotted on a 100-unit grid.
 export const paths: Record<string, string> = {
+  belt: "M7 38L39 32L62 32L93 38V52L63 48L37 48L7 52Z M37 34L59 55L82 70L72 82L28 46 M64 34L53 46 M40 53L20 70L29 81L50 62",
   eye: "M6 50Q50 0 94 50Q50 100 6 50Z M68 50A18 18 0 1 1 32 50A18 18 0 1 1 68 50 M55 50A5 5 0 1 1 45 50A5 5 0 1 1 55 50",
   orbit:
     "M79 50A29 29 0 1 1 21 50A29 29 0 1 1 79 50 M23 48C-30 89 66 56 88 35 Q100 21 72 31 M39 26Q22 42 68 71",

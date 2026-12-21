@@ -4,6 +4,7 @@ export const districts = {
   "/blog": ["newsroom", "Tribune Tower", "Writing"],
   "/projects": ["port", "Port of Oakland", "Tony’s Lab"],
   "/resume": ["downtown", "Downtown Oakland", "Work"],
+  "/one-more-roll": ["gym", "10th Planet Oakland", "One More Roll"],
   "/about": ["lake", "Lake Merritt", "Hey, I’m Tony."],
   "/links": ["airship", "San Francisco Bay", "Say hello."],
 } as const;
@@ -27,7 +28,8 @@ export const projectSets: Record<string, string> = {
   "character-studio": "studio",
   "ad-video-pipeline": "cinema",
 };
-export const artFor = (slug: string) => editions[slug] ?? projectSets[slug];
+export const artFor = (slug: string) =>
+  slug === "one-more-roll" ? "gym" : (editions[slug] ?? projectSets[slug]);
 export const poster = (set: string) => "/oakland/" + set + ".jpg";
 export function share(set: string, title: string) {
   const images = [

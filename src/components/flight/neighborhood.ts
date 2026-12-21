@@ -1,4 +1,5 @@
 import { Blocks, type Point } from "./blocks";
+import { gym } from "./gym";
 import { port } from "./port";
 
 // The real tour uses the geographic map. Here the six chapters are
@@ -175,15 +176,21 @@ export function neighborhood(m = new Blocks()) {
           m.pick([0xf2b090, 0xe9ddc6, 0xf2d295, 0xe88160, 0x7fc6bd]),
           1,
         );
-        tower(
-          x + 2.57,
-          z + 1.5,
-          3.8,
-          5,
-          h * 0.77,
-          m.pick([white, 0x71b8c1, yellow]),
-          2,
-        );
+        if (i === 1 && j === 2) {
+          // Advance the two facade swatches to preserve the rest of town.
+          rand();
+          rand();
+          gym(m, [16.6, 0.2, 28.4]);
+        } else
+          tower(
+            x + 2.57,
+            z + 1.5,
+            3.8,
+            5,
+            h * 0.77,
+            m.pick([white, 0x71b8c1, yellow]),
+            2,
+          );
         for (let k = 0; k < 3; k++) tree(x - 3 + k * 1.55, z + 3, 0.76);
       }
     }

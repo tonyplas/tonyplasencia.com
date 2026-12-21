@@ -93,6 +93,19 @@ export function marquees(refresh: () => void, custom: string[] = []) {
   label(17, "WE PIVOTED", "#ef503b", "#ffffff", true);
   label(18, "NOW WITH AI", "#214434", "#85ffbc", true);
   label(19, "OAKLAND", "#232931", "#ffc866");
+  label(27, "10TH PLANET", "#112233", "#fffdf1", true);
+  const badge = new Image();
+  badge.onload = () => {
+    if (!active) return;
+    cell(26, () => {
+      g.fillStyle = "#fffdf1";
+      g.fillRect(0, 0, 512, 128);
+      g.drawImage(badge, 0, 0, 512, 128);
+    });
+    refresh();
+  };
+  badge.src = "/marks/10p-oakland.png";
+  jobs.push(badge);
   custom.forEach((word, i) =>
     label(
       20 + i,

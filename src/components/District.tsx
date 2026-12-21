@@ -38,6 +38,7 @@ export default function District({ path }: { path: keyof typeof districts }) {
               "/resume": "work",
               "/about": "about",
               "/links": "contact",
+              "/one-more-roll": "roll",
             }[path]
           }
         </div>

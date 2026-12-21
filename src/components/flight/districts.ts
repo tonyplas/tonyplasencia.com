@@ -27,6 +27,7 @@ const sites: Record<string, Point> = {
   playbook: [-2.3, 5.4, 26.25],
   "call-your-clanker": [-16.3, 5.1, 26.25],
   "character-studio": [-16.3, 9, -29.75],
+  "one-more-roll": [16.6, 7.2, 28.4],
   "ad-video-pipeline": [25.7, 9, -29.75],
 };
 export const roofs = places.map((p) => sites[p.id]);

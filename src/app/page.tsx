@@ -27,7 +27,7 @@ export const metadata = {
 export default function Home() {
   const listings = Object.fromEntries(
     places
-      .filter((p) => !p.stop)
+      .filter((p) => p.kind === "Project" || p.kind === "Essay")
       .map((place) => {
         if (place.kind === "Project") {
           const project = projects.find((p) => p.slug === place.id)!;

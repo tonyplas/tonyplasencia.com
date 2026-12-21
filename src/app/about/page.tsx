@@ -116,6 +116,9 @@ export default function About() {
             direct way to find out how well a good idea works against someone
             bigger.
           </p>
+          <ReadingLink href="/one-more-roll" className="text-link">
+            One More Roll · Watch a round with me →
+          </ReadingLink>
           <p className="intro">
             I speak English and Spanish, follow Arsenal and enjoy a pint of
             Guinness. My dad is a mechanic. He works at a shop and takes jobs on

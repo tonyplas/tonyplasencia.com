@@ -16,6 +16,7 @@ const pages = new Map([
   ["night", "/#panopticon"],
   ["bridge", "/#bridge"],
   ["lab", "/projects"],
+  ["roll", "/one-more-roll"],
   ["writing", "/blog"],
   ["about", "/about"],
   ["contact", "/links"],
@@ -88,7 +89,7 @@ export default function Terminal({
     if (cmd) setLast(cmd);
     if (/^0?[1-3]$/.test(cmd))
       return read("/blog/" + series[Number(cmd) - 1].slug);
-    const destination = pages.get(cmd);
+    const destination = pages.get(cmd === "bjj" ? "roll" : cmd);
     if (cmd === "story" && story) return story();
     if (cmd === "music" || cmd === "tony.fm") {
       resume?.();
@@ -102,7 +103,7 @@ export default function Terminal({
     if (destination?.startsWith("/#") && flyTo)
       return flyTo(destination.slice(1));
     if (destination)
-      return destination === "/blog"
+      return destination === "/blog" || destination === "/one-more-roll"
         ? read(destination)
         : router.push(destination);
 

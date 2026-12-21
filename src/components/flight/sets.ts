@@ -1,4 +1,5 @@
 import { Blocks, type Point } from "./blocks";
+import { gym } from "./gym";
 import { neighborhood } from "./neighborhood";
 import type { Shot } from "./miniature";
 
@@ -304,6 +305,18 @@ export function setFor(name: string): Shot {
       b(x - 5 + j, 4.56, z - 2, 0.92, 0.83, 1.48, white);
       t([x - 5 + j, 5.38, z - 2], [x - 5 + j, 5.45, z - 2], 0.4, ink);
     }
+  }
+  if (name === "gym") {
+    street();
+    for (const s of [-1, 1]) {
+      building(10 * s, -3, 4.8, 8.7, 5.4, s < 0 ? pink : mint);
+      tree(8.66 * s, 3, 0.26, 1.4);
+      tree(10.23 * s, 2.6);
+      b(7.4 * s, 0.24, 4.88, 0.33, 1.09, 0.32, brass);
+      b(7.4 * s, 1.11, 4.88, 0.34, 0.12, 0.33, ink);
+    }
+    gym(m);
+    return shot(29, [0, 2.3, 0], 0.36, 0.48, 0.132);
   }
   if (name === "downtown")
     return shot(107, [0, 5.9, 1], 0.55, 0.53, 0.125, neighborhood());

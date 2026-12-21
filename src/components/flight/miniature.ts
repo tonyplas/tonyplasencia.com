@@ -54,6 +54,26 @@ void main(){
    if(k==53.)p.y+=.35*sin(t*3.);
    if(k==54.)p.y+=.19*sin(t*2.+p.x*1.6);
    if(k==55.)p.y+=sin(t*1.1)*.45;
+   if (k==56. || k==57. || k==58.) {
+     bool street=p.z>20.;
+     float scale=street?.35:1.;
+     vec3 base=street?vec3(16.6,.2,28.4):vec3(0.);
+     vec3 r=(p-base)/scale;
+     if (k==58.) {
+       float open=street?1.-smoothstep(5.,16.,distance(flyer.xz,base.xz)):smoothstep(.05,1.45,t);
+       if(seconds<0. && !street)open=1.;
+       r.z=mix(r.z,-4.75+(r.z+4.75)*.075,open);
+     } else {
+       float lean=sin(t*2.2)*.25 + sin(t*3.4)*.08;
+       float level=.5+.5*cos(t*2.2);
+       float bend=smoothstep(.95,2.7,r.y);
+       r.x+=bend*lean;
+       r.z+=bend*.17*sin(t*1.1);
+       r.y-=bend*.34*level;
+       if(r.y<2.1)r.x+=sign(r.x)*.19*level*sin(3.14159*clamp((r.y-.9)/1.2,0.,1.));
+     }
+     p=base+scale*r;
+   }
  } else if(k>0.5 && k<6.5) {
   float way=k<3.5?1.:-1.;
   float road=k<3.5?k:k-3.;

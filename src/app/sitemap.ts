@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/about",
+    "/one-more-roll",
     "/blog",
     "/projects",
     "/resume",
