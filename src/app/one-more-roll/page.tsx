@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ReadingLink } from "@/components/Reading";
 import District from "@/components/District";
 import CityBack from "@/components/flight/CityBack";
@@ -12,7 +11,7 @@ import styles from "./mat.module.css";
 export const metadata: Metadata = {
   title: "One More Roll",
   description:
-    "I train at 10th Planet Oakland. Watch a no-gi round with me and follow my jiu-jitsu story from white belt to blue, from Stockton to Las Vegas.",
+    "Watch a no-gi round with me and follow my jiu-jitsu story from white belt to blue, from Stockton to Las Vegas.",
   ...share("gym", "One More Roll · Tony Plasencia"),
   alternates: { canonical: "/one-more-roll" },
 };
@@ -54,16 +53,9 @@ export default function OneMoreRoll() {
       <div className={"wrap " + styles.mat}>
         <div className={styles.strip}>
           <div className={styles.school}>
-            <Image
-              src="/marks/10p-oakland.png"
-              alt=""
-              width={46}
-              height={46}
-              unoptimized
-            />
             <span>
-              10th Planet Oakland
-              <small>930 Alice St · Oakland, CA</small>
+              Brazilian jiu-jitsu
+              <small>Blue belt · No-gi</small>
             </span>
           </div>
           <RoundClock />

@@ -54,7 +54,7 @@ export const landmarks = [
   "Oakland Asian Cultural Center",
   "Paramount Theatre",
   "Oakland High School",
-  "10th Planet Oakland",
+  "The Mat",
 ];
 const story: [number, number, number][] = [
   [-7785, 1700, 160],
@@ -115,8 +115,7 @@ export const places: Place[] = [
       href: (writing ? "/blog/" : "/projects/") + id,
     };
   }),
-  // 930 Alice St, mapped from 37.7992184, -122.2683448. Keep discovery
-  // indices stable for returning pilots and the six career chapters.
+  // Fictional marker for the film room.
   {
     id: "one-more-roll",
     title: "One More Roll",
@@ -124,9 +123,9 @@ export const places: Place[] = [
     kind: "Gym",
     glyph: "belt",
     blurb:
-      "I train here. Watch a round with me or follow my jiu-jitsu story from white belt to blue.",
-    x: 145,
-    z: -87,
+      "Watch a round with me or follow my jiu-jitsu story from white belt to blue.",
+    x: -1060,
+    z: 285,
     roof: 12,
     stop: 0,
     href: "/one-more-roll",

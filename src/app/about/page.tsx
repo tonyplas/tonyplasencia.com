@@ -112,7 +112,7 @@ export default function About() {
         <section className="section">
           <h2>Off the clock</h2>
           <p className="intro">
-            I’m a blue belt at 10th Planet Oakland. In September 2025 I won my
+            I’m a blue belt in Brazilian jiu-jitsu. In September 2025 I won my
             weight class at Legacy, then went back out for the open division and
             won that too. I was still a white belt.
           </p>
@@ -180,13 +180,9 @@ export default function About() {
         <section className="section">
           <h2>Say hello</h2>
           <p className="intro">
-            Find me on{" "}
-            <a className="text-link" href="https://t.me/tonyplasencia">
-              Telegram
-            </a>{" "}
-            or{" "}
+            
             <a className="text-link" href="mailto:tony@tonyplasencia.com">
-              send me a note <span className="arrow" aria-hidden="true" />
+              Send me a note <span className="arrow" aria-hidden="true" />
             </a>
             .
           </p>

@@ -4,7 +4,7 @@ export const districts = {
   "/blog": ["newsroom", "Tribune Tower", "Writing"],
   "/projects": ["port", "Port of Oakland", "Tony’s Lab"],
   "/resume": ["downtown", "Downtown Oakland", "Work"],
-  "/one-more-roll": ["gym", "10th Planet Oakland", "One More Roll"],
+  "/one-more-roll": ["gym", "The Mat", "One More Roll"],
   "/about": ["lake", "Lake Merritt", "Hey, I’m Tony."],
   "/links": ["airship", "San Francisco Bay", "Say hello."],
 } as const;

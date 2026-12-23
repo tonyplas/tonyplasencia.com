@@ -5,23 +5,17 @@ export const contacts = [
     href: "mailto:tony@tonyplasencia.com",
   },
   {
-    label: "Telegram",
-    handle: "@tonyplasencia",
-    href: "https://t.me/tonyplasencia",
-  },
-  {
     label: "X",
     handle: "@tonyplasencia",
     href: "https://x.com/tonyplasencia",
   },
   {
     label: "LinkedIn",
-    handle: "Efren Plasencia",
+    handle: "Tony Plasencia",
     href: "https://www.linkedin.com/in/efren-plasencia/",
   },
-  { label: "GitHub", handle: "@tonyplas", href: "https://github.com/tonyplas" },
   {
-    label: "Agent projects",
+    label: "GitHub",
     handle: "@tonyagents",
     href: "https://github.com/tonyagents",
   },

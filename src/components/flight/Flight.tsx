@@ -186,7 +186,7 @@ function Session({
         )
       }
     >
-      After work · Fly to 10th Planet →
+      Jiu-jitsu · Watch a round →
     </button>
   );
   const chapter = route[stop];
@@ -848,7 +848,7 @@ function Session({
                       {site.id === "dads-shop"
                         ? "Take the Dad Test"
                         : site.kind === "Gym"
-                          ? "Enter gym"
+                          ? "Watch a round"
                           : site.kind === "Essay"
                             ? "Read essay"
                             : "Try project"}{" "}

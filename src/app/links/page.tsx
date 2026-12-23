@@ -17,7 +17,7 @@ export default function Contact() {
           why.
         </p>
         <CopyEmail email={contacts[0].handle} />
-        {[contacts.slice(1, 4), contacts.slice(4)].map((group, i) => (
+        {[contacts.slice(1, 3), contacts.slice(3)].map((group, i) => (
           <section key={i}>
             <h2 className="micro">
               {i ? "Code & companies" : "Find me online"}
